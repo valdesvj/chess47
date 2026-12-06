@@ -19,7 +19,10 @@ games), the C47 budgets its time per move (level 1 for a move when the time is s
 the status line shows the search going on (THINKING (2) 8/20) with the C47's clock, and a key pressed while it thinks
 is no longer taken as your first key (0 asks END? 0 AGAIN, − CLOCK OFF?). **v0.10.1: the arrows move the cursor again** (in
 v0.10.0 they did nothing on the C47: the firmware's `ABS` of a long integer 0 makes `SIGN` answer 1; only 5 worked). **v0.10.1 also: the clocks start after move 1** (both first moves take no time, a
-person's or the C47's; before, White's clock ran from the start of a new game).
+person's or the C47's; before, White's clock ran from the start of a new game). **v0.10.2: level 2 sees a mate in one against it**
+(before, a reply that mates was valued as the material it took, so about one move in a hundred allowed a mate that another
+move avoided: 1. e4 c6 2. Qh5 d5 3. e5 Nd7 4. e6 Nc5?? 5. Qxf7#). Its move is now tested: when a reply mates after it, the
+search runs again and gives such moves -9500 (the same moves otherwise; see *How it works*).
 
 | | |
 |---|---|
@@ -53,7 +56,7 @@ up to about 3 min in positions full of captures (estimated). Kim-1 MicroChess ©
 | **7** | a new game of normal chess (the level and your side kept; about 7 s, the glyphs and the tables kept) |
 | **÷** | a new **Chess960** game (Fischer random chess): type its number with three digits (066 for 66; 518 is normal chess's start), or ÷ again for a random one; another key goes back. **In a Chess960 game, ÷ goes back to normal chess** (a new game, as 7). The number is shown under your side. Castling: pick the king, then its own rook (the king goes to g or c, the rook to f or d, as FIDE's Chess960 rules); the opening book is not used. 0 keeps the game with its number |
 | **×** | the pieces as **letters** of the firmware's font (K Q R B N P white, k q r b n p black; the piece picked white on black), or drawn again. Kept for the next games and the next start (the variable CHF). Ready for the chess font proposed for the C47 firmware |
-| **1** | the level, in turn: 2 (2 plies, about 11 s a move, estimated), 1 (1 ply, a few seconds), 0 **CRAZY** (random legal moves at once, a crazy face by the title), **5**, **4**, **3** (level 2 first, then 3 plies for at most 9 min, 3 min or 60 s more: the deeper move when it is found in time, else the best found so far or level 2's; v0.8.1: levels 4 and 5 give the 3 plies the time they need, about 1-5 min in the middle game) |
+| **1** | the level, in turn: 2 (2 plies, about 16 s a move, estimated; v0.10.2: it sees a mate in one against it), 1 (1 ply, a few seconds), 0 **CRAZY** (random legal moves at once, a crazy face by the title), **5**, **4**, **3** (level 2 first, then 3 plies for at most 9 min, 3 min or 60 s more: the deeper move when it is found in time, else the best found so far or level 2's; v0.8.1: levels 4 and 5 give the 3 plies the time they need, about 1-5 min in the middle game) |
 | **−** | the clock: **before the first move** the time control, in turn: 5+10 → 3+2 → 5+3 → 10+5 → 15+10 → 90+30 → 90/40+30 → NO CLOCK → 5+10 (shown under your side: `- CLOCK 15+10`; kept for the next games and the next start, the variable TC). **During the game** it only asks CLOCK OFF? - AGAIN: − again turns the clock off for the rest of the game (`- CLOCK OFF`, the clocks then count each side's time up); any other key says no and does nothing else |
 | **0** | the end; the game is kept and goes on at the next start (not when it is over) |
 
@@ -76,7 +79,7 @@ each side's time used.
 
 **How the C47 uses its time** (LBL :TBUD:): a budget for each move, its time left over the moves to go (30; with
 90/40+30 the moves left to move 40, plus 2) plus the seconds a move, at most a quarter of its time left. Level 2's
-search cannot stop halfway (about 10-20 s a move on the calculator), so when the budget is below 15 s that move is
+search cannot stop halfway (about 15-30 s a move on the calculator since v0.10.2), so when the budget is below 15 s that move is
 played at level 1 (THINKING ... (LEVEL 1); the level shown stays yours); levels 3-5 give their third ply the budget
 less the time level 2 took (never more than their 1, 3 or 9 minutes). So the levels keep their strength when there is
 time (15+10 and the classical controls: level 2 every move; 90+30 at level 5: about 3 minutes a move early on) and the
@@ -155,6 +158,13 @@ random games (castling included).
   move is a mate (29000). A capture reply is played and answered by its recapture when the square is attacked;
   the other replies are not played: their effect on SC is worked out directly. The replies are valued as they are
   generated, starting from the replying side's own back rank, and the generator stops at the first one that refutes.
+  v0.10.2: the move found is then tested against a mate in one (each reply that may give check, by the geometry of the
+  king's lines, is played: check, legal, and no legal move left?); when one mates, the root moves are searched again, each
+  that would be the best so far tested the same way and worth -9500 when a reply mates (below any material, above a
+  move that loses the king). Only that move is tested
+  (its replies generated again; one that may check, by the lines from the king and an attack test with the piece on
+  its target, is played), so a move takes about 45 % more steps (20 positions of the rated games: 13 s -> 19 s,
+  estimated); the search again (about 1 move in 100) about twice the time.
 - **The 64-bit bitwise commands:**
   - the castling rights are one 4-bit word (`AND` clears a right, `BS?` tests one);
   - the dark squares are computed from the glyphs: dither `AND NOT` mask `OR` glyph (WSIZE 24, a 24-pixel column is one

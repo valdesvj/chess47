@@ -3,7 +3,7 @@
 Chess against your C47 (or R47, or a DM42n with the C47 firmware): the board on the screen, the pieces moved with
 the number keys, all the rules of chess, a chess clock with the tournament time controls (or none), two players or
 the C47 against itself, and Chess960.
-Version 0.10.1. (The pictures are the C47 simulator's screens, made from the keys by `tools/manual47.py`.)
+Version 0.10.2. (The pictures are the C47 simulator's screens, made from the keys by `tools/manual47.py`.)
 
 ## Two versions
 
@@ -50,7 +50,7 @@ Castling: the king two squares (e1-g1 or e1-c1); the rook follows. En passant: t
 the pawn it takes. Promotion is always to a queen.
 
 The C47 answers: from its opening book in the first moves (14 known lines, chosen at random among those that fit),
-then it thinks: about 11 seconds a move at level 2 (estimated), a few seconds at level 1.
+then it thinks: about 16 seconds a move at level 2 (estimated), a few seconds at level 1.
 
 ![the C47's reply, the knight picked](manual/3_reply.png)
 
@@ -145,7 +145,7 @@ rules say. The C47 can lose on time too.
 
 **How the C47 uses its time.** It gives each move a budget: its time left divided by the moves still to play
 (30; with 90/40+30, the moves left to move 40, plus 2), plus the seconds it gets a move, and never more than a
-quarter of its time left. Level 2 cannot stop halfway (it needs about 10-20 s a move), so when the budget is below
+quarter of its time left. Level 2 cannot stop halfway (it needs about 15-30 s a move), so when the budget is below
 15 s the C47 plays that move at level 1 (a few seconds; the status line says THINKING ... (LEVEL 1)), and it goes
 back to level 2 when it has time again. Levels 3, 4 and 5 search their third move within the budget (and never
 longer than their 1, 3 or 9 minutes): at 90+30 level 5 gets about 3 minutes a move early in the game. With the
@@ -153,7 +153,7 @@ blitz controls (3+2, 5+3) it plays mostly at level 1. With NO CLOCK every level 
 
 **While the C47 thinks** the status line shows how far it is, THINKING (the level) and the move it is looking at,
 of how many (`THINKING (2) 8/20`), and its clock runs down on the screen. At levels 3, 4 and 5 **any key makes it
-move now**: it plays the best move it has found so far. Level 2 cannot be stopped (10-20 seconds).
+move now**: it plays the best move it has found so far. Level 2 cannot be stopped (15-30 seconds).
 
 Keys pressed while the C47 thinks are not taken as your moves when your turn comes: nothing moves by itself. Two of
 them ask first: **0** asks **END? 0 AGAIN** (0 again ends and keeps the game, any other key says no), and **−** asks
