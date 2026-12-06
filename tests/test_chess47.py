@@ -468,6 +468,34 @@ def main():
                 fen[:36], level, R.mname(got[0]) if got[0] else '-', got[1], S.secs(c.steps),
                 '' if got == (m, v) else ' WANT %s %d' % (R.mname(m) if m else '-', v)))
 
+    print('== level 2 sees a mate in one against it (v0.10.2, LBL :MATE2:)')
+    import chess
+    for fen in ('r1bqkbnr/pp1npppp/2p1P3/3p3Q/8/8/PPPP1PPP/RNB1KBNR b KQkq - 0 4',
+                'rN2kb1r/4p3/2Qnp3/p2q4/3P3p/1P2PR2/6PP/R1B3K1 b kq - 0 20',
+                'k2r3r/1p6/2p5/P2p1PQ1/7P/8/4Bq2/4R2K w - - 3 31',
+                '6k1/5pPp/4pnp1/2P5/4bP2/2P3P1/1Kq1N3/2B2BR1 w - - 3 32',
+                'r5k1/4R3/3r1nNP/pP6/P2N4/6P1/8/3R2K1 b - - 0 35'):
+        p = R.Pos.fen(fen)
+        shots, c = S.run([], prog=prog)
+        setpos(c, p)
+        c.reg['26'] = D(2)
+        c.steps = 0
+        c.run('TTHK', maxsteps=10 ** 9)
+        m, v = int(c.reg['62']), int(c.reg['61'])
+        b = chess.Board(fen)
+        b.push(chess.Move(chess.square((m // 1000 - 1) % 10 - 1, (m // 1000 - 1) // 10 - 2),
+                          chess.square((m % 1000 - 1) % 10 - 1, (m % 1000 - 1) // 10 - 2)))
+        mates = []
+        for r in list(b.legal_moves):
+            b.push(r)
+            if b.is_checkmate():
+                mates.append(r)
+            b.pop()
+        old = p.search(2, ('mate', 'recap', 'mvv', 'killer'))[0]
+        check((m, v) == p.search(2)[:2] and not mates,
+              '%s: %s (v0.10.1: %s), no mate in one after it, as the twin (%.0f s on the C47)'
+              % (fen[:30], R.mname(m), R.mname(old), S.secs(c.steps)))
+
     print('== a king never moves next to the other king (v0.7.1: no recapture bonus when the reply takes the king)')
     import chess
     for fen in ('2n5/3B4/2K5/k1N5/8/8/8/Q7 b - - 0 1', '8/4B3/8/8/7Q/4P1K1/5q2/4k3 w - - 0 1',

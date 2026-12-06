@@ -57,7 +57,7 @@ def value(p, s):
     return c * (V[abs(p)] + pst(abs(p), s, c))
 
 
-ENGINE = ('mate', 'recap', 'mvv', 'killer')      # v0.3.4's search (v0.2: no killer; v0.1: none of them)
+ENGINE = ('mate', 'recap', 'mvv', 'killer', 'mate2')   # v0.10.2's search (v0.3.4: no mate2; v0.2: no killer; v0.1: none)
 
 
 class Pos:
@@ -379,7 +379,8 @@ class Pos:
         """opts: 'mate' (level 2: a checking move after which the other side has no legal move scores 29000),
         'recap' (level 2: a capture reply on a square S attacks is answered by its recapture: + the value of the
         piece that took), 'mvv' (the captures by the value taken), 'killer' (level 2: the reply that cut the last
-        root move is valued first when it is still possible, LBL :KILLER:; the answer is the same, found sooner)."""
+        root move is valued first when it is still possible, LBL :KILLER:; the answer is the same, found sooner), 'mate2'
+        (level 2, v0.10.2: a move that allows a mate in one is worth -9500: see search2)."""
         self.opts = set(opts if opts is not None else ENGINE)
         if depth == 3:
             first, v2, n2 = self.search(2, opts)
@@ -387,6 +388,25 @@ class Pos:
             if self.budget is not None and self.aborted and m == 0:
                 return first, v2, n                # not even the first root move done: level 2's move
             return m, v, n
+        if depth == 2 and 'mate2' in self.opts:
+            # v0.10.2 (LBL :THINK:'s passes): level 2 as before; its move tested (a legal one, not a mate of its own);
+            # when a reply mates after it, the root moves again, each that would be the best so far tested
+            bm, best, nodes = self.search2(False)
+            if bm and -10000 < best != 29000:
+                S = self.sd
+                self.make(bm, 1)
+                mated = self.mated_by_reply(S)
+                self.unmake(1)
+                if mated:
+                    bm, best, n2 = self.search2(True)
+                    nodes += n2
+            return bm, best, nodes
+        return self.search2(False, depth)
+
+    def search2(self, mate2, depth=2):
+        """Levels 1 and 2 (LBL :THINK:'s root loop); mate2: a root move that would be the best so far is worth -9500
+        when a reply mates after it (LBL :MATE2:): -9500, above a move that loses the king (-10000 or less: not
+        legal) and below any material."""
         S = self.sd
         moves = self.order(self.gen(S))
         best, bm, nodes = -30000, 0, 0
@@ -422,10 +442,24 @@ class Pos:
                         if v <= best:
                             self.killer = (r, x, y)
                             break
+                    if mate2 and best < v > -10000 and v != 29000 and self.mated_by_reply(S):
+                        v = -9500             # above a move that loses the king (never chosen), below any material
             self.unmake(1)
             if v > best:
                 best, bm = v, m
         return bm, best, nodes
+
+    def mated_by_reply(self, S):
+        """Level 2 (v0.10.2, LBL :MATE2:): after a legal root move that would be the best so far, can a reply mate S? A
+        reply (no castling) that checks S's king (LBL :CHKQ: first, then the attack test), is legal itself, and leaves S
+        no legal move (LBL :ANYMV:). The replies are valued without being played: a mate looked like a pawn won."""
+        for r in self.gen(-S, castle=False):
+            self.make(r, 2)
+            mated = self.attacked(self.king(S), -S) and not self.attacked(self.king(-S), S) and not self.has_legal(S)
+            self.unmake(2)
+            if mated:
+                return True
+        return False
 
 def perft(p, depth):
     if depth == 0:

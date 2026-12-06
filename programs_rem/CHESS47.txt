@@ -1,4 +1,4 @@
-REM CHESS47 v0.10.1 - Chess 47: a chess engine for the C47 / R47 (and the DM42n with the C47 firmware)
+REM CHESS47 v0.10.2 - Chess 47: a chess engine for the C47 / R47 (and the DM42n with the C47 firmware)
 REM You play the white pieces against the C47 (+ hands your side to the C47: it plays the side to move).
 REM The rules: every legal move, castling (not out of, through or into check), en passant, promotion (always to a
 REM queen); check, checkmate and stalemate; draws by repetition and by material (no 50-move rule).
@@ -8,7 +8,7 @@ REM is from x 1000 + to. The position's value SC (white's view) is updated by ea
 REM table PT (white's values, row t + PT, column s - PC; black's are white's turned round: the macros :PTW: :PTX:).
 REM v0.8.0: small matrices, each its own (python/layout.py MATS): the firmware copies the whole indexed matrix at every
 REM element command (LOCT47 v0.2: RCLEL 550 us on 1 x 120, 5 000 on 14 x 120), so BD (14 x 120) became BB the board
-REM (indexed by default), ML the move lists (rows 1-3: the root, the replies, the moves played), ST the state (1 x 18:
+REM (indexed by default), ML the move lists (rows 1-3: the root, the replies, the moves played), ST the state (1 x 20:
 REM the killer move, its piece and target, the king's and the castling rooks' first squares, the Chess960 number + 1,
 REM level 3's search), PT (7 x 78, row 1 the empty piece's zeros), UN the undo data (3 x 6, the row the ply), KN the
 REM knight masks, SB the square bits, CR the masks of the castling rights (1 x 120). Each STOIJ on one of them has its
@@ -1839,80 +1839,153 @@ RTN
 REM ======== the search ========
 REM ---- LBL :THINK: the best move of the side to move at the level R26: R62 (0 none), its value R61 (below
 REM -10000: no legal move). The root moves (castling too) in the row 1 of ML, in its order (the captures by the
-REM value taken, then the others); level 1: LBL :LEGAL1:; level 2: a mate (LBL :MATEQ:) or the replies ----
+REM value taken, then the others); level 1: LBL :LEGAL1:; level 2: a mate (LBL :MATEQ:) or the replies, and (v0.10.2)
+REM a reply that mates (LBL :MATE2:, a second pass only when the move found allows one: about 1 move in 100) ----
 LBL :THINK:
-RCL 20
-STO 60
--30000
-STO 61
-0
-STO 62
-RCL 20
-STO 32
-1
-STO 38
-1
-STO 39
-XEQ :GEN:
-RCL 37
-STO 68
-RCL+ 72
-STO 64
-X=0?
-RTN
 @ST
-1
+19
 INDEX "ST"
 STO J
 0
 STOEL
-0
-STO 63
-REM each root move R63 (1 to R64, captures first): MAKE, its value R65 (LEGAL1 at level 1; MATEQ, then REPLY at
-REM level 2), UNMK, the best kept (R61, R62)
+INDEX "BB"
+REM the passes (BD (ST, 19)): 0 level 2 as before v0.10.2; then its move tested (2, LBL :MATE2:): when a reply mates
+REM after it, 1: the root moves again, MATE2 for each one that would be the best so far
 DO
+  RCL 20
+  STO 60
+  -30000
+  STO 61
+  0
+  STO 62
+  RCL 20
+  STO 32
   1
-  STO+ 63
+  STO 38
   1
-  RCL 68
-  RCL 63
-  XEQ :MLK:
-  STO 40
+  STO 39
+  XEQ :GEN:
+  RCL 37
+  STO 68
+  RCL+ 72
+  STO 64
+  X=0?
+  RTN
+  @ST
   1
-  STO 46
-  XEQ :MAKE:
+  INDEX "ST"
+  STO J
+  0
+  STOEL
+  0
+  STO 63
+  REM each root move R63 (1 to R64, captures first): MAKE, its value R65 (LEGAL1 at level 1; MATEQ, then REPLY at
+  REM level 2, and MATE2 when it would be the best so far), UNMK, the best kept (R61, R62)
+  DO
+    1
+    STO+ 63
+    1
+    RCL 68
+    RCL 63
+    XEQ :MLK:
+    STO 40
+    1
+    STO 46
+    XEQ :MAKE:
+    RCL 26
+    1
+    X=Y?
+    IF
+      XEQ :LEGAL1:
+    ELSE
+      XEQ :MATEQ:
+      X=0?
+      XEQ :REPLY:
+      XEQ :MATE2:
+    ENDIF
+    1
+    STO 46
+    XEQ :UNMK:
+    RCL 61
+    RCL 65
+    X>Y?
+    IF
+      STO 61
+      RCL 40
+      STO 62
+    ENDIF
+    REM signs of life: a second or more since the clock ran (TK): LBL :LIFE:
+    TICKS
+    RCL "TK"
+    -
+    10
+    X≤Y?
+    XEQ :LIFE:
+    RCL 64
+    RCL 63
+    X<Y?
+  WHILE
+  ENDDO
+  REM after the first pass at level 2 ((ST, 19) 0) with a move: can a reply mate after it (MATE2 with 2: R65 = -9500)?
+  0
+  STO 65
+  @ST
+  19
+  INDEX "ST"
+  STO J
+  RCLEL
+  INDEX "BB"
+  1
+  X<>Y
+  -
   RCL 26
   1
-  X=Y?
-  IF
-    XEQ :LEGAL1:
-  ELSE
-    XEQ :MATEQ:
-    X=0?
-    XEQ :REPLY:
-  ENDIF
-  1
-  STO 46
-  XEQ :UNMK:
-  RCL 61
-  RCL 65
-  X>Y?
-  IF
-    STO 61
-    RCL 40
-    STO 62
-  ENDIF
-  REM signs of life: a second or more since the clock ran (TK): LBL :LIFE:
-  TICKS
-  RCL "TK"
   -
-  10
-  X≤Y?
-  XEQ :LIFE:
-  RCL 64
-  RCL 63
-  X<Y?
+  ×
+  RCL× 62
+  X≠0?
+  IF
+    RCL 61
+    STO 65
+    1
+    STO- 61
+    RCL 62
+    STO 40
+    1
+    STO 46
+    XEQ :MAKE:
+    @ST
+    19
+    INDEX "ST"
+    STO J
+    2
+    STOEL
+    INDEX "BB"
+    XEQ :MATE2:
+    @ST
+    19
+    INDEX "ST"
+    STO J
+    0
+    STOEL
+    INDEX "BB"
+    1
+    STO 46
+    XEQ :UNMK:
+    RCL 65
+    STO 61
+  ENDIF
+  RCL 65
+  -9500
+  X=Y?
 WHILE
+  @ST
+  19
+  INDEX "ST"
+  STO J
+  1
+  STOEL
+  INDEX "BB"
 ENDDO
 RTN
 REM ---- LBL :THINK3: level 3, after level 2 (R62 its move, R61 its value; both kept in BD (ST, 12) and (ST, 16)): the
@@ -2468,6 +2541,253 @@ ENDIF
 29000
 STO 65
 1
+RTN
+REM ---- LBL :MATE2: level 2 (v0.10.2; (ST, 19) not 0: the second pass of LBL :THINK:, or its move tested), after REPLY,
+REM for a root move that would be the best so far (R65 > R61; not a mate of MATEQ, 29000; not a move that loses the
+REM king, -10000 or less): can a reply mate? REPLY values the replies
+REM without playing them, so a mate looked like a pawn won (1. e4 c6 2. Qh5 d5 3. e5 Nd7 4. e6 Nc5?? 5. Qxf7#). The
+REM replies (no castling) in the row 2 of ML (BD (ST, 20) = the one tested x 1000000 + captures x 1000 + all): one that
+REM may check (the lines from the king, then an attack test with the piece on its target) is played at ply 2: it checks the king of R60 (LBL :KATT:), it is legal (its own king not attacked) and R60
+REM has no legal move (LBL :ANYMV:): a mate, R65 = -9500 (above a move that loses the king, -10000 or less, never chosen; below any material; R71 = 1: R65 and (ST, 20) changed by arithmetic, the C47 allows
+REM 255 IF a program). R40 the root move again at the end (row 1, R63) ----
+LBL :MATE2:
+@ST
+19
+INDEX "ST"
+STO J
+RCLEL
+INDEX "BB"
+X=0?
+RTN
+RCL 61
+RCL 65
+X≤Y?
+RTN
+29000
+X=Y?
+RTN
+-10000
+RCL 65
+X≤Y?
+RTN
+RCL 60
+CHS
+STO 32
+2
+STO 38
+0
+STO 39
+XEQ :GEN:
+RCL 37
+1000
+×
+RCL+ 37
+RCL+ 72
+STO 71
+@ST
+20
+INDEX "ST"
+STO J
+RCL 71
+STOEL
+INDEX "BB"
+DO
+  @ST
+  20
+  INDEX "ST"
+  STO J
+  RCLEL
+  INDEX "BB"
+  1000000
+  +
+  STO 71
+  @ST
+  20
+  INDEX "ST"
+  STO J
+  RCL 71
+  STOEL
+  INDEX "BB"
+  RCL 71
+  1000
+  MOD
+  RCL 71
+  1000000
+  ÷
+  IP
+  X≤Y?
+WHILE
+  2
+  RCL 71
+  1000
+  ÷
+  IP
+  1000
+  MOD
+  RCL 71
+  1000000
+  ÷
+  IP
+  XEQ :MLK:
+  STO 40
+  REM may it check (as LBL :CHKQ:, before it is played)? Its target or the square it leaves on a line, a diagonal or a
+  REM knight's jump from the king of R60 (R49; LBL :ALIGN:), or an en passant square R21 (the pawn taken: always)
+  RCL 60
+  -0.5
+  ×
+  24.5
+  +
+  STO 48
+  RCL IND 48
+  STO 49
+  RCL 40
+  1000
+  MOD
+  XEQ :ALIGN:
+  STO 71
+  RCL 40
+  1000
+  ÷
+  IP
+  XEQ :ALIGN:
+  RCL+ 71
+  RCL+ 21
+  X≠0?
+  IF
+    REM does it check? The piece put on its target for the time of an attack test on the king (R50 R49, LBL :ATT:,
+    REM R55), as LBL :RECAP: does; a knight (ATT reads the knights' words NW NB, kept by MAKE), a pawn onto the last row
+    REM (a queen) or a move to the en passant square: played (R43 the piece, R44 what stood on the target)
+    RCL 40
+    1000
+    ÷
+    IP
+    STO 41
+    RCL 40
+    1000
+    MOD
+    STO 42
+    1
+    RCL 41
+    INDEX "BB"
+    STO J
+    RCLEL
+    STO 43
+    0
+    STOEL
+    1
+    RCL 42
+    INDEX "BB"
+    STO J
+    RCLEL
+    STO 44
+    RCL 43
+    STOEL
+    RCL 49
+    STO 50
+    RCL 60
+    CHS
+    STO 51
+    XEQ :ATT:
+    1
+    RCL 42
+    INDEX "BB"
+    STO J
+    RCL 44
+    STOEL
+    1
+    RCL 41
+    INDEX "BB"
+    STO J
+    RCL 43
+    STOEL
+    REM (r - 2) (r - 9) + ||p| - 1| is 0 only for a pawn onto the row r 2 or 9; x (to - R21) x (|p| - 2)
+    RCL 42
+    1
+    -
+    10
+    ÷
+    IP
+    STO 47
+    2
+    -
+    RCL 47
+    9
+    -
+    ×
+    RCL 43
+    ABS
+    1
+    -
+    ABS
+    +
+    RCL 42
+    RCL- 21
+    ×
+    RCL 43
+    ABS
+    2
+    -
+    ×
+    X=0?
+    IF
+      1
+      STO 55
+    ENDIF
+    RCL 55
+    X≠0?
+    IF
+      2
+      STO 46
+      XEQ :MAKE:
+      RCL 60
+      CHS
+      XEQ :KATT:
+      STO 71
+      RCL 60
+      XEQ :KATT:
+      RCL 71
+      X<>Y
+      -
+      1
+      X=Y?
+      XEQ :ANYMV:
+      1
+      X<>Y
+      -
+      STO 71
+      RCL 65
+      9500
+      +
+      RCL× 71
+      STO- 65
+      @ST
+      20
+      INDEX "ST"
+      STO J
+      RCLEL
+      INDEX "BB"
+      999000000
+      RCL× 71
+      +
+      STO 71
+      @ST
+      20
+      INDEX "ST"
+      STO J
+      RCL 71
+      STOEL
+      INDEX "BB"
+      2
+      STO 46
+      XEQ :UNMK:
+    ENDIF
+  ENDIF
+ENDDO
+1
+RCL 68
+RCL 63
+XEQ :MLK:
+STO 40
 RTN
 REM ---- LBL :LEGAL1: level 1: R65 = R60 x SC, or -30000 when the move leaves the king of R60 attacked ----
 LBL :LEGAL1:
@@ -3525,7 +3845,7 @@ ELSE
   X=0?
   IF
     REM the budget of the move (LBL :TBUD:; 10^9 with the clock off): below 15 s the levels think at level 1 for this
-    REM move (level 2's search cannot stop halfway: 10-20 s); the level kept in TLV meanwhile, the move's deadline
+    REM move (level 2's search cannot stop halfway: 10-30 s; v0.10.2's mate test made it about 45 % longer); the level kept in TLV meanwhile, the move's deadline
     REM (TICKS + the budget) in TBG
     RCL 26
     STO "TLV"
