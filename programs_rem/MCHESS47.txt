@@ -1,0 +1,4062 @@
+REM MCHESS47 v0.1.0 (experimental) - MicroChess 47: Peter Jennings' MicroChess (KIM-1, 1976) on the C47 / R47 (and the
+REM DM42n with the C47 firmware), on CHESS47's board and screen. The C47 plays as MicroChess: its move generator, its
+REM counting (JANUS COUNTS TREE), its STRATGY and CKMATE, its opening (the Giuoco Piano while you follow it); the 6502
+REM routines keep their names here. python/mchess47ref.py is the same algorithm in Python; tests/test_mchess47.py checks
+REM it against the original 6502 code (docs/microchess/Microchess6502.txt run in tests/mos6502.py) and this program
+REM against it in the simulator.
+REM
+REM MicroChess: Kim-1 MicroChess (c) 1976-2005 Peter Jennings, www.benlo.com. All rights reserved.
+REM Redistribution and use in source and binary forms, with or without modification, are permitted provided that the
+REM following conditions are met: 1. Redistributions of source code must retain the above copyright notice, this list
+REM of conditions and the following disclaimer. 2. Redistributions in binary form must reproduce the above copyright
+REM notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided
+REM with the distribution. 3. The name of the author may not be used to endorse or promote products derived from this
+REM software without specific prior written permission.
+REM THIS SOFTWARE IS PROVIDED BY THE AUTHOR ''AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+REM TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL
+REM THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+REM BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+REM INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+REM (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+REM POSSIBILITY OF SUCH DAMAGE.
+REM
+REM Two modes (the key 1, a new game): 1976, pure MicroChess: your moves are not checked (any square but your own
+REM pieces'), no en passant, no promotion, castling is the king two squares (its rook goes along, as the KIM player
+REM moved it); the C47 resigns when its best move is worth less than 15 (MicroChess's MATE: mate, stalemate or lost).
+REM 2.0: the same search, and the rules: castling (not out of, through or into check), en passant, promotion to a
+REM queen (it then moves and counts as one), your moves legal, checkmate and stalemate; the C47 always plays.
+REM A king taken ends the game (1976).
+REM Keys: 8 2 4 6 the cursor, 5 picks a piece and plays it (5 on the same square drops it); + swaps sides; 9 the
+REM C47 against itself (a key stops it); 3 two players; 7 a new game; 1 1976 / 2.0 (a new game); 0 ends.
+REM The panel shows the C47's last move as the KIM's LED display: the piece (0-F: K Q R R B B N N P x 8), the square
+REM it left and its target, in MicroChess's squares (hex, row x 16 + column from the h-file, the C47 at the bottom).
+REM
+REM The board: the matrix BB 1 x 168: columns 1-120 CHESS47's 10 x 12 mailbox (a1 22 ... h8 99, the border -1), a
+REM square holds the number of its piece (1-16 white, 17-32 black, in MicroChess's order K Q R(h) R(a) B(f) B(c) N(g)
+REM N(b), the pawns h a g b f c d e); columns 121-152 the square of each piece (0 taken): MicroChess's BOARD and BK;
+REM columns 153-168 the offsets MOVEX.
+REM MicroChess's REVERSE turns nothing here: the side's base (R41: 0 or 16) and sign (R59: +1 or -1) flip; the offsets
+REM are MicroChess's MOVEX in the mailbox (x the sign). CHKCHK (does a move leave the king attacked?) is an attack test
+REM on the king (LBL :ATTK:), the same answer as MicroChess's generation of all the replies.
+REM Registers: R20 the side to move, R21 the en passant square, R22 the castling rights (1 2 white short long, 4 8
+REM black), R23 the mode (0 1976, 1 2.0), R24 your side (1 white, -1 black, 0 C47 vs C47, 2 two players), R25 the
+REM cursor, R26 the square picked, R27 1 the game is over, R28 the move number, R29 the key; R30-R36 work;
+REM MicroChess: R37 PIECE, R38 SQUARE, R39 MOVEN, R40 STATE, R41 the base, R42 the piece on the target, R43 the square
+REM the piece left (RESET), R44 the depth of the move stack, R45 BESTP, R46 BESTV, R47 BESTM, R48 OMOVE, R49 DIS3 (the
+REM last move's target); R50 the promoted pieces (bit n - 1), R51 R52 in check and the king's square at the start of
+REM a generation, R53 R54 the flags N (2: check, the 6502's C) and V of CMOVE, R56 the moves counted (STATE 6), R57 the move wanted, R58
+REM found, R59 the side's sign; R55 R87 the line of a piece to its king (LBL :ALN:); R70 the pinned pieces; R60-R81 MicroChess's counters $DD-$F2 (R60 + address - $DD); R82-R86 the move stack
+REM (one number a move); R88 R89 R51 R52 kept for the depths 0 and 1; R90 4 when STATE checks CHKCHK; R91-R93 the last three moves
+REM (the LED text: the variable LED);
+REM R94-R98 work; R99 an AGRAPH word.
+REM Your stack and LASTx are kept (LocR 10: STOS R.00, LASTx in R.08), R00-R19 not touched; at the end R20-R99 are
+REM cleared, BB GL LED deleted, WSIZE 64, your integer mode back (R.09), GRMOD 0 and GRFNT 20.
+LBL "MCHESS47"
+LocR 10
+STOS R.00
+LASTx
+STO R.08
+REM the memory: BB (168 numbers) and GL (32 x 24), 16 bytes a number, and 3 000 to spare: 18 000 bytes
+0
+STO "BB"
+STO "GL"
+DROP
+MEM#
+18000
+X>Y?
+IF
+  CLLCD
+  21
+  GRFNT
+  DROP
+  "MICROCHESS 47: NOT ENOUGH MEMORY (18 KB)"
+  150
+  20
+  ATEXT Z
+  DO
+    0
+    PAUSE 10
+    KEY? 29
+    1
+    X≠0?
+  WHILE
+  ENDDO
+  DELITM "BB"
+  DELITM "GL"
+  20
+  GRFNT
+  CLLCD
+  RCL R.08
+  STO L
+  RCLS R.00
+  RTN
+ENDIF
+REM your integer mode in R.09 (at WSIZE 8, 1 SINT NOT ->REAL: 254 UNSIGN, -2 2COMPL, -1 1COMPL, -126 SIGNMT)
+WSIZE 8
+1
+SINT
+NOT
+→REAL
+STO R.09
+0
+STO 99
+XEQ :INIT:
+REM ---- the game: your move (the keys) or the C47's, until 0 (R29 = 82) ----
+DO
+  RCL 20
+  XEQ :HUMQ:
+  X≠0?
+  IF
+    XEQ :HUMAN:
+  ELSE
+    XEQ :C47MV:
+    RCL 24
+    X=0?
+    IF
+      RCL 27
+      X=0?
+      IF
+        0
+        PAUSE 1
+        KEY? 29
+        1
+        X=0?
+        IF
+          RCL 20
+          XEQ :SETME:
+          XEQ :STATE:
+        ENDIF
+      ENDIF
+    ENDIF
+  ENDIF
+  82
+  RCL 29
+  X≠Y?
+WHILE
+ENDDO
+REM ---- the end ----
+20.79
+R-CLR
+0
+STO 99
+DELITM "BB"
+DELITM "GL"
+DELITM "LED"
+WSIZE 64
+RCL R.09
+-2
+X=Y?
+2COMPL
+RCL R.09
+-1
+X=Y?
+1COMPL
+RCL R.09
+-126
+X=Y?
+SIGNMT
+0
+GRMOD
+20
+GRFNT
+CLLCD
+RCL R.08
+STO L
+RCLS R.00
+RTN
+REM ======== the macros ========
+REM ---- :RDB: X = a column of BB: X = its element (I is 1: INDEX "BB") ----
+DEF :RDB:
+STO J
+DROP
+RCLEL
+ENDDEF
+REM ---- :OFS: X = MOVEN (1-16): X = its offset for the side: MicroChess's MOVEX in the mailbox (BB columns 153-168:
+REM -10 1 -1 10 the lines, 9 11 -9 -11 the diagonals, -19 -21 -8 -12 8 12 21 19 the knights) x R59 ----
+DEF :OFS:
+152
++
+STO J
+DROP
+RCLEL
+RCL× 59
+ENDDEF
+REM ---- :KIND: X = a piece's number: X = its MicroChess index (n - 1) MOD 16, 1 (the queen) when promoted (R50;
+REM R36 = n) ----
+DEF :KIND:
+STO 36
+1
+-
+16
+MOD
+RCL 50
+X≠0?
+XEQ :KPROM:
+DROP
+ENDDEF
+REM ---- :PTS: X = a kind: X = MicroChess's POINTS (11 10 6 6 4 4 4 4 2 ...: two digits each from the right) ----
+DEF :PTS:
+100
+X<>Y
+Y^X
+2020202020202020404040406061011
+X<>Y
+÷
+IP
+100
+MOD
+ENDDEF
+REM ---- :VIEW: X = a square: X = the square in the side's view (black: the board turned, 121 - s) ----
+DEF :VIEW:
+60.5
+-
+RCL× 59
+60.5
++
+ENDDEF
+REM ---- :SETB: the side to move R20 is the side of the generator (R59 its sign, R41 its base) ----
+DEF :SETB:
+RCL 20
+STO 59
+8
+×
+8
+X<>Y
+-
+STO 41
+ENDDEF
+REM ---- :REV: MicroChess's REVERSE: the other side ----
+DEF :REV:
+16
+RCL- 41
+STO 41
+RCL 59
+CHS
+STO 59
+ENDDEF
+REM ======== MicroChess ========
+REM ---- LBL :GO: the C47's move for the side to move: the opening (LBL :BOOK:) while it fits, else STATE 12 counts
+REM the side's moves (PMOB PMAXC PCC: the counters cleared $DE-$F2), STATE 4 tries each (GNMZ: $DE-$EE cleared).
+REM X = 1 a move (R45 the piece, R47 its target), 0 none: 1976 BESTV below 15 (MicroChess resigns), 2.0 no move ----
+LBL :GO:
+USE :SETB:
+0
+STO 44
+RCL 48
+0
+X≤Y?
+IF
+  XEQ :BOOK:
+  X≠0?
+  RTN
+ENDIF
+12
+STO 40
+USE :SETF:
+12
+13
+RCL× 23
+-
+STO 46
+61.21
+R-CLR
+XEQ :GNM:
+4
+STO 40
+USE :SETF:
+61.17
+R-CLR
+XEQ :GNM:
+RCL 46
+15
+RCL 23
+15
+×
+-
+X≤Y?
+IF
+  1
+ELSE
+  0
+ENDIF
+RTN
+REM ---- LBL :BOOK: OPNING from the entry OMOVE down: the opponent's last target (DIS3 in the C47's view; 0 none yet)
+REM as expected: the piece and its target (2.0: when legal); else OMOVE -1 (no more book). X = 1 / 0 ----
+LBL :BOOK:
+RCL 48
+XEQ :OPN:
+RCL 49
+X≠0?
+IF
+  USE :VIEW:
+ENDIF
+X≠Y?
+IF
+  -1
+  STO 48
+  0
+  RTN
+ENDIF
+RCL 48
+1
+-
+XEQ :OPN:
+STO 45
+RCL 48
+2
+-
+XEQ :OPN:
+USE :VIEW:
+STO 47
+3
+STO- 48
+RCL 23
+X≠0?
+IF
+  RCL 41
+  RCL+ 45
+  1
+  +
+  1000
+  ×
+  RCL+ 47
+  STO 57
+  XEQ :LEGAL:
+  X=0?
+  IF
+    -1
+    STO 48
+    0
+    RTN
+  ENDIF
+ENDIF
+1
+RTN
+REM ---- LBL :OPN: X = an entry of OPNING (0-27): X = its value (the squares in white's view of the mailbox, 0 none
+REM yet, -1 never): + 1, two digits each from the right, entries 0-13 and 14-27 (python/mchess47ref.py OPNING) ----
+LBL :OPN:
+STO 30
+14
+÷
+IP
+X=0?
+IF
+  5656145654084557012945124500
+ELSE
+  116576707487505556514457815
+ENDIF
+100
+RCL 30
+14
+MOD
+Y^X
+÷
+IP
+100
+MOD
+1
+-
+RTN
+REM ---- LBL :LEGAL: STATE 6: the moves of the side to move counted (R56) and the move R57 (number x 1000 + target)
+REM looked for: X = R58 = its MOVEN + 1 (0: not a legal move) ----
+LBL :LEGAL:
+USE :SETB:
+6
+STO 40
+USE :SETF:
+0
+STO 56
+STO 58
+STO 44
+DROP
+XEQ :GNM:
+RCL 58
+RTN
+REM ---- LBL :GNM: GNM, all the moves of the side (R41), JANUS after each: the pieces 15 down to 0 (LBL :GPC:); at
+REM STATE 0-7 first the king's square R52 and its check R51 (kept in R88 + depth); 2.0 at the root (STATE 4, 6):
+REM castling and en passant (LBL :SPEC:) ----
+LBL :GNM:
+RCL 90
+X≠0?
+IF
+  121
+  RCL+ 41
+  USE :RDB:
+  STO 52
+  0
+  STO 51
+  RCL 52
+  X≠0?
+  IF
+    STO 30
+    XEQ :ATTK:
+    STO 51
+  ENDIF
+  RCL 51
+  1000
+  ×
+  RCL+ 52
+  88
+  RCL+ 44
+  STO 96
+  DROP
+  STO IND 96
+  0
+  STO 70
+  RCL 40
+  RCL+ 51
+  X=0?
+  IF
+    RCL 52
+    X≠0?
+    XEQ :PINS:
+  ENDIF
+ENDIF
+15
+STO 37
+DO
+  XEQ :GPC:
+  1
+  STO- 37
+  RCL 37
+  0
+  X≤Y?
+WHILE
+ENDDO
+RCL 23
+X≠0?
+IF
+  RCL 44
+  X=0?
+  IF
+    RCL 40
+    5
+    -
+    ABS
+    1
+    X=Y?
+    XEQ :SPEC:
+  ENDIF
+ENDIF
+RTN
+REM ---- LBL :GPC: the moves of the piece R37 (NEWP NEX): its square (RESET), none when taken; by its kind: PAWN,
+REM KNIGHT (SNGMV, MOVEN 16 to 9), BISHOP (LINE 8 to 5), ROOK (LINE 4 to 1), QUEEN (LINE 8 to 1), KING (SNGMV 8 to 1).
+REM The same moves in the same order, faster where MicroChess only counts or takes: TREE's levels (STATE below 0: the
+REM captures only, LBL :GPT:), STATE 8 and 12 (counted, LBL :GPCC:), and STATE 0 for a piece (not the king) that is
+REM not pinned (the king not in check, the piece not in R70, LBL :PINS:): all its moves are legal (LBL :PIN: would
+REM say so for each) ----
+LBL :GPC:
+121
+RCL+ 41
+RCL+ 37
+USE :RDB:
+STO 43
+X=0?
+RTN
+STO 38
+RCL 37
+RCL 50
+X≠0?
+IF
+  RCL 41
+  RCL+ 37
+  1
+  +
+  USE :KIND:
+ELSE
+  DROP
+ENDIF
+STO 96
+RCL 40
+X<0?
+IF
+  RCL 96
+  XEQ :GPT:
+  RTN
+ENDIF
+8
+X≤Y?
+IF
+  RCL 96
+  XEQ :GPCC:
+  RTN
+ENDIF
+RCL 40
+X=0?
+IF
+  RCL 37
+  X≠0?
+  IF
+    RCL 51
+    X=0?
+    IF
+      RCL 70
+      X≠0?
+      IF
+        2
+        RCL 37
+        Y^X
+        ÷
+        IP
+        2
+        MOD
+      ENDIF
+      X=0?
+      IF
+        RCL 96
+        XEQ :GPCC:
+        RTN
+      ENDIF
+    ENDIF
+  ENDIF
+ENDIF
+RCL 96
+8
+X≤Y?
+IF
+  XEQ :PAWN:
+  RTN
+ENDIF
+DROP
+6
+X≤Y?
+IF
+  16
+  STO 39
+  DO
+    XEQ :SNGMV:
+    8
+    RCL 39
+    X≠Y?
+  WHILE
+  ENDDO
+  RTN
+ENDIF
+DROP
+4
+X≤Y?
+IF
+  8
+  STO 39
+  DO
+    XEQ :LINE:
+    4
+    RCL 39
+    X≠Y?
+  WHILE
+  ENDDO
+  RTN
+ENDIF
+DROP
+2
+X≤Y?
+IF
+  4
+  STO 39
+  DO
+    XEQ :LINE:
+    RCL 39
+    X≠0?
+  WHILE
+  ENDDO
+  RTN
+ENDIF
+DROP
+8
+STO 39
+DROP
+X≠0?
+IF
+  DO
+    XEQ :LINE:
+    RCL 39
+    X≠0?
+  WHILE
+  ENDDO
+  RTN
+ENDIF
+DO
+  XEQ :SNGMV:
+  RCL 39
+  X≠0?
+WHILE
+ENDDO
+RTN
+REM ---- LBL :GPT: X = the kind of the piece R37: its captures in TREE's levels (STATE below 0), the directions of
+REM MicroChess (MOVEN down) as numbers: the pawn's two and the knight's and king's steps (LBL :TST:), the lines to the
+REM first piece (LBL :TLN:); a piece of the other side there: TREE (LBL :TCAP:). R39 1: MOVE needs no MOVEN here ----
+LBL :GPT:
+1
+STO 39
+DROP
+8
+X≤Y?
+IF
+  11
+  XEQ :TST:
+  9
+  XEQ :TST:
+  RTN
+ENDIF
+DROP
+6
+X≤Y?
+IF
+  19
+  XEQ :TST:
+  21
+  XEQ :TST:
+  12
+  XEQ :TST:
+  8
+  XEQ :TST:
+  -12
+  XEQ :TST:
+  -8
+  XEQ :TST:
+  -21
+  XEQ :TST:
+  -19
+  XEQ :TST:
+  RTN
+ENDIF
+DROP
+4
+X≤Y?
+IF
+  -11
+  XEQ :TLN:
+  -9
+  XEQ :TLN:
+  11
+  XEQ :TLN:
+  9
+  XEQ :TLN:
+  RTN
+ENDIF
+DROP
+2
+X≤Y?
+IF
+  10
+  XEQ :TLN:
+  -1
+  XEQ :TLN:
+  1
+  XEQ :TLN:
+  -10
+  XEQ :TLN:
+  RTN
+ENDIF
+DROP
+X≠0?
+IF
+  -11
+  XEQ :TLN:
+  -9
+  XEQ :TLN:
+  11
+  XEQ :TLN:
+  9
+  XEQ :TLN:
+  10
+  XEQ :TLN:
+  -1
+  XEQ :TLN:
+  1
+  XEQ :TLN:
+  -10
+  XEQ :TLN:
+  RTN
+ENDIF
+-11
+XEQ :TST:
+-9
+XEQ :TST:
+11
+XEQ :TST:
+9
+XEQ :TST:
+10
+XEQ :TST:
+-1
+XEQ :TST:
+1
+XEQ :TST:
+-10
+XEQ :TST:
+RTN
+REM ---- LBL :TLN: X = a direction (x R59 the side's): from R43 to the first piece, LBL :TCAP: ----
+LBL :TLN:
+RCL× 59
+STO 34
+RCL 43
+ENTER
+DO
+  DROP
+  RCL+ 34
+  STO J
+  RCLEL
+  X=0?
+WHILE
+ENDDO
+XEQ :TCAP:
+RTN
+REM ---- LBL :TST: X = a step (x R59): the square R43 + X; LBL :TCAP: X = what is there, Y = the square: a piece of the
+REM other side (R42), SQUARE R38, V: TREE ----
+LBL :TST:
+RCL× 59
+RCL+ 43
+STO J
+RCLEL
+LBL :TCAP:
+X≤0?
+RTN
+STO 42
+16.5
+-
+RCL× 59
+X<0?
+RTN
+DROP
+STO 38
+1
+STO 54
+XEQ :TREE:
+RTN
+REM ---- LBL :GPCC: X = the kind of the piece R37: its moves counted as COUNTS counts them (STATE 8 and 12, and 0 for
+REM a piece not pinned), the directions of MicroChess (MOVEN down) as numbers: the moves into R31, then MOB + x
+REM (LBL :CMOB:: twice for the queen; STATE 8: not the piece BMAXP); a capture in its turn (LBL :CCAP:; STATE 0:
+REM TREE after it). LBL :CST: one step, :CLN: a line (its empty squares at once); the pawn: its captures (LBL :CPC:),
+REM its steps (LBL :CPUSH:) ----
+LBL :GPCC:
+STO 96
+RCL 37
+X≠0?
+IF
+  RCL 40
+  8
+  X=Y?
+  IF
+    RCL 37
+    RCL 69
+    X=Y?
+    RTN
+  ENDIF
+ENDIF
+1
+STO 39
+STO 94
+0
+STO 31
+RCL 96
+1
+X=Y?
+STO+ 94
+RCL 96
+8
+X≤Y?
+IF
+  11
+  XEQ :CPC:
+  9
+  XEQ :CPC:
+  XEQ :CPUSH:
+  XEQ :CMOB:
+  RTN
+ENDIF
+DROP
+6
+X≤Y?
+IF
+  19
+  XEQ :CST:
+  21
+  XEQ :CST:
+  12
+  XEQ :CST:
+  8
+  XEQ :CST:
+  -12
+  XEQ :CST:
+  -8
+  XEQ :CST:
+  -21
+  XEQ :CST:
+  -19
+  XEQ :CST:
+  XEQ :CMOB:
+  RTN
+ENDIF
+DROP
+4
+X≤Y?
+IF
+  -11
+  XEQ :CLN:
+  -9
+  XEQ :CLN:
+  11
+  XEQ :CLN:
+  9
+  XEQ :CLN:
+  XEQ :CMOB:
+  RTN
+ENDIF
+DROP
+2
+X≤Y?
+IF
+  10
+  XEQ :CLN:
+  -1
+  XEQ :CLN:
+  1
+  XEQ :CLN:
+  -10
+  XEQ :CLN:
+  XEQ :CMOB:
+  RTN
+ENDIF
+DROP
+X≠0?
+IF
+  -11
+  XEQ :CLN:
+  -9
+  XEQ :CLN:
+  11
+  XEQ :CLN:
+  9
+  XEQ :CLN:
+  10
+  XEQ :CLN:
+  -1
+  XEQ :CLN:
+  1
+  XEQ :CLN:
+  -10
+  XEQ :CLN:
+  XEQ :CMOB:
+  RTN
+ENDIF
+-11
+XEQ :CST:
+-9
+XEQ :CST:
+11
+XEQ :CST:
+9
+XEQ :CST:
+10
+XEQ :CST:
+-1
+XEQ :CST:
+1
+XEQ :CST:
+-10
+XEQ :CST:
+XEQ :CMOB:
+RTN
+REM ---- LBL :CPUSH: the pawn's steps (R31 + 1 each): one, and a second from its second row (MicroChess: again while
+REM on the third) ----
+LBL :CPUSH:
+RCL 59
+10
+×
+STO 34
+RCL+ 43
+STO J
+RCLEL
+X≠0?
+RTN
+1
+STO+ 31
+RCL 43
+USE :VIEW:
+30
+-
+10
+X≤Y?
+RTN
+X<>Y
+1
+X>Y?
+RTN
+RCL 34
+RCL+ 34
+RCL+ 43
+STO J
+RCLEL
+X≠0?
+RTN
+1
+STO+ 31
+RTN
+REM ---- LBL :CLN: X = a direction (x R59): from R43 to the first piece (R38): the empty squares into R31, LBL :CCAP: ----
+LBL :CLN:
+RCL× 59
+STO 34
+RCL 43
+ENTER
+DO
+  DROP
+  RCL+ 34
+  STO J
+  RCLEL
+  X=0?
+WHILE
+ENDDO
+STO 42
+X<>Y
+STO 38
+RCL- 43
+RCL÷ 34
+1
+-
+STO+ 31
+XEQ :CCAP:
+RTN
+REM ---- LBL :CST: X = a step (x R59): the square R43 + X (R38): empty, R31 + 1, else LBL :CCAP: ----
+LBL :CST:
+RCL× 59
+RCL+ 43
+STO 38
+STO J
+RCLEL
+STO 42
+X≠0?
+IF
+  XEQ :CCAP:
+  RTN
+ENDIF
+1
+STO+ 31
+RTN
+REM ---- LBL :CPC: X = a pawn's capture (x R59): the other side's piece on R43 + X (R38): LBL :CCAP: ----
+LBL :CPC:
+RCL× 59
+RCL+ 43
+STO 38
+STO J
+RCLEL
+STO 42
+XEQ :CCAP:
+RTN
+REM ---- LBL :CMOB: MOB + x (R66 + STATE) + R31 x R94, MOD 256 ----
+LBL :CMOB:
+66
+RCL+ 40
+STO 98
+RCL 31
+RCL× 94
+RCL+ IND 98
+256
+MOD
+STO IND 98
+RTN
+REM ---- LBL :CCAP: R42 the other side's piece on R38 (else nothing): R31 + 1, the value taken into MAXC + x, PCAP + x,
+REM CC + x; STATE 0: V, TREE ----
+LBL :CCAP:
+RCL 42
+X≤0?
+RTN
+16.5
+-
+RCL× 59
+X<0?
+RTN
+1
+STO+ 31
+RCL 42
+USE :KIND:
+USE :PTS:
+STO 97
+67
+RCL+ 40
+STO 98
+DROP
+RCL IND 98
+RCL 97
+X≥Y?
+IF
+  STO IND 98
+  69
+  RCL+ 40
+  STO 98
+  DROP
+  RCL 42
+  1
+  -
+  16
+  MOD
+  STO IND 98
+ENDIF
+68
+RCL+ 40
+STO 98
+DROP
+RCL IND 98
+RCL+ 97
+256
+MOD
+STO IND 98
+RCL 40
+X≠0?
+RTN
+1
+STO 54
+XEQ :TREE:
+RTN
+REM ---- LBL :PAWN: the captures (MOVEN 6 and 5: only onto a piece), then ahead (MOVEN 4) while empty, again from
+REM the side's third row (the double step); not in TREE's levels (STATE below 0: they take nothing) ----
+LBL :PAWN:
+6
+STO 39
+DO
+  USE :CMOVE:
+  RCL 54
+  X≠0?
+  IF
+    RCL 53
+    X=0?
+    IF
+      XEQ :JANUS:
+    ENDIF
+  ENDIF
+  RCL 43
+  STO 38
+  1
+  STO- 39
+  5
+  RCL 39
+  X=Y?
+WHILE
+ENDDO
+RCL 40
+X<0?
+RTN
+DO
+  USE :CMOVE:
+  RCL 53
+  RCL+ 54
+  X≠0?
+  RTN
+  XEQ :JANUS:
+  RCL 38
+  USE :VIEW:
+  1
+  -
+  10
+  ÷
+  IP
+  4
+  X=Y?
+WHILE
+ENDDO
+RTN
+REM ---- LBL :SNGMV: one step (king, knight): when legal, JANUS; RESET, the next direction ----
+LBL :SNGMV:
+USE :CMOVE:
+RCL 53
+X=0?
+XEQ :JAN2:
+RCL 43
+STO 38
+1
+STO- 39
+RTN
+REM ---- LBL :LINE: along the direction MOVEN to the end: a square that would leave the king attacked is passed
+REM over (when empty), JANUS on the others, the line stops at a piece; RESET, the next direction ----
+LBL :LINE:
+DO
+  USE :CMOVE:
+  RCL 53
+  2
+  X=Y?
+  IF
+    RCL 54
+    X=0?
+    IF
+      1
+    ELSE
+      0
+    ENDIF
+  ELSE
+    RCL 53
+    X≠0?
+    IF
+      0
+    ELSE
+      XEQ :JAN2:
+      RCL 38
+      USE :RDB:
+      X=0?
+      IF
+        1
+      ELSE
+        0
+      ENDIF
+    ENDIF
+  ENDIF
+  X≠0?
+WHILE
+ENDDO
+RCL 43
+STO 38
+1
+STO- 39
+RTN
+REM ---- :CMOVE: (a macro: the inner loops) SQUARE + the offset of MOVEN: off the board or onto an own piece N
+REM (R53 1, illegal); onto the other's piece V (R54 1, R42 that piece); at STATE 0-7 (R90 not 0) CHKCHK (LBL :CHK:):
+REM the own king attacked after the move N = 2 (the 6502's C) ----
+DEF :CMOVE:
+RCL 39
+152
++
+STO J
+DROP
+RCLEL
+RCL× 59
+STO+ 38
+0
+STO 53
+STO 54
+RCL 38
+STO J
+DROP
+RCLEL
+STO 42
+X<0?
+IF
+  1
+  STO 53
+ELSE
+  X≠0?
+  IF
+    16.5
+    -
+    RCL× 59
+    X<0?
+    IF
+      1
+      STO 53
+    ELSE
+      1
+      STO 54
+    ENDIF
+  ENDIF
+  RCL 53
+  X=0?
+  IF
+    RCL 90
+    X≠0?
+    IF
+      XEQ :CHK:
+      X≠0?
+      IF
+        2
+        STO 53
+      ENDIF
+    ENDIF
+  ENDIF
+ENDIF
+ENDDEF
+REM ---- :SETF: R90 = 4 when STATE (R40) is 0-7 (CMOVE checks CHKCHK), else 0 ----
+DEF :SETF:
+0
+STO 90
+RCL 40
+3.5
+-
+ABS
+4
+X>Y?
+STO 90
+ENDDEF
+REM ---- LBL :CHK: CHKCHK: after the move R43 -> R38 (R42 taken; MOVEN 19 en passant) is the side's king attacked?
+REM X = 1 / 0. Not the king and not in check (R51): only the line from the king through the square left can open
+REM (LBL :PIN:); else the move on the board, LBL :ATTK: on the king's square, the board back ----
+LBL :CHK:
+RCL 37
+X≠0?
+IF
+  RCL 52
+  X=0?
+  RTN
+  RCL 51
+  X=0?
+  IF
+    19
+    RCL 39
+    X≠Y?
+    IF
+      XEQ :PIN:
+      RTN
+    ENDIF
+  ENDIF
+ENDIF
+RCL 41
+RCL+ 37
+1
++
+STO 96
+RCL 43
+STO J
+DROP
+0
+STOEL
+DROP
+RCL 38
+STO J
+DROP
+RCL 96
+STOEL
+DROP
+0
+STO 97
+RCL 39
+19
+X=Y?
+IF
+  RCL 38
+  RCL 59
+  10
+  ×
+  -
+  STO 97
+  STO J
+  DROP
+  0
+  STOEL
+  DROP
+ENDIF
+RCL 37
+X=0?
+IF
+  RCL 38
+ELSE
+  RCL 52
+ENDIF
+STO 30
+XEQ :ATTK:
+STO 98
+RCL 38
+STO J
+DROP
+RCL 97
+X≠0?
+IF
+  0
+ELSE
+  RCL 42
+ENDIF
+STOEL
+DROP
+RCL 43
+STO J
+DROP
+RCL 96
+STOEL
+DROP
+RCL 97
+X≠0?
+IF
+  STO J
+  DROP
+  RCL 42
+  STOEL
+  DROP
+ENDIF
+RCL 98
+RTN
+REM ---- LBL :PIN: CHKCHK of a move that is not the king's, the king not in check: along the line from the king
+REM through the square left (LBL :ALN:, R55: (offset + 50) + 100 x (1 a line, 2 a diagonal), 0 none), the square left
+REM empty and the target taken by the piece, to the first piece: the other side's queen, or its rook on a line or
+REM bishop on a diagonal: X = 1, else 0 ----
+LBL :PIN:
+RCL 43
+1000
+×
+RCL+ 52
+RCL 87
+X≠Y?
+XEQ :ALN:
+RCL 55
+X=0?
+RTN
+100
+MOD
+50
+-
+STO 34
+RCL 52
+STO 32
+DO
+  RCL 34
+  STO+ 32
+  RCL 38
+  RCL 32
+  X=Y?
+  IF
+    0
+    RTN
+  ENDIF
+  RCL 43
+  X=Y?
+  IF
+    0
+  ELSE
+    RCL 32
+    USE :RDB:
+  ENDIF
+  X=0?
+WHILE
+ENDDO
+STO 33
+X<0?
+IF
+  0
+  RTN
+ENDIF
+16.5
+-
+RCL× 59
+X<0?
+IF
+  0
+  RTN
+ENDIF
+RCL 33
+USE :KIND:
+STO 35
+1
+X=Y?
+RTN
+RCL 35
+2
+÷
+IP
+RCL 55
+100
+÷
+IP
+X=Y?
+IF
+  1
+  RTN
+ENDIF
+0
+RTN
+REM ---- LBL :PINS: STATE 0, the king (R52) not in check: R70 = the side's pieces pinned to it (the sum of 2^index):
+REM along each line from the king (LBL :PNL:, R34 the direction, X 1 a line, 2 a diagonal) the first piece its own and
+REM the next the other side's queen, or its rook on a line or bishop on a diagonal. R70 is MicroChess's $E7, unused ----
+LBL :PINS:
+-10
+STO 34
+1
+XEQ :PNL:
+10
+STO 34
+1
+XEQ :PNL:
+-1
+STO 34
+1
+XEQ :PNL:
+1
+STO 34
+1
+XEQ :PNL:
+9
+STO 34
+2
+XEQ :PNL:
+11
+STO 34
+2
+XEQ :PNL:
+-9
+STO 34
+2
+XEQ :PNL:
+-11
+STO 34
+2
+XEQ :PNL:
+RTN
+LBL :PNL:
+STO 35
+RCL 52
+ENTER
+DO
+  DROP
+  RCL+ 34
+  STO J
+  RCLEL
+  X=0?
+WHILE
+ENDDO
+STO 33
+X≤0?
+RTN
+16.5
+-
+RCL× 59
+X>0?
+RTN
+X<>Y
+DO
+  RCL+ 34
+  STO J
+  RCLEL
+  X=0?
+WHILE
+  DROP
+ENDDO
+STO 36
+X≤0?
+RTN
+16.5
+-
+RCL× 59
+X<0?
+RTN
+RCL 36
+USE :KIND:
+1
+X≠Y?
+IF
+  DROP
+  2
+  ÷
+  IP
+  RCL 35
+  X≠Y?
+  RTN
+ENDIF
+2
+RCL 33
+RCL- 41
+1
+-
+Y^X
+STO+ 70
+RTN
+REM ---- LBL :ALN: the line from the king R52 to the square R43 (R87 the pair, R55 the line as LBL :PIN: reads it;
+REM R35 R36 work: GPC keeps the kind in R96) ----
+LBL :ALN:
+RCL 43
+1000
+×
+RCL+ 52
+STO 87
+0
+STO 55
+RCL 43
+1
+-
+10
+÷
+IP
+RCL 52
+1
+-
+10
+÷
+IP
+-
+STO 35
+RCL 43
+1
+-
+10
+MOD
+RCL 52
+1
+-
+10
+MOD
+-
+STO 36
+X=0?
+IF
+  RCL 35
+  SIGN
+  10
+  ×
+  150
+  +
+  STO 55
+  RTN
+ENDIF
+RCL 35
+X=0?
+IF
+  RCL 36
+  SIGN
+  150
+  +
+  STO 55
+  RTN
+ENDIF
+RCL 35
+ABS
+RCL 36
+ABS
+X=Y?
+IF
+  RCL 35
+  SIGN
+  10
+  ×
+  RCL 36
+  SIGN
+  +
+  250
+  +
+  STO 55
+ENDIF
+RTN
+REM ---- LBL :ATTK: R30 = a square: is it attacked by the side not moving (as its MicroChess moves would take there)?
+REM X = 1 / 0: the lines (LBL :RAY:, R31 1) and the diagonals (R31 2), the knights (LBL :KNA:), the pawns (LBL :PWA:) ----
+LBL :ATTK:
+1
+STO 31
+-10
+XEQ :RAY:
+X≠0?
+RTN
+10
+XEQ :RAY:
+X≠0?
+RTN
+-1
+XEQ :RAY:
+X≠0?
+RTN
+1
+XEQ :RAY:
+X≠0?
+RTN
+2
+STO 31
+9
+XEQ :RAY:
+X≠0?
+RTN
+11
+XEQ :RAY:
+X≠0?
+RTN
+-9
+XEQ :RAY:
+X≠0?
+RTN
+-11
+XEQ :RAY:
+X≠0?
+RTN
+21
+XEQ :KNA:
+X≠0?
+RTN
+19
+XEQ :KNA:
+X≠0?
+RTN
+12
+XEQ :KNA:
+X≠0?
+RTN
+8
+XEQ :KNA:
+X≠0?
+RTN
+-8
+XEQ :KNA:
+X≠0?
+RTN
+-12
+XEQ :KNA:
+X≠0?
+RTN
+-19
+XEQ :KNA:
+X≠0?
+RTN
+-21
+XEQ :KNA:
+X≠0?
+RTN
+RCL 59
+9
+×
+XEQ :PWA:
+X≠0?
+RTN
+RCL 59
+11
+×
+XEQ :PWA:
+RTN
+REM ---- LBL :RAY: X = a direction from R30 to the first piece (R32): the other side's king next to R30, its queen,
+REM its rook (R31 1) or bishop (R31 2): X = 1, else 0 ----
+LBL :RAY:
+STO 34
+RCL 30
+STO 32
+DO
+  RCL 34
+  STO+ 32
+  RCL 32
+  USE :RDB:
+  X=0?
+WHILE
+ENDDO
+X<0?
+IF
+  0
+  RTN
+ENDIF
+STO 33
+16.5
+-
+RCL× 59
+X<0?
+IF
+  0
+  RTN
+ENDIF
+RCL 33
+USE :KIND:
+STO 35
+X=0?
+IF
+  RCL 32
+  RCL- 30
+  RCL 34
+  X=Y?
+  IF
+    1
+    RTN
+  ENDIF
+  0
+  RTN
+ENDIF
+1
+X=Y?
+RTN
+RCL 35
+2
+÷
+IP
+RCL 31
+X=Y?
+IF
+  1
+  RTN
+ENDIF
+0
+RTN
+REM ---- LBL :KNA: X = a knight's step: X = 1 when the other side's knight stands at R30 + X ----
+LBL :KNA:
+RCL+ 30
+USE :RDB:
+STO 33
+X≤0?
+IF
+  0
+  RTN
+ENDIF
+16.5
+-
+RCL× 59
+X<0?
+IF
+  0
+  RTN
+ENDIF
+RCL 33
+USE :KIND:
+2
+÷
+IP
+3
+X=Y?
+IF
+  1
+  RTN
+ENDIF
+0
+RTN
+REM ---- LBL :PWA: X = a pawn's capture of the side (9 or 11 x R59): X = 1 when the other side's pawn stands at R30 + X
+REM (it would take R30 from there) ----
+LBL :PWA:
+RCL+ 30
+USE :RDB:
+STO 33
+X≤0?
+IF
+  0
+  RTN
+ENDIF
+16.5
+-
+RCL× 59
+X<0?
+IF
+  0
+  RTN
+ENDIF
+RCL 33
+USE :KIND:
+8
+X>Y?
+IF
+  0
+  RTN
+ENDIF
+1
+RTN
+REM ---- LBL :KPROM: (from :KIND:) X = R50, Y = the index, R36 = n: X = 0, Y = 1 when n is promoted, else the index ----
+LBL :KPROM:
+DROP
+2
+RCL 36
+1
+-
+Y^X
+RCL 50
+X<>Y
+÷
+IP
+2
+MOD
+X≠0?
+IF
+  DROP
+  DROP
+  1
+ELSE
+  DROP
+ENDIF
+0
+RTN
+REM ---- LBL :SPEC: 2.0, at the root: castling (the king on its first square, not in check: LBL :CAST: short, long),
+REM en passant (LBL :EPD: from either side) ----
+LBL :SPEC:
+RCL 51
+X=0?
+IF
+  121
+  RCL+ 41
+  USE :RDB:
+  61
+  RCL 59
+  35
+  ×
+  -
+  X=Y?
+  IF
+    1
+    XEQ :CAST:
+    -1
+    XEQ :CAST:
+  ENDIF
+ENDIF
+RCL 21
+X≠0?
+IF
+  6
+  XEQ :EPD:
+  5
+  XEQ :EPD:
+ENDIF
+RTN
+REM ---- LBL :CAST: X = 1 short (MOVEN 17), -1 long (18) (R94; R95 the king's square): the right (R22), the squares
+REM between empty, the rook in its corner, the square the king crosses not attacked (the king there for the test),
+REM the target by CHKCHK; then JANUS ----
+LBL :CAST:
+STO 94
+61
+RCL 59
+35
+×
+-
+STO 95
+2.5
+1.5
+RCL× 59
+-
+1.5
+0.5
+RCL× 94
+-
+×
+RCL 22
+X<>Y
+÷
+IP
+2
+MOD
+X=0?
+RTN
+RCL 95
+RCL+ 94
+USE :RDB:
+X≠0?
+RTN
+RCL 94
+2
+×
+RCL+ 95
+USE :RDB:
+X≠0?
+RTN
+RCL 94
+X<0?
+IF
+  RCL 95
+  3
+  -
+  USE :RDB:
+  X≠0?
+  RTN
+ENDIF
+RCL 94
+3.5
+×
+0.5
+-
+RCL+ 95
+USE :RDB:
+RCL 41
+3.5
++
+0.5
+RCL× 94
+-
+X≠Y?
+RTN
+RCL 95
+STO J
+DROP
+0
+STOEL
+DROP
+RCL 95
+RCL+ 94
+STO 30
+STO J
+DROP
+RCL 41
+1
++
+STOEL
+DROP
+XEQ :ATTK:
+STO 96
+RCL 95
+RCL+ 94
+STO J
+DROP
+0
+STOEL
+DROP
+RCL 95
+STO J
+DROP
+RCL 41
+1
++
+STOEL
+DROP
+RCL 96
+X≠0?
+RTN
+0
+STO 37
+STO 42
+DROP
+RCL 95
+STO 43
+RCL 94
+2
+×
+RCL+ 95
+STO 38
+17.5
+0.5
+RCL× 94
+-
+STO 39
+XEQ :CHK:
+X≠0?
+RTN
+0
+STO 54
+XEQ :JANUS:
+RTN
+REM ---- LBL :EPD: X = 6 or 5: a pawn of the side that takes onto the en passant square R21 that way (R94 its
+REM square, R95 its number): MOVEN 19, the pawn taken behind R21; CHKCHK, JANUS ----
+LBL :EPD:
+USE :OFS:
+RCL 21
+X<>Y
+-
+STO 94
+USE :RDB:
+STO 95
+X≤0?
+RTN
+16.5
+-
+RCL× 59
+X>0?
+RTN
+RCL 95
+USE :KIND:
+8
+X>Y?
+RTN
+RCL 95
+RCL- 41
+1
+-
+STO 37
+RCL 94
+STO 43
+RCL 21
+STO 38
+19
+STO 39
+RCL 21
+RCL 59
+10
+×
+-
+USE :RDB:
+STO 42
+XEQ :CHK:
+X≠0?
+RTN
+1
+STO 54
+XEQ :JANUS:
+RTN
+REM ---- LBL :JAN2: JANUS for SNGMV and LINE: in TREE's levels only a capture goes on (TREE), as JANUS would ----
+LBL :JAN2:
+RCL 40
+X<0?
+IF
+  RCL 54
+  X≠0?
+  XEQ :TREE:
+  RTN
+ENDIF
+REM ---- LBL :JANUS: after each move: STATE 6 (2.0's list) counts it and looks for R57; a negative STATE: TREE;
+REM else COUNTS ----
+LBL :JANUS:
+RCL 40
+6
+X=Y?
+IF
+  1
+  STO+ 56
+  RCL 41
+  RCL+ 37
+  1
+  +
+  1000
+  ×
+  RCL+ 38
+  RCL 57
+  X=Y?
+  IF
+    RCL 39
+    1
+    +
+    STO 58
+  ENDIF
+  RTN
+ENDIF
+RCL 40
+X<0?
+IF
+  XEQ :TREE:
+  RTN
+ENDIF
+XEQ :COUNTS:
+RTN
+REM ---- LBL :COUNTS: the counters of STATE x (R40): MOB + x (2 for the queen; STATE 8: not the piece BMAXP that
+REM can be taken, not the king), a capture: MAXC + x and PCAP + x (the best value taken and its piece), CC + x (the
+REM sum); STATE 4: ON4, STATE 0: TREE ----
+LBL :COUNTS:
+RCL 37
+X≠0?
+IF
+  RCL 40
+  8
+  X=Y?
+  IF
+    RCL 37
+    RCL 69
+    X=Y?
+    RTN
+  ENDIF
+ENDIF
+66
+RCL+ 40
+STO 96
+DROP
+RCL IND 96
+1
++
+256
+MOD
+STO IND 96
+RCL 41
+RCL+ 37
+1
++
+USE :KIND:
+1
+X=Y?
+IF
+  RCL IND 96
+  1
+  +
+  256
+  MOD
+  STO IND 96
+ENDIF
+RCL 54
+X≠0?
+IF
+  RCL 42
+  USE :KIND:
+  USE :PTS:
+  STO 97
+  67
+  RCL+ 40
+  STO 96
+  DROP
+  RCL IND 96
+  RCL 97
+  X≥Y?
+  IF
+    STO IND 96
+    69
+    RCL+ 40
+    STO 98
+    DROP
+    RCL 42
+    1
+    -
+    16
+    MOD
+    STO IND 98
+  ENDIF
+  68
+  RCL+ 40
+  STO 96
+  DROP
+  RCL IND 96
+  RCL+ 97
+  256
+  MOD
+  STO IND 96
+ENDIF
+RCL 40
+4
+X=Y?
+IF
+  XEQ :ON4:
+  RTN
+ENDIF
+RCL 40
+4
+X>Y?
+XEQ :TREE:
+RTN
+REM ---- LBL :TREE: a capture of a piece (not a pawn, not the king): its value into BCAP0 + x (x = STATE: 0, -1 ..
+REM -4: BCAP0 WCAP1 BCAP1 WCAP2 BCAP2) when more; then the replies (GENRM: MOVE, REVERSE, GNM, REVERSE, UMOVE) until
+REM STATE -5 ----
+LBL :TREE:
+RCL 54
+X=0?
+RTN
+RCL 42
+USE :KIND:
+STO 97
+X=0?
+RTN
+8
+X≤Y?
+RTN
+RCL 97
+USE :PTS:
+STO 97
+65
+RCL+ 40
+STO 96
+DROP
+RCL IND 96
+RCL 97
+X≥Y?
+STO IND 96
+1
+STO- 40
+USE :SETF:
+-5
+RCL 40
+X≠Y?
+IF
+  XEQ :MOVE:
+  USE :REV:
+  XEQ :GNM:
+  USE :REV:
+  XEQ :UMOVE:
+ENDIF
+1
+STO+ 40
+USE :SETF:
+RTN
+REM ---- LBL :ON4: a move of the root: WCAP0 = what it takes (XMAXC); MOVE, REVERSE, the replies counted (STATE 0,
+REM GNMZ), REVERSE, the side's next moves (STATE 8), UMOVE, STRATGY ----
+LBL :ON4:
+RCL 71
+STO 60
+0
+STO 40
+USE :SETF:
+XEQ :MOVE:
+USE :REV:
+61.17
+R-CLR
+XEQ :GNM:
+USE :REV:
+8
+STO 40
+USE :SETF:
+XEQ :GNM:
+XEQ :UMOVE:
+XEQ :STRAT:
+RTN
+REM ---- LBL :STRAT: STRATGY, the value of the move as the 6502 adds it (R96 the accumulator, R97 the carry: LBL :ADC:
+REM :SBC:), the position (+2 to e4 d4 f3 c3 or out of the first row, not the king), then CKMATE (the king taken: 0;
+REM the other side without a move and nothing to take: 255), STATE 4 and PUSH (the best above BESTV) ----
+LBL :STRAT:
+128
+STO 96
+0
+STO 97
+RCL 74
+XEQ :ADC:
+RCL 75
+XEQ :ADC:
+RCL 76
+XEQ :ADC:
+RCL 64
+XEQ :ADC:
+RCL 62
+XEQ :ADC:
+1
+STO 97
+RCL 79
+XEQ :SBC:
+RCL 80
+XEQ :SBC:
+RCL 65
+XEQ :SBC:
+RCL 63
+XEQ :SBC:
+RCL 61
+XEQ :SBC:
+RCL 78
+XEQ :SBC:
+RCL 66
+XEQ :SBC:
+RCL 97
+RCL× 96
+2
+÷
+IP
+STO 96
+0
+STO 97
+64
+XEQ :ADC:
+RCL 75
+XEQ :ADC:
+RCL 76
+XEQ :ADC:
+1
+STO 97
+RCL 67
+XEQ :SBC:
+RCL 96
+2
+÷
+IP
+STO 96
+0
+STO 97
+144
+XEQ :ADC:
+RCL 60
+XEQ :ADC:
+RCL 60
+XEQ :ADC:
+RCL 60
+XEQ :ADC:
+RCL 60
+XEQ :ADC:
+RCL 64
+XEQ :ADC:
+1
+STO 97
+RCL 67
+XEQ :SBC:
+RCL 67
+XEQ :SBC:
+RCL 68
+XEQ :SBC:
+RCL 68
+XEQ :SBC:
+RCL 63
+XEQ :SBC:
+0
+STO 98
+RCL 38
+USE :VIEW:
+STO 30
+44
+-
+RCL 30
+47
+-
+×
+RCL 30
+55
+-
+×
+RCL 30
+56
+-
+×
+X=0?
+IF
+  1
+  STO 98
+ENDIF
+RCL 37
+X≠0?
+IF
+  RCL 43
+  USE :VIEW:
+  30
+  X>Y?
+  IF
+    1
+    STO 98
+  ENDIF
+ENDIF
+RCL 98
+2
+×
+RCL+ 96
+256
+MOD
+STO 96
+RCL 67
+11
+X=Y?
+IF
+  0
+  STO 96
+ELSE
+  RCL 66
+  RCL+ 77
+  X=0?
+  IF
+    255
+    STO 96
+  ENDIF
+ENDIF
+4
+STO 40
+USE :SETF:
+RCL 96
+RCL 46
+X<Y?
+IF
+  RCL 96
+  STO 46
+  RCL 37
+  STO 45
+  RCL 38
+  STO 47
+ENDIF
+RTN
+REM ---- LBL :ADC: X = a counter: ADC (R96 + X + the carry R97: R96 its last 8 bits, R97 the carry out) ----
+LBL :ADC:
+RCL+ 96
+RCL+ 97
+STO 96
+256
+÷
+IP
+STO 97
+RCL 96
+256
+MOD
+STO 96
+RTN
+REM ---- LBL :SBC: X = a counter: SBC (R96 - X - 1 + the carry: R97 1 when no borrow) ----
+LBL :SBC:
+CHS
+RCL+ 96
+RCL+ 97
+255
++
+STO 96
+256
+÷
+IP
+STO 97
+RCL 96
+256
+MOD
+STO 96
+RTN
+REM ---- LBL :MOVE: the piece R37 from R43 to R38 (MOVEN R39: 17 18 castling, the rook along; 19 en passant, the
+REM pawn behind the target taken); 2.0: a pawn onto the last row becomes a queen (R50); pushed onto the move stack
+REM (R81 + depth): ((((to x 100 + taken) x 100 + from) x 100 + piece) x 100 + MOVEN) x 10 + promoted ----
+LBL :MOVE:
+RCL 41
+RCL+ 37
+1
++
+STO 96
+RCL 38
+STO 97
+RCL 39
+19
+X=Y?
+IF
+  RCL 59
+  10
+  ×
+  STO- 97
+ENDIF
+RCL 97
+USE :RDB:
+STO 98
+X≠0?
+IF
+  120
+  +
+  STO J
+  DROP
+  0
+  STOEL
+  DROP
+  RCL 97
+  STO J
+  DROP
+  0
+  STOEL
+  DROP
+ENDIF
+RCL 43
+STO J
+DROP
+0
+STOEL
+DROP
+RCL 38
+STO J
+DROP
+RCL 96
+STOEL
+120
++
+STO J
+DROP
+RCL 38
+STOEL
+DROP
+RCL 39
+17
+X=Y?
+IF
+  RCL 38
+  1
+  +
+  RCL 38
+  1
+  -
+  RCL 96
+  2
+  +
+  XEQ :ROOK:
+ENDIF
+RCL 39
+18
+X=Y?
+IF
+  RCL 38
+  2
+  -
+  RCL 38
+  1
+  +
+  RCL 96
+  3
+  +
+  XEQ :ROOK:
+ENDIF
+0
+STO 95
+RCL 23
+X≠0?
+IF
+  RCL 96
+  USE :KIND:
+  8
+  X≤Y?
+  IF
+    RCL 38
+    USE :VIEW:
+    1
+    -
+    10
+    ÷
+    IP
+    9
+    X=Y?
+    IF
+      2
+      RCL 96
+      1
+      -
+      Y^X
+      STO+ 50
+      1
+      STO 95
+    ENDIF
+  ENDIF
+ENDIF
+1
+STO+ 44
+81
+RCL+ 44
+STO 97
+DROP
+RCL 38
+100
+×
+RCL+ 98
+100
+×
+RCL+ 43
+100
+×
+RCL+ 37
+100
+×
+RCL+ 39
+10
+×
+RCL+ 95
+STO IND 97
+RTN
+REM ---- LBL :ROOK: Z = a square emptied, Y = the square of the rook X (castling) ----
+LBL :ROOK:
+STO 30
+DROP
+STO 31
+DROP
+STO J
+DROP
+0
+STOEL
+DROP
+RCL 31
+STO J
+DROP
+RCL 30
+STOEL
+120
++
+STO J
+DROP
+RCL 31
+STOEL
+RTN
+REM ---- LBL :UMOVE: the move on top of the stack taken back: PIECE, MOVEN, SQUARE and the square left (RESET) back;
+REM at the depths 0 and 1 the check and the king's square of that generation (R51 R52 from R88 R89) ----
+LBL :UMOVE:
+81
+RCL+ 44
+STO 96
+DROP
+RCL IND 96
+STO 96
+1
+STO- 44
+RCL 96
+10
+MOD
+STO 95
+RCL 96
+10
+÷
+IP
+STO 96
+100
+MOD
+STO 39
+RCL 96
+100
+÷
+IP
+STO 96
+100
+MOD
+STO 37
+RCL 96
+100
+÷
+IP
+STO 96
+100
+MOD
+STO 43
+RCL 96
+100
+÷
+IP
+STO 96
+100
+MOD
+STO 98
+RCL 96
+100
+÷
+IP
+STO 38
+RCL 41
+RCL+ 37
+1
++
+STO 96
+RCL 95
+X≠0?
+IF
+  2
+  RCL 96
+  1
+  -
+  Y^X
+  STO- 50
+ENDIF
+RCL 39
+17
+X=Y?
+IF
+  RCL 38
+  1
+  -
+  RCL 38
+  1
+  +
+  RCL 96
+  2
+  +
+  XEQ :ROOK:
+ENDIF
+RCL 39
+18
+X=Y?
+IF
+  RCL 38
+  1
+  +
+  RCL 38
+  2
+  -
+  RCL 96
+  3
+  +
+  XEQ :ROOK:
+ENDIF
+RCL 38
+STO J
+DROP
+0
+STOEL
+DROP
+RCL 43
+STO J
+DROP
+RCL 96
+STOEL
+120
++
+STO J
+DROP
+RCL 43
+STOEL
+DROP
+RCL 98
+X≠0?
+IF
+  RCL 38
+  STO 97
+  RCL 39
+  19
+  X=Y?
+  IF
+    RCL 59
+    10
+    ×
+    STO- 97
+  ENDIF
+  RCL 97
+  STO J
+  DROP
+  RCL 98
+  STOEL
+  120
+  +
+  STO J
+  DROP
+  RCL 97
+  STOEL
+  DROP
+ENDIF
+1
+RCL 44
+X≤Y?
+IF
+  88
+  RCL+ 44
+  STO 97
+  DROP
+  RCL IND 97
+  STO 97
+  1000
+  ÷
+  IP
+  STO 51
+  RCL 97
+  1000
+  MOD
+  STO 52
+ENDIF
+RTN
+REM ======== the game ========
+REM ---- LBL :C47MV: the C47's move (LBL :GO:), its LED text (piece, from, to in hex: LBL :HEX2:), played ----
+LBL :C47MV:
+RCL 27
+X≠0?
+IF
+  XEQ :HUMAN:
+  RTN
+ENDIF
+"THINKING ..."
+XEQ :STATUS:
+XEQ :GO:
+X=0?
+IF
+  1
+  STO 27
+  "C47 RESIGNS"
+  XEQ :STATUS:
+  RTN
+ENDIF
+USE :SETB:
+""
+STO 98
+RCL 45
+XEQ :HEX2:
+121
+RCL+ 41
+RCL+ 45
+USE :RDB:
+XEQ :MCSQ:
+XEQ :HEX2:
+RCL 47
+XEQ :MCSQ:
+XEQ :HEX2:
+RCL 98
+STO "LED"
+XEQ :PLAY:
+XEQ :PLAYED:
+XEQ :LED:
+RTN
+REM ---- LBL :PLAY: the move of the game: the piece R45 of the side to move to R47 (MOVE at the root, the stack
+REM dropped): a king two squares from its first square with its rook in the corner castles; 2.0: a pawn onto the en
+REM passant square takes en passant, then the en passant square and the castling rights (LBL :RGT:); DIS3, the side ----
+LBL :PLAY:
+USE :SETB:
+RCL 45
+STO 37
+121
+RCL+ 41
+RCL+ 37
+USE :RDB:
+STO 43
+RCL 47
+STO 38
+0
+STO 39
+RCL 37
+X=0?
+IF
+  61
+  RCL 59
+  35
+  ×
+  -
+  RCL 43
+  X=Y?
+  IF
+    RCL 38
+    RCL- 43
+    ABS
+    2
+    X=Y?
+    IF
+      RCL 38
+      RCL- 43
+      SIGN
+      STO 30
+      3.5
+      ×
+      0.5
+      -
+      RCL+ 43
+      USE :RDB:
+      RCL 41
+      3.5
+      +
+      0.5
+      RCL× 30
+      -
+      X=Y?
+      IF
+        17.5
+        0.5
+        RCL× 30
+        -
+        STO 39
+      ENDIF
+    ENDIF
+  ENDIF
+ENDIF
+RCL 41
+RCL+ 37
+1
++
+USE :KIND:
+STO 31
+RCL 23
+X≠0?
+IF
+  RCL 21
+  X≠0?
+  IF
+    RCL 38
+    X=Y?
+    IF
+      8
+      RCL 31
+      X≥Y?
+      IF
+        19
+        STO 39
+      ENDIF
+    ENDIF
+  ENDIF
+ENDIF
+XEQ :MOVE:
+0
+STO 44
+RCL 23
+X≠0?
+IF
+  0
+  STO 21
+  8
+  RCL 31
+  X≥Y?
+  IF
+    RCL 38
+    RCL- 43
+    ABS
+    20
+    X=Y?
+    IF
+      RCL 38
+      RCL+ 43
+      2
+      ÷
+      STO 21
+    ENDIF
+  ENDIF
+  RCL 43
+  XEQ :RGT:
+  RCL 38
+  XEQ :RGT:
+ENDIF
+RCL 38
+STO 49
+RCL 20
+CHS
+STO 20
+RTN
+REM ---- LBL :RGT: X = a square: a move from or to it takes the castling rights of its king or rook away (e1 3, h1
+REM 1, a1 2 from 10030002 (digits by the file), x 4 on the 8th row: AND with R22) ----
+LBL :RGT:
+STO 30
+70
+MOD
+22
+-
+STO 32
+X<0?
+RTN
+7
+X<Y?
+RTN
+10030002
+10
+RCL 32
+Y^X
+÷
+IP
+10
+MOD
+STO 33
+RCL 30
+60
+X<Y?
+IF
+  4
+  STO× 33
+ENDIF
+RCL 22
+SINT
+RCL 33
+SINT
+AND
+→REAL
+STO- 22
+RTN
+REM ---- LBL :PLAYED: the move just played: its squares drawn again (the rook of a castling, the pawn taken en passant),
+REM the move into the list; the end (a king taken; 2.0: no legal move: CHECKMATE or STALEMATE), else the state ----
+LBL :PLAYED:
+RCL 43
+XEQ :DRAWSQ:
+RCL 38
+XEQ :DRAWSQ:
+RCL 39
+17
+X=Y?
+IF
+  RCL 38
+  1
+  +
+  XEQ :DRAWSQ:
+  RCL 38
+  1
+  -
+  XEQ :DRAWSQ:
+ENDIF
+RCL 39
+18
+X=Y?
+IF
+  RCL 38
+  2
+  -
+  XEQ :DRAWSQ:
+  RCL 38
+  1
+  +
+  XEQ :DRAWSQ:
+ENDIF
+RCL 39
+19
+X=Y?
+IF
+  RCL 20
+  10
+  ×
+  RCL+ 38
+  XEQ :DRAWSQ:
+ENDIF
+XEQ :HTEXT:
+XEQ :HSHOW:
+121
+USE :RDB:
+137
+USE :RDB:
+×
+X=0?
+IF
+  1
+  STO 27
+  "KING TAKEN"
+  XEQ :STATUS:
+  RTN
+ENDIF
+RCL 23
+X≠0?
+IF
+  0
+  STO 57
+  XEQ :LEGAL:
+  RCL 56
+  X=0?
+  IF
+    1
+    STO 27
+    XEQ :INCHK:
+    X≠0?
+    IF
+      "CHECKMATE"
+    ELSE
+      "STALEMATE"
+    ENDIF
+    XEQ :STATUS:
+    RTN
+  ENDIF
+ENDIF
+XEQ :STATE:
+RTN
+REM ---- LBL :INCHK: X = 1 when the king of the side to move is attacked ----
+LBL :INCHK:
+USE :SETB:
+121
+RCL+ 41
+USE :RDB:
+X=0?
+RTN
+STO 30
+XEQ :ATTK:
+RTN
+REM ---- LBL :HEX2: X = a byte: two hex digits and a space appended to R98 (the LED text, LBL :HEXD:) ----
+LBL :HEX2:
+STO 95
+16
+÷
+IP
+XEQ :HEXD:
+RCL 95
+16
+MOD
+XEQ :HEXD:
+" "
+x→α 98
+RTN
+LBL :HEXD:
+STO 96
+10
+÷
+IP
+7
+×
+RCL+ 96
+48
++
+x→α 98
+RTN
+REM ---- LBL :MCSQ: X = a square: X = MicroChess's square in the side's view (row x 16 + 7 - the file) ----
+LBL :MCSQ:
+USE :VIEW:
+22
+-
+STO 96
+10
+÷
+IP
+16
+×
+7
++
+RCL 96
+10
+MOD
+-
+RTN
+REM ======== the keys ========
+REM ---- LBL :HUMAN: a key: 0 ends, 7 a new game, 1 1976 / 2.0 (a new game), + sides, 3 two players, 9 C47 vs C47,
+REM 5 pick / play, 8 2 4 6 the cursor ----
+LBL :HUMAN:
+DO
+  0
+  PAUSE 10
+  KEY? 29
+  1
+  X≠0?
+WHILE
+ENDDO
+RCL 29
+82
+X=Y?
+RTN
+RCL 29
+52
+X=Y?
+IF
+  1
+  STO 99
+  XEQ :INIT:
+  RTN
+ENDIF
+RCL 29
+72
+X=Y?
+IF
+  1
+  RCL- 23
+  STO 23
+  1
+  STO 99
+  XEQ :INIT:
+  RTN
+ENDIF
+RCL 27
+X≠0?
+RTN
+RCL 29
+85
+X=Y?
+IF
+  RCL 24
+  2
+  X=Y?
+  IF
+    RCL 20
+  ELSE
+    RCL 24
+  ENDIF
+  CHS
+  XEQ :SETME:
+  XEQ :STATE:
+  RTN
+ENDIF
+RCL 29
+74
+X=Y?
+IF
+  2
+  XEQ :SETME:
+  XEQ :STATE:
+  RTN
+ENDIF
+RCL 29
+54
+X=Y?
+IF
+  0
+  XEQ :SETME:
+  RTN
+ENDIF
+RCL 29
+63
+X=Y?
+IF
+  XEQ :PICK:
+  RTN
+ENDIF
+REM the arrows: 8 (53) +10, 2 (73) -10, 4 (62) -1, 6 (64) +1 (R95), turned when you play black; not onto the border
+53
+XEQ :KEYIS:
+10
+×
+STO 95
+73
+XEQ :KEYIS:
+10
+×
+STO- 95
+62
+XEQ :KEYIS:
+STO- 95
+64
+XEQ :KEYIS:
+STO+ 95
+RCL 95
+X=0?
+RTN
+RCL 24
+ABS
+RCL- 24
+1
+X<>Y
+-
+×
+STO 95
+RCL 25
+RCL+ 95
+USE :RDB:
+X<0?
+RTN
+RCL 25
+RCL 95
+STO+ 25
+DROP
+XEQ :DRAWSQ:
+XEQ :CURS:
+RTN
+REM ---- LBL :KEYIS: X = a key code: X = 1 when it is the key R29, else 0 ----
+LBL :KEYIS:
+RCL 29
+X=Y?
+IF
+  1
+  RTN
+ENDIF
+0
+RTN
+REM ---- LBL :PICK: 5: picks a piece of the side to move, drops it (the same square), or plays it (LBL :TRY:) ----
+LBL :PICK:
+RCL 26
+X≠0?
+IF
+  RCL 25
+  RCL 26
+  X=Y?
+  IF
+    0
+    STO 26
+    XEQ :CURS:
+    RTN
+  ENDIF
+  XEQ :TRY:
+  RTN
+ENDIF
+RCL 25
+USE :RDB:
+X≤0?
+RTN
+16.5
+-
+RCL× 20
+X>0?
+RTN
+RCL 25
+STO 26
+XEQ :CURS:
+RTN
+REM ---- LBL :TRY: the piece on R26 to R25: 1976 any square but your own pieces'; 2.0 a legal move (LBL :LEGAL:);
+REM else ILLEGAL MOVE ----
+LBL :TRY:
+USE :SETB:
+RCL 26
+USE :RDB:
+RCL- 41
+1
+-
+STO 45
+RCL 25
+STO 47
+RCL 23
+X=0?
+IF
+  RCL 25
+  USE :RDB:
+  STO 30
+  X>0?
+  IF
+    RCL 30
+    16.5
+    -
+    RCL× 20
+    X<0?
+    IF
+      "ILLEGAL MOVE"
+      XEQ :STATUS:
+      RTN
+    ENDIF
+  ENDIF
+ELSE
+  RCL 41
+  RCL+ 45
+  1
+  +
+  1000
+  ×
+  RCL+ 47
+  STO 57
+  XEQ :LEGAL:
+  X=0?
+  IF
+    "ILLEGAL MOVE"
+    XEQ :STATUS:
+    RTN
+  ENDIF
+ENDIF
+0
+STO 26
+XEQ :PLAY:
+XEQ :PLAYED:
+RTN
+REM ---- LBL :SETME: X = your new side (1, -1, 0 the C47 plays both, 2 two players): the board turned when black's
+REM side changes (the cursor on e2 / e7); the panel ----
+LBL :SETME:
+STO 94
+RCL 24
+ABS
+RCL- 24
+RCL 94
+ABS
+RCL- 94
+RCL 94
+STO 24
+DROP
+X≠Y?
+IF
+  RCL 24
+  ABS
+  RCL- 24
+  25
+  ×
+  36
+  +
+  STO 25
+  XEQ :BOARD:
+ENDIF
+XEQ :PANEL:
+RTN
+REM ---- LBL :HUMQ: X = a colour: X = 1 when a person plays it (your side R24, or both: R24 = 2), else 0 ----
+LBL :HUMQ:
+RCL 24
+X=Y?
+IF
+  1
+  RTN
+ENDIF
+2
+X=Y?
+IF
+  1
+  RTN
+ENDIF
+0
+RTN
+REM ======== the screen ========
+REM ---- LBL :STATE: the status line: CHECK (2.0) or whose move it is ----
+LBL :STATE:
+RCL 23
+X≠0?
+IF
+  XEQ :INCHK:
+  X≠0?
+  IF
+    "CHECK"
+    XEQ :STATUS:
+    RTN
+  ENDIF
+ENDIF
+RCL 24
+2
+X=Y?
+IF
+  RCL 20
+  X>0?
+  IF
+    "WHITE TO MOVE"
+  ELSE
+    "BLACK TO MOVE"
+  ENDIF
+ELSE
+  RCL 20
+  RCL 24
+  X=Y?
+  IF
+    "YOUR MOVE"
+  ELSE
+    "C47 TO MOVE"
+  ENDIF
+ENDIF
+XEQ :STATUS:
+RTN
+REM ---- LBL :STATUS: X = a text: the status line (x 212, row 156, GRFNT 21, its line cleared first) ----
+LBL :STATUS:
+STO 95
+21
+GRFNT
+DROP
+1
+GRMOD
+DROP
+"                       "
+156
+212
+ATEXT Z
+RCL 95
+156
+212
+ATEXT Z
+0
+GRMOD
+RTN
+REM ---- LBL :PANEL: the title, your side, the mode and the LED (LBL :LED:), the keys (x 212, GRFNT 21) ----
+LBL :PANEL:
+1
+GRMOD
+DROP
+21
+GRFNT
+DROP
+"MICROCHESS 47"
+218
+212
+ATEXT Z
+"                       "
+196
+212
+ATEXT Z
+"YOU: "
+STO 95
+RCL 24
+X>0?
+IF
+  "WHITE"
+ELSE
+  "BLACK"
+ENDIF
+x→α 95
+RCL 24
+X=0?
+IF
+  "C47 VS C47"
+  STO 95
+ENDIF
+RCL 24
+2
+X=Y?
+IF
+  "2 PLAYERS"
+  STO 95
+ENDIF
+RCL 95
+196
+212
+ATEXT Z
+"8 2 4 6 MOVE 5 PLAY"
+64
+212
+ATEXT Z
+"+ SIDES  3 2 PLAYERS"
+44
+212
+ATEXT Z
+"9 C47-C47 7 NEW 0 END"
+24
+212
+ATEXT Z
+"1 MODE 1976 / 2.0"
+4
+212
+ATEXT Z
+0
+GRMOD
+XEQ :LED:
+RTN
+REM ---- LBL :LED: row 176: the mode (1976 / 2.0) and the C47's last move as the KIM's display (LED) ----
+LBL :LED:
+1
+GRMOD
+DROP
+21
+GRFNT
+DROP
+"                       "
+176
+212
+ATEXT Z
+RCL 23
+X≠0?
+IF
+  "2.0   "
+ELSE
+  "1976  "
+ENDIF
+STO 95
+RCL "LED"
+STRI?
+IF
+  RCL "LED"
+  x→α 95
+ENDIF
+RCL 95
+176
+212
+ATEXT Z
+0
+GRMOD
+RTN
+REM ---- LBL :HSHOW: the last three moves R91-R93 (GRFNT 21, x 212, rows 128 108 88) ----
+LBL :HSHOW:
+1
+GRMOD
+DROP
+21
+GRFNT
+DROP
+91
+STO 94
+128
+STO 95
+DO
+  "               "
+  RCL 95
+  212
+  ATEXT Z
+  RCL IND 94
+  STRI?
+  IF
+    RCL IND 94
+    RCL 95
+    212
+    ATEXT Z
+  ENDIF
+  -20
+  STO+ 95
+  1
+  STO+ 94
+  93
+  RCL 94
+  X≤Y?
+WHILE
+ENDDO
+0
+GRMOD
+RTN
+REM ---- LBL :HTEXT: the move R43 -> R38 into the list (the oldest out): "12. e2-e4", "12... e7-e5" ----
+LBL :HTEXT:
+RCL 92
+STO 91
+RCL 93
+STO 92
+""
+STO 93
+RCL 28
+αIP 93
+RCL 20
+X<0?
+IF
+  ". "
+  x→α 93
+ELSE
+  "... "
+  x→α 93
+  1
+  STO+ 28
+ENDIF
+RCL 43
+XEQ :SQNAME:
+"-"
+x→α 93
+RCL 38
+XEQ :SQNAME:
+RTN
+REM ---- LBL :SQNAME: X = a square: its name appended to R93 (the file as the character 96 + file) ----
+LBL :SQNAME:
+STO 95
+1
+-
+10
+MOD
+96
++
+x→α 93
+RCL 95
+1
+-
+10
+÷
+IP
+1
+-
+αIP 93
+RTN
+REM ---- LBL :BOARD: the 64 squares (R94), the files (row 10) and the ranks (x 3) as seen from your side ----
+LBL :BOARD:
+22
+STO 94
+DO
+  RCL 94
+  USE :RDB:
+  0
+  X≤Y?
+  IF
+    RCL 94
+    XEQ :DRAWSQ:
+  ENDIF
+  1
+  STO+ 94
+  99
+  RCL 94
+  X≤Y?
+WHILE
+ENDDO
+1
+GRMOD
+DROP
+10
+GRFNT
+DROP
+RCL 24
+ABS
+RCL- 24
+1
+X<>Y
+-
+STO 34
+3.5
+×
+100.5
+X<>Y
+-
+STO 30
+21
+STO 33
+DO
+  ""
+  STO 95
+  RCL 30
+  x→α 95
+  RCL 95
+  10
+  RCL 33
+  ATEXT Z
+  24
+  STO+ 33
+  RCL 34
+  STO+ 30
+  189
+  RCL 33
+  X≤Y?
+WHILE
+ENDDO
+RCL 34
+3.5
+×
+4.5
+X<>Y
+-
+STO 30
+28
+STO 33
+DO
+  ""
+  STO 95
+  RCL 30
+  αIP 95
+  RCL 95
+  RCL 33
+  3
+  ATEXT Z
+  24
+  STO+ 33
+  RCL 34
+  STO+ 30
+  196
+  RCL 33
+  X≤Y?
+WHILE
+ENDDO
+0
+GRMOD
+DROP
+INDEX "BB"
+RTN
+REM ---- LBL :CURS: the square of the cursor drawn again (LBL :DRAWSQ: draws its frame) ----
+LBL :CURS:
+RCL 25
+XEQ :DRAWSQ:
+RTN
+REM ---- LBL :PCODE: X = a piece's number: X = CHESS47's piece (1 pawn ... 6 king, black negative; 0 empty) from its
+REM kind (1111111122334456: a digit each from the right) ----
+LBL :PCODE:
+X=0?
+RTN
+STO 35
+USE :KIND:
+10
+X<>Y
+Y^X
+1111111122334456
+X<>Y
+÷
+IP
+10
+MOD
+16.5
+RCL- 35
+SIGN
+×
+RTN
+REM ---- LBL :DRAWSQ: X = a square: drawn (GRMOD 1: each column written as it is) from the row of GL of its piece
+REM (light: piece + 7, dark: piece + 20), as CHESS47. The square picked (R26): the light square's row, inverted (NOT).
+REM The cursor (R25): a frame of 2 pixels. R30 x, R31 the row, R32 dark / the cursor, R35 picked ----
+LBL :DRAWSQ:
+WSIZE 24
+STO 34
+1
+-
+10
+MOD
+1
+-
+STO 35
+RCL 24
+X<0?
+IF
+  7
+  RCL- 35
+  STO 35
+ENDIF
+RCL 35
+24
+×
+12
++
+STO 30
+RCL 34
+1
+-
+10
+÷
+IP
+2
+-
+STO 36
+RCL 24
+X<0?
+IF
+  7
+  RCL- 36
+  STO 36
+ENDIF
+RCL 36
+24
+×
+20
++
+STO 31
+RCL 35
+RCL+ 36
+2
+MOD
+1
+X<>Y
+-
+STO 32
+INDEX "BB"
+RCL 34
+USE :RDB:
+XEQ :PCODE:
+7
++
+STO 36
+0
+STO 35
+RCL 26
+RCL 34
+X=Y?
+IF
+  1
+  STO 35
+ELSE
+  RCL 32
+  13
+  ×
+  STO+ 36
+ENDIF
+0
+STO 32
+RCL 25
+RCL 34
+X=Y?
+IF
+  1
+  STO 32
+ENDIF
+INDEX "GL"
+RCL 36
+1
+STO J
+X<>Y
+STO I
+X<>Y
+1
+GRMOD
+DROP
+24
+STO 33
+RCL 32
+RCL+ 35
+X=0?
+IF
+  DO
+    RCLSEQ
+    SINT
+    STO 99
+    DROP
+    RCL 31
+    RCL 30
+    AGRAPH 99
+    STO 30
+    DSE 33
+  WHILE
+  ENDDO
+ELSE
+  DO
+    RCLSEQ
+    SINT
+    RCL 32
+    X≠0?
+    IF
+      DROP
+      RCL 33
+      12.5
+      -
+      ABS
+      10
+      X<Y?
+      IF
+        DROP
+        DROP
+        16777215
+      ELSE
+        DROP
+        DROP
+        12582915
+      ENDIF
+      SINT
+      OR
+    ELSE
+      DROP
+    ENDIF
+    RCL 35
+    X≠0?
+    IF
+      DROP
+      NOT
+    ELSE
+      DROP
+    ENDIF
+    STO 99
+    DROP
+    RCL 31
+    RCL 30
+    AGRAPH 99
+    STO 30
+    DSE 33
+  WHILE
+  ENDDO
+ENDIF
+0
+GRMOD
+INDEX "BB"
+WSIZE 64
+RTN
+REM ======== the start ========
+REM ---- LBL :INIT: R99 0: the first start (BB and GL made, the glyphs; 1976, you white), 1: a new game (7 or 1: the
+REM mode and your side kept). The board (the border -1, the 32 pieces: their files 5436271827361845 a digit each
+REM from the right, the rows 81913121 two digits by 8 pieces), the state, the screen ----
+LBL :INIT:
+RCL 24
+RCL 23
+20.79
+R-CLR
+DROP
+STO 23
+DROP
+STO 24
+DROP
+RCL 99
+X=0?
+IF
+  0
+  STO 23
+  1
+  STO 24
+ENDIF
+UNSIGN
+WSIZE 24
+CLLCD
+21
+GRFNT
+DROP
+"MICROCHESS 47 - SETTING UP ..."
+156
+106
+ATEXT Z
+RCL 99
+X=0?
+IF
+  0
+  STO "BB"
+  STO "GL"
+  DROP
+  1
+  168
+  NEWMAT
+  STO "BB"
+  DROP
+  32
+  24
+  NEWMAT
+  STO "GL"
+  DROP
+  XEQ :GLYPHS:
+ENDIF
+INDEX "BB"
+-1
+120
+STO 30
+DROP
+DO
+  STOSEQ
+  DSE 30
+WHILE
+ENDDO
+0
+32
+STO 30
+DROP
+DO
+  STOSEQ
+  DSE 30
+WHILE
+ENDDO
+REM the offsets MOVEX (columns 153-168), + 50, two digits each from the right
+1
+STO 30
+DO
+  69716258384229313941615960495140
+  100
+  RCL 30
+  1
+  -
+  Y^X
+  ÷
+  IP
+  100
+  MOD
+  50
+  -
+  STOSEQ
+  DROP
+  1
+  STO+ 30
+  16
+  RCL 30
+  X≤Y?
+WHILE
+ENDDO
+22
+STO 30
+DO
+  RCL 30
+  10
+  MOD
+  1
+  X<Y?
+  IF
+    RCL 30
+    STO J
+    DROP
+    0
+    STOEL
+    DROP
+  ENDIF
+  1
+  STO+ 30
+  99
+  RCL 30
+  X≤Y?
+WHILE
+ENDDO
+1
+STO 30
+DO
+  5436271827361845
+  10
+  RCL 30
+  1
+  -
+  16
+  MOD
+  Y^X
+  ÷
+  IP
+  10
+  MOD
+  STO 31
+  81913121
+  100
+  RCL 30
+  1
+  -
+  8
+  ÷
+  IP
+  Y^X
+  ÷
+  IP
+  100
+  MOD
+  RCL+ 31
+  STO 32
+  STO J
+  DROP
+  RCL 30
+  STOEL
+  120
+  +
+  STO J
+  DROP
+  RCL 32
+  STOEL
+  DROP
+  1
+  STO+ 30
+  32
+  RCL 30
+  X≤Y?
+WHILE
+ENDDO
+0
+STO "LED"
+1
+STO 20
+15
+STO 22
+1
+STO 28
+27
+STO 48
+0
+STO 49
+STO 41
+DROP
+RCL 24
+ABS
+RCL- 24
+25
+×
+36
++
+STO 25
+CLLCD
+XEQ :BOARD:
+XEQ :PANEL:
+XEQ :HSHOW:
+XEQ :STATE:
+INDEX "BB"
+WSIZE 64
+RTN
+REM ---- LBL :GLYPHS: the matrix GL (as CHESS47): rows 1-13 the light squares (piece + 7: the outline O of a white
+REM piece, the silhouette S of a black one), rows 14-26 the dark ones (piece + 20): the dither D AND NOT the mask M
+REM (rows 27-32) OR the glyph (WSIZE 24) ----
+LBL :GLYPHS:
+INDEX "GL"
+REM ==== GLYPHS
+-6
+STO 41
+DO
+  1
+  STO 33
+  DO
+    RCL 41
+    7
+    +
+    RCL 33
+    STO J
+    X<>Y
+    STO I
+    X<>Y
+    RCLEL
+    SINT
+    STO 48
+    DROP
+    0
+    SINT
+    STO 49
+    DROP
+    RCL 41
+    X≠0?
+    IF
+      RCL 41
+      ABS
+      26
+      +
+      RCL 33
+      STO J
+      X<>Y
+      STO I
+      X<>Y
+      RCLEL
+      SINT
+      STO 49
+      DROP
+    ENDIF
+    5592405
+    SINT
+    RCL 33
+    2
+    MOD
+    X=0?
+    IF
+      DROP
+      11184810
+      SINT
+    ELSE
+      DROP
+    ENDIF
+    RCL 49
+    NOT
+    AND
+    RCL 48
+    OR
+    STO 49
+    RCL 41
+    20
+    +
+    RCL 33
+    STO J
+    X<>Y
+    STO I
+    X<>Y
+    RCL 49
+    →REAL
+    STOEL
+    1
+    STO+ 33
+    24
+    RCL 33
+    X≤Y?
+  WHILE
+  ENDDO
+  1
+  STO+ 41
+  6
+  RCL 41
+  X≤Y?
+WHILE
+ENDDO
+INDEX "BB"
+RTN
+END

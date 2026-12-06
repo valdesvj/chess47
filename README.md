@@ -31,6 +31,13 @@ person's or the C47's; before, White's clock ran from the start of a new game).
 
 **The manual, with pictures: [docs/MANUAL.md](docs/MANUAL.md).**
 
+**Experimental: MicroChess 47 (`MCHESS47`).** Peter Jennings' MicroChess (KIM-1, 1976) on CHESS47's board and
+screen. The C47 plays as MicroChess did: its move generator, its counting of each move and its opening, checked against the
+original 6502 code run in an emulator. Two modes: 1976 (pure MicroChess: your moves not checked, no en passant, no
+promotion, the C47 resigns) and 2.0 (the same search with the rules). About 5 300 steps; a move takes about 25-45 s
+(estimated). Kim-1 MicroChess © 1976-2005 Peter Jennings, www.benlo.com, under its BSD-style licence. See
+[docs/MCHESS47.md](docs/MCHESS47.md).
+
 ## Playing
 
 `XEQ "CHESS47"`. Setting up takes about 10 s (the tables and the board). You have the white pieces; a game left with
@@ -266,6 +273,7 @@ the start) and `ATEXT` with `GRMOD 2` (the halo of the letters on the dark squar
 | `tools/play47.py` | Chess 47 on the computer (pygame), with Chess960 |
 | `python/chess960.py`, `tests/test_960.py` | Chess960 on the twin's engine (a subclass): the twin of CHESS47's Chess960 games (the same castling moves in the same places), checked against python-chess |
 | `tests/test_chess47.py`, `tests/test_forum.py` | the tests above; the forum file (its steps = the listing's, no REM, the narrative) |
+| `programs_rem/MCHESS47.txt`, `tools/build_mchess47.py`, `python/mchess47ref.py`, `python/mchess47sim.py`, `tests/test_mchess47.py`, `tests/mos6502.py`, `tests/mc6502.py`, `tools/mmatch47.py`, `docs/microchess/` | MicroChess 47 (experimental): [docs/MCHESS47.md](docs/MCHESS47.md) |
 
 ## Author
 
