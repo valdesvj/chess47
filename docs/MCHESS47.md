@@ -60,8 +60,11 @@ MicroChess's, in hex: row × 16 + column, counted from the h-file, with the C47'
 MicroChess looks at every move, every reply, the side's next moves and the captures that follow, with no pruning. On
 the KIM-1's 1 MHz 6502 that took from a few seconds to a few minutes. Here, in the simulator's step count:
 
-- four positions of a 1976 game (`tests/test_mchess47.py`'s first): 154 000 to 257 000 steps a move, about 26-44 s on
-  the C47; a position full of captures takes longest.
+- **1976:** about 293 000 steps a move on average (about 50 s on the C47), 1 092 000 at most (about 186 s);
+- **2.0:** about 300 000 on average (about 51 s), 641 000 at most (about 109 s).
+
+These are the 32 positions of each mode in `tests/test_mchess47.py 2` (games of half its own moves and half random
+ones). A position full of captures takes longest, because TREE follows every capture down to five levels.
 
 This uses the same seconds-per-step estimate as CHESS47's (*Speed* in the README). It has not yet been timed on a
 C47.
@@ -73,7 +76,7 @@ shortcuts:
   not pinned);
 - the pins are found once a generation.
 
-The first version, without them, took about 990 000 steps a move (about 170 s).
+The first version, without them, took about 990 000 steps a move on average in the same test (about 170 s).
 
 ## Tested
 

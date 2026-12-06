@@ -34,8 +34,8 @@ person's or the C47's; before, White's clock ran from the start of a new game).
 **Experimental: MicroChess 47 (`MCHESS47`).** Peter Jennings' MicroChess (KIM-1, 1976) on CHESS47's board and
 screen. The C47 plays as MicroChess did: its move generator, its counting of each move and its opening, checked against the
 original 6502 code run in an emulator. Two modes: 1976 (pure MicroChess: your moves not checked, no en passant, no
-promotion, the C47 resigns) and 2.0 (the same search with the rules). About 5 300 steps; a move takes about 25-45 s
-(estimated). Kim-1 MicroChess © 1976-2005 Peter Jennings, www.benlo.com, under its BSD-style licence. See
+promotion, the C47 resigns) and 2.0 (the same search with the rules). About 5 300 steps; a move takes about 50 s on average,
+up to about 3 min in positions full of captures (estimated). Kim-1 MicroChess © 1976-2005 Peter Jennings, www.benlo.com, under its BSD-style licence. See
 [docs/MCHESS47.md](docs/MCHESS47.md).
 
 ## Playing
