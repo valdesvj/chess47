@@ -1,6 +1,6 @@
 @ Index:   Chess against the C47: legal moves, check, mate, draws, a 2-ply search, a book, a clock
 @ Author:  Victor Valdes
-@ Version: 0.12.0
+@ Version: 0.12.1
 @ Source:  https://github.com/valdesvj/chess47
 @ Tested:  C47 simulator only (python/c47sim.py): tests/test_chess47.py, the moves, the scores and the choices of
 @ Tested:  the search against python/chess47ref.py (the same algorithm), whose move generator gives the published
@@ -56,7 +56,7 @@
 @ ENDDO) of the C47 / R47 firmware, ATEXT and GRFNT, AGRAPH and the bitwise commands AND OR XOR NOT BS?.
 @
 @ ---- Technical notes (from the commented source) ----
-@ CHESS47 v0.12.0 - Chess 47: a chess engine for the C47 / R47 (and the DM42n with the C47 firmware)
+@ CHESS47 v0.12.1 - Chess 47: a chess engine for the C47 / R47 (and the DM42n with the C47 firmware)
 @ You play the white pieces against the C47 (+ hands your side to the C47: it plays the side to move).
 @ The rules: every legal move, castling (not out of, through or into check), en passant, promotion (always to a
 @ queen); check, checkmate and stalemate; draws by repetition and by material (no 50-move rule).
@@ -3938,7 +3938,24 @@ STO 32
 STO 38
 1
 STO 39
-XEQ 00                          ; -> :GEN:
+@ v0.12.1: only the moves of the piece picked (LBL :GENSQ: on R29, as LBL :GEN: calls it: R37 R72 R70 0, R30 the
+@ square, R34 its piece x the colour), not all your moves: about 0.7 s less a move
+0
+STO 37
+STO 72
+STO 70
+DROP
+RCL 29
+STO 30
+1
+X<>Y
+INDEX "BB"
+STO J
+RCLEL
+RCL× 32
+STO 34
+X>0?
+XEQ 01                          ; -> :GENSQ:
 RCL 37
 STO 64
 RCL+ 72

@@ -35,13 +35,17 @@ Measured on a C47 (DM42n): the start 9.0 s -> 6.7 s; the same screens. **v0.12.0
 (optional): with `CHESS.d47` in the calculator's `DATA` folder, the start loads the tables PT KN SB OB with `IMPORTr`
 (0.07 s on a C47) instead of working them out, about 2 s less (estimated); without the file, or with one of another
 version (its check number CHD is not the program's), they are worked out as before, and the game is the same.
+**v0.12.1: your moves faster**: your move is checked against the moves of the piece you picked only (not all your
+moves), about 0.8 s less a move (1.7 s in the text build, with the next point), and in the text build the square under
+the cursor or picked is drawn from four column words worked out once, as a plain square: each cursor key about 0.35 s
+faster (estimated); the same screens.
 
 | | |
 |---|---|
 | Free42 (DM42 / DM42n) | `build/free42/CHESS47.txt` (a Free42 listing; `CHESS47.raw` in the release), experimental: [docs/FREE42.md](docs/FREE42.md) |
 | File | `build/CHESS47.txt` (convert with rejig), commented: `build/forum/CHESS47.p47u`, source: `programs_rem/CHESS47.txt` |
 | Needs | C47 / R47 firmware with STRUCT, ATEXT, GRFNT, AGRAPH, the bitwise commands and the chess glyphs ♔-♟ (00.109.06.00a1.RC1 or later) |
-| Size | drawn (`build/draw/CHESS47.txt`, also `build/CHESS47.txt`): 8 316 steps, about 25.0 KB (.p47, estimated), the start needs 43 800 bytes free (39 000 with a saved game); text (`build/text/CHESS47.txt`, the pieces as the firmware's glyphs, no matrix GL, no key ×): 7 215 steps, about 21.1 KB, 31 800 bytes (27 000). While it runs: BB ML ST PT UN KN SB CR (about 1 420 numbers), GL (32 × 24, drawn only), GH (1 × 300), OB (14 × 2), the variables NW NB |
+| Size | drawn (`build/draw/CHESS47.txt`, also `build/CHESS47.txt`): 8 331 steps, about 25.0 KB (.p47, estimated), the start needs 43 800 bytes free (39 000 with a saved game); text (`build/text/CHESS47.txt`, the pieces as the firmware's glyphs, no matrix GL, no key ×): 7 274 steps, about 21.3 KB, 31 800 bytes (27 000). While it runs: BB ML ST PT UN KN SB CR (about 1 420 numbers), GL (32 × 24, drawn only), GH (1 × 300), OB (14 × 2), the variables NW NB |
 | Data file (optional) | `build/CHESS.d47` (4.7 KB) into the calculator's `DATA` folder: the start about 2 s faster (v0.12.0); the C47 builds only |
 | At the end (0) | your stack and LASTx as before; R00-R19 untouched, R20-R99 cleared; the game kept for the next start (the variables CHN, GH, TW, TB, TOF); the other matrices, TK, HF (where the figurines of the move list stand) and the knight words NW NB deleted; CHF kept only when the glyphs are chosen, TC (the time control) only when it is not 5+10; WSIZE 64, your integer mode back, GRMOD 0, GRFNT 20 |
 
