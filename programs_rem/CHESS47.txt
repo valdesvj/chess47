@@ -1,4 +1,4 @@
-REM CHESS47 v0.12.0 - Chess 47: a chess engine for the C47 / R47 (and the DM42n with the C47 firmware)
+REM CHESS47 v0.12.1 - Chess 47: a chess engine for the C47 / R47 (and the DM42n with the C47 firmware)
 REM You play the white pieces against the C47 (+ hands your side to the C47: it plays the side to move).
 REM The rules: every legal move, castling (not out of, through or into check), en passant, promotion (always to a
 REM queen); check, checkmate and stalemate; draws by repetition and by material (no 50-move rule).
@@ -3761,7 +3761,24 @@ STO 32
 STO 38
 1
 STO 39
-XEQ :GEN:
+REM v0.12.1: only the moves of the piece picked (LBL :GENSQ: on R29, as LBL :GEN: calls it: R37 R72 R70 0, R30 the
+REM square, R34 its piece x the colour), not all your moves: about 0.7 s less a move
+0
+STO 37
+STO 72
+STO 70
+DROP
+RCL 29
+STO 30
+1
+X<>Y
+INDEX "BB"
+STO J
+RCLEL
+RCL× 32
+STO 34
+X>0?
+XEQ :GENSQ:
 RCL 37
 STO 64
 RCL+ 72
@@ -6167,6 +6184,7 @@ IF
   DROP
   REM ==== ENDIF
 ELSE
+  REM ==== IF DRAW
   REM the cursor or the piece picked: its 24 columns, inverted (NOT) for the piece picked, the frame ORed for the
   REM cursor
   DO
@@ -6212,6 +6230,113 @@ ELSE
     DSE 33
   WHILE
   ENDDO
+  REM ==== ELSE
+  REM the cursor or the piece picked (v0.12.1): four column words, worked out once, as the loop of the drawn build
+  REM gives them. The dither w1 = 5592405 (even columns, R99) and w2 = 11184810 (odd, R48) on a dark square (IP(R36 /
+  REM 20) = 1), 0 on a light one; ORed with the cursor's frame F = 12582915 (2 rows at the top and bottom) in the
+  REM middle columns, E = 16777215 (whole) in the columns 1 2 23 24, both 0 without the cursor (R32 0); inverted for
+  REM the piece picked: XOR 16777215 (R35 1), else XOR 0. R33 R49 the edge words, R99 R48 the middle ones (R36 R32
+  REM R35 kept: the glyph after reads them); then the 24 AGRAPHs, column 24 to 1
+  RCL 36
+  20
+  ÷
+  IP
+  11184810
+  ×
+  SINT
+  STO 48
+  DROP
+  RCL 36
+  20
+  ÷
+  IP
+  5592405
+  ×
+  SINT
+  STO 99
+  DROP
+  RCL 32
+  16777215
+  ×
+  SINT
+  RCL 99
+  OR
+  RCL 35
+  16777215
+  ×
+  SINT
+  XOR
+  STO 33
+  DROP
+  RCL 32
+  16777215
+  ×
+  SINT
+  RCL 48
+  OR
+  RCL 35
+  16777215
+  ×
+  SINT
+  XOR
+  STO 49
+  DROP
+  RCL 32
+  12582915
+  ×
+  SINT
+  RCL 99
+  OR
+  RCL 35
+  16777215
+  ×
+  SINT
+  XOR
+  STO 99
+  DROP
+  RCL 32
+  12582915
+  ×
+  SINT
+  RCL 48
+  OR
+  RCL 35
+  16777215
+  ×
+  SINT
+  XOR
+  STO 48
+  DROP
+  RCL 31
+  RCL 30
+  AGRAPH 33
+  AGRAPH 49
+  AGRAPH 99
+  AGRAPH 48
+  AGRAPH 99
+  AGRAPH 48
+  AGRAPH 99
+  AGRAPH 48
+  AGRAPH 99
+  AGRAPH 48
+  AGRAPH 99
+  AGRAPH 48
+  AGRAPH 99
+  AGRAPH 48
+  AGRAPH 99
+  AGRAPH 48
+  AGRAPH 99
+  AGRAPH 48
+  AGRAPH 99
+  AGRAPH 48
+  AGRAPH 99
+  AGRAPH 48
+  AGRAPH 33
+  AGRAPH 49
+  STO 30
+  DROP
+  DROP
+  REM ==== ENDIF
 ENDIF
 REM ==== ENDIF F42
 REM ==== IF F42

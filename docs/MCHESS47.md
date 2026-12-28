@@ -18,7 +18,7 @@ The routines keep their 6502 names in the source.
 | Start | `XEQ "MCHES47"` (v0.2.0: 7 characters, so rejig converts it; v0.1.0's MCHESS47 had 8). The files keep the name MCHESS47 |
 | File | `build/MCHESS47.txt` (convert with rejig: `python3 tools/build_p47.py MCHESS47` writes `build/p47/MCHESS47.p47`), source: `programs_rem/MCHESS47.txt`, built by `python3 tools/build_mchess47.py` |
 | Needs | the same firmware as CHESS47 (STRUCT, ATEXT, GRFNT, AGRAPH, the bitwise commands, the chess glyphs: 00.109.06.00a1.RC1 or later) |
-| Size | 4 359 steps, about 12.0 KB (.p47, estimated); CHESS47 is 8 316. The start needs 6 000 bytes free (v0.1.0: 18 000, the piece glyphs stored in GL) |
+| Size | 4 359 steps, about 12.0 KB (.p47, estimated); CHESS47 is 8 331. The start needs 6 000 bytes free (v0.1.0: 18 000, the piece glyphs stored in GL) |
 | While it runs | the matrix BB (1 × 168: the board, the piece squares, the offsets), the variable LED. The pieces are the firmware's chess glyphs, as in CHESS47 |
 | At the end (0) | your stack and LASTx as before; R00-R19 untouched, R20-R99 cleared; BB and LED deleted (and a GL left by v0.1.0); WSIZE 64, your integer mode back, GRMOD 0, GRFNT 20. No game is kept |
 
