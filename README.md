@@ -40,7 +40,7 @@ needs 6 KB instead of 18 KB. The Free42 build keeps its letters.
 
 **The manual, with pictures: [docs/MANUAL.md](docs/MANUAL.md).**
 
-**Experimental: MicroChess 47 (`MCHESS47`).** Peter Jennings' MicroChess (KIM-1, 1976) on CHESS47's board and
+**Experimental: MicroChess 47 (`XEQ "MCHES47"`).** Peter Jennings' MicroChess (KIM-1, 1976) on CHESS47's board and
 screen. The C47 plays as MicroChess did: its move generator, its counting of each move and its opening, checked against the
 original 6502 code run in an emulator. Two modes: 1976 (pure MicroChess: your moves not checked, no en passant, no
 promotion, the C47 resigns) and 2.0 (the same search with the rules). About 4 300 steps; a move takes about 50 s on average,

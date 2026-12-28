@@ -17,6 +17,7 @@ OUT = os.path.join(ROOT, 'build', 'p47')
 # NAME: (the commented forum file, the plain listing or None), paths from the repository's root
 PROGRAMS = {
     'CHESS47': ('build/forum/CHESS47.p47u', 'build/CHESS47.txt'),
+    'MCHESS47': ('build/MCHESS47.txt', None),      # MicroChess 47: the plain listing only (no forum file); label MCHES47
 }
 
 
