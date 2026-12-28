@@ -1,6 +1,6 @@
 @ Index:   Chess against the C47: legal moves, check, mate, draws, a 2-ply search, a book, a clock
 @ Author:  Victor Valdes
-@ Version: 0.11.1
+@ Version: 0.12.0
 @ Source:  https://github.com/valdesvj/chess47
 @ Tested:  C47 simulator only (python/c47sim.py): tests/test_chess47.py, the moves, the scores and the choices of
 @ Tested:  the search against python/chess47ref.py (the same algorithm), whose move generator gives the published
@@ -56,7 +56,7 @@
 @ ENDDO) of the C47 / R47 firmware, ATEXT and GRFNT, AGRAPH and the bitwise commands AND OR XOR NOT BS?.
 @
 @ ---- Technical notes (from the commented source) ----
-@ CHESS47 v0.11.1 - Chess 47: a chess engine for the C47 / R47 (and the DM42n with the C47 firmware)
+@ CHESS47 v0.12.0 - Chess 47: a chess engine for the C47 / R47 (and the DM42n with the C47 firmware)
 @ You play the white pieces against the C47 (+ hands your side to the C47: it plays the side to move).
 @ The rules: every legal move, castling (not out of, through or into check), en passant, promotion (always to a
 @ queen); check, checkmate and stalemate; draws by repetition and by material (no 50-move rule).
@@ -6600,6 +6600,10 @@ DROP
 ATEXT Z
 @ the matrices: an old one is freed first (0 STO). A stop (an error, EXIT) leaves them; made again over them
 @ they needed twice the memory: "Not enough memory for such a matrix", and no restart until CLVall
+@ CHD: the check number of CHESS.d47 when its tables (PT KN SB OB) were loaded, else 0 (deleted after LBL :PSTALL:)
+0
+STO "CHD"
+DROP
 RCL 57
 X=0?
 IF 234
@@ -6613,6 +6617,13 @@ IF 234
   STO "SB"
   STO "CR"
   STO "GL"
+  DROP
+@   the tables PT KN SB OB and CHD from DATA/CHESS.d47 (made by tools/build_chess47.py, in the release zip): about
+@   2.8 s less at the start. No file: the error ignored (IGN1ER), and they are made as before
+  SF 'IGN1ER'
+  "CHESS"
+  IMPORTr
+  CF 'IGN1ER'
   DROP
 @   the matrices of the game, each its own (python/layout.py MATS): an element command copies the whole indexed
 @   matrix (the firmware), so small matrices are fast ones (LOCT47 v0.2: RCLEL 550 us on 1 x 120, 5 000 on 14 x 120)
@@ -6631,25 +6642,10 @@ IF 234
   NEWMAT
   STO "ST"
   DROP
-  7                             ; row PTR
-  78                            ; row PTC
-  NEWMAT
-  STO "PT"
-  DROP
   3                             ; row UNR
   6                             ; row UNC
   NEWMAT
   STO "UN"
-  DROP
-  1                             ; row KNR
-  120                           ; row KNC
-  NEWMAT
-  STO "KN"
-  DROP
-  1                             ; row SBR
-  120                           ; row SBC
-  NEWMAT
-  STO "SB"
   DROP
   1                             ; row CRR
   120                           ; row CRC
@@ -6660,6 +6656,36 @@ IF 234
   24
   NEWMAT
   STO "GL"
+  DROP
+@   no file, or one of another version (its CHD not this one's): PT KN SB new (freed first, as above), CHD 0
+  RCL "CHD"
+@   the check number of build/CHESS.d47 (written by the build)
+  4177302639
+  X≠Y?
+  IF 235
+    0
+    STO "CHD"
+    STO "PT"
+    STO "KN"
+    STO "SB"
+    DROP
+    7                           ; row PTR
+    78                          ; row PTC
+    NEWMAT
+    STO "PT"
+    DROP
+    1                           ; row KNR
+    120                         ; row KNC
+    NEWMAT
+    STO "KN"
+    DROP
+    1                           ; row SBR
+    120                         ; row SBC
+    NEWMAT
+    STO "SB"
+    DROP
+  ENDIF 235
+  DROP
   DROP
 ELSE 234
 @   kept: the matrices written while playing made again (zeros): the move lists ML, the state ST, the undo data UN
@@ -6686,7 +6712,7 @@ ELSE 234
 ENDIF 234
 RCL 68
 X=0?
-IF 235
+IF 236
   0
   STO "GH"
   DROP
@@ -6695,266 +6721,274 @@ IF 235
   NEWMAT
   STO "GH"
   DROP
-ENDIF 235
+ENDIF 236
 INDEX "BB"
-@ the knights' masks of python/layout.py into row 21 of BD (written by the build)
-INDEX "KN"
-1
-22
-STO J
-132096
-STOSEQ
-329728
-STOSEQ
-659712
-STOSEQ
-1319424
-STOSEQ
-2638848
-STOSEQ
-5277696
-STOSEQ
-10489856
-STOSEQ
-4202496
-STOSEQ
-0
-STOSEQ
-0
-STOSEQ
-33816580
-STOSEQ
-84410376
-STOSEQ
-168886289
-STOSEQ
-337772578
-STOSEQ
-675545156
-STOSEQ
-1351090312
-STOSEQ
-2685403152
-STOSEQ
-1075839008
-STOSEQ
-0
-STOSEQ
-0
-STOSEQ
-8657044482
-STOSEQ
-21609056261
-STOSEQ
-43234889994
-STOSEQ
-86469779988
-STOSEQ
-172939559976
-STOSEQ
-345879119952
-STOSEQ
-687463207072
-STOSEQ
-275414786112
-STOSEQ
-0
-STOSEQ
-0
-STOSEQ
-2216203387392
-STOSEQ
-5531918402816
-STOSEQ
-11068131838464
-STOSEQ
-22136263676928
-STOSEQ
-44272527353856
-STOSEQ
-88545054707712
-STOSEQ
-175990581010432
-STOSEQ
-70506185244672
-STOSEQ
-0
-STOSEQ
-0
-STOSEQ
-567348067172352
-STOSEQ
-1416171111120896
-STOSEQ
-2833441750646784
-STOSEQ
-5666883501293568
-STOSEQ
-11333767002587136
-STOSEQ
-22667534005174272
-STOSEQ
-45053588738670592
-STOSEQ
-18049583422636032
-STOSEQ
-0
-STOSEQ
-0
-STOSEQ
-145241105196122112
-STOSEQ
-362539804446949376
-STOSEQ
-725361088165576704
-STOSEQ
-1450722176331153408
-STOSEQ
-2901444352662306816
-STOSEQ
-5802888705324613632
-STOSEQ
-11533718717099671552
-STOSEQ
-4620693356194824192
-STOSEQ
-0
-STOSEQ
-0
-STOSEQ
-288234782788157440
-STOSEQ
-576469569871282176
-STOSEQ
-1224997833292120064
-STOSEQ
-2449995666584240128
-STOSEQ
-4899991333168480256
-STOSEQ
-9799982666336960512
-STOSEQ
-1152939783987658752
-STOSEQ
-2305878468463689728
-STOSEQ
-0
-STOSEQ
-0
-STOSEQ
-1128098930098176
-STOSEQ
-2257297371824128
-STOSEQ
-4796069720358912
-STOSEQ
-9592139440717824
-STOSEQ
-19184278881435648
-STOSEQ
-38368557762871296
-STOSEQ
-4679521487814656
-STOSEQ
-9077567998918656
-STOSEQ
-INDEX "BB"
-@ the old book freed first (0 STO), as BD and GL: made again over a matrix left by a stop (an error, EXIT) or by
-@ 7 and ÷, NEWMAT needed the memory of both
-0
-STO "OB"
-DROP
-@ the opening book of python/book.py: the matrix OB (written by the build)
-14
-2
-NEWMAT
-STO "OB"
-DROP
-INDEX "OB"
-2706393074280478606636056
-STOSEQ
-DROP
-9708626028980776305282072
-STOSEQ
-DROP
-2705493074280478606636056
-STOSEQ
-DROP
-6605535055980773404497064
-STOSEQ
-DROP
-4706698077280478606636056
-STOSEQ
-DROP
-7506535055770566604785075
-STOSEQ
-DROP
-3505585075280478406436056
-STOSEQ
-DROP
-8207223044980774705564055
-STOSEQ
-DROP
-3505593074280478406436056
-STOSEQ
-DROP
-8606623044980774705564055
-STOSEQ
-DROP
-2304485065350558607636056
-STOSEQ
-DROP
-7708556066970862406898077
-STOSEQ
-DROP
-2304485065350558407436056
-STOSEQ
-DROP
-6707856048940674405665056
-STOSEQ
-DROP
-2304495065560658506536056
-STOSEQ
-DROP
-8407428047980773505565062
-STOSEQ
-DROP
-2304486076340548506535055
-STOSEQ
-DROP
-9609836046970862406898077
-STOSEQ
-DROP
-2804784074340548506535055
-STOSEQ
-DROP
-9406732052650542304498077
-STOSEQ
-DROP
-2304488078340549807735055
-STOSEQ
-DROP
-9609828047850753605697088
-STOSEQ
-DROP
-2304486076340549807735055
-STOSEQ
-DROP
-8506527045960983604697053
-STOSEQ
-DROP
-2804798077230448606634054
-STOSEQ
-DROP
-7706554065850653804893074
-STOSEQ
-DROP
-2703898077380488506528047
-STOSEQ
-DROP
-9609835045970862602886076
-STOSEQ
-DROP
+@ the knights' masks KN and the book OB: from CHESS.d47 when CHD is not 0
+RCL "CHD"
+X=0?
+IF 237
+  DROP
+@   the knights' masks of python/layout.py into row 21 of BD (written by the build)
+  INDEX "KN"
+  1
+  22
+  STO J
+  132096
+  STOSEQ
+  329728
+  STOSEQ
+  659712
+  STOSEQ
+  1319424
+  STOSEQ
+  2638848
+  STOSEQ
+  5277696
+  STOSEQ
+  10489856
+  STOSEQ
+  4202496
+  STOSEQ
+  0
+  STOSEQ
+  0
+  STOSEQ
+  33816580
+  STOSEQ
+  84410376
+  STOSEQ
+  168886289
+  STOSEQ
+  337772578
+  STOSEQ
+  675545156
+  STOSEQ
+  1351090312
+  STOSEQ
+  2685403152
+  STOSEQ
+  1075839008
+  STOSEQ
+  0
+  STOSEQ
+  0
+  STOSEQ
+  8657044482
+  STOSEQ
+  21609056261
+  STOSEQ
+  43234889994
+  STOSEQ
+  86469779988
+  STOSEQ
+  172939559976
+  STOSEQ
+  345879119952
+  STOSEQ
+  687463207072
+  STOSEQ
+  275414786112
+  STOSEQ
+  0
+  STOSEQ
+  0
+  STOSEQ
+  2216203387392
+  STOSEQ
+  5531918402816
+  STOSEQ
+  11068131838464
+  STOSEQ
+  22136263676928
+  STOSEQ
+  44272527353856
+  STOSEQ
+  88545054707712
+  STOSEQ
+  175990581010432
+  STOSEQ
+  70506185244672
+  STOSEQ
+  0
+  STOSEQ
+  0
+  STOSEQ
+  567348067172352
+  STOSEQ
+  1416171111120896
+  STOSEQ
+  2833441750646784
+  STOSEQ
+  5666883501293568
+  STOSEQ
+  11333767002587136
+  STOSEQ
+  22667534005174272
+  STOSEQ
+  45053588738670592
+  STOSEQ
+  18049583422636032
+  STOSEQ
+  0
+  STOSEQ
+  0
+  STOSEQ
+  145241105196122112
+  STOSEQ
+  362539804446949376
+  STOSEQ
+  725361088165576704
+  STOSEQ
+  1450722176331153408
+  STOSEQ
+  2901444352662306816
+  STOSEQ
+  5802888705324613632
+  STOSEQ
+  11533718717099671552
+  STOSEQ
+  4620693356194824192
+  STOSEQ
+  0
+  STOSEQ
+  0
+  STOSEQ
+  288234782788157440
+  STOSEQ
+  576469569871282176
+  STOSEQ
+  1224997833292120064
+  STOSEQ
+  2449995666584240128
+  STOSEQ
+  4899991333168480256
+  STOSEQ
+  9799982666336960512
+  STOSEQ
+  1152939783987658752
+  STOSEQ
+  2305878468463689728
+  STOSEQ
+  0
+  STOSEQ
+  0
+  STOSEQ
+  1128098930098176
+  STOSEQ
+  2257297371824128
+  STOSEQ
+  4796069720358912
+  STOSEQ
+  9592139440717824
+  STOSEQ
+  19184278881435648
+  STOSEQ
+  38368557762871296
+  STOSEQ
+  4679521487814656
+  STOSEQ
+  9077567998918656
+  STOSEQ
+  INDEX "BB"
+@   the old book freed first (0 STO), as BD and GL: made again over a matrix left by a stop (an error, EXIT) or by
+@   7 and ÷, NEWMAT needed the memory of both
+  0
+  STO "OB"
+  DROP
+@   the opening book of python/book.py: the matrix OB (written by the build)
+  14
+  2
+  NEWMAT
+  STO "OB"
+  DROP
+  INDEX "OB"
+  2706393074280478606636056
+  STOSEQ
+  DROP
+  9708626028980776305282072
+  STOSEQ
+  DROP
+  2705493074280478606636056
+  STOSEQ
+  DROP
+  6605535055980773404497064
+  STOSEQ
+  DROP
+  4706698077280478606636056
+  STOSEQ
+  DROP
+  7506535055770566604785075
+  STOSEQ
+  DROP
+  3505585075280478406436056
+  STOSEQ
+  DROP
+  8207223044980774705564055
+  STOSEQ
+  DROP
+  3505593074280478406436056
+  STOSEQ
+  DROP
+  8606623044980774705564055
+  STOSEQ
+  DROP
+  2304485065350558607636056
+  STOSEQ
+  DROP
+  7708556066970862406898077
+  STOSEQ
+  DROP
+  2304485065350558407436056
+  STOSEQ
+  DROP
+  6707856048940674405665056
+  STOSEQ
+  DROP
+  2304495065560658506536056
+  STOSEQ
+  DROP
+  8407428047980773505565062
+  STOSEQ
+  DROP
+  2304486076340548506535055
+  STOSEQ
+  DROP
+  9609836046970862406898077
+  STOSEQ
+  DROP
+  2804784074340548506535055
+  STOSEQ
+  DROP
+  9406732052650542304498077
+  STOSEQ
+  DROP
+  2304488078340549807735055
+  STOSEQ
+  DROP
+  9609828047850753605697088
+  STOSEQ
+  DROP
+  2304486076340549807735055
+  STOSEQ
+  DROP
+  8506527045960983604697053
+  STOSEQ
+  DROP
+  2804798077230448606634054
+  STOSEQ
+  DROP
+  7706554065850653804893074
+  STOSEQ
+  DROP
+  2703898077380488506528047
+  STOSEQ
+  DROP
+  9609835045970862602886076
+  STOSEQ
+  DROP
+ELSE 237
+  DROP
+ENDIF 237
 @ the offsets: the knight R80-R87, the diagonals R88-R91, the lines R92-R95
 -21
 STO 80
@@ -7018,13 +7052,13 @@ DO 47
   MOD
   8
   X≤Y?
-  IF 236
+  IF 238
     3
     STO+ 30
-  ELSE 236
+  ELSE 238
     1
     STO+ 30
-  ENDIF 236
+  ENDIF 238
   99
   RCL 30
   X≤Y?
@@ -7126,7 +7160,7 @@ STO 97
 @ the level and your side of the saved game (CHN 0: level 2, white)
 RCL "CHN"
 X≠0?
-IF 237
+IF 239
   10
   MOD
   2
@@ -7139,7 +7173,7 @@ IF 237
   10
   MOD
   STO 26
-ENDIF 237
+ENDIF 239
 @ Chess960: BD (ST, 7) = n + 1 (0: normal chess), the back ranks of the position n (LBL :BACK9:); the kings, the
 @ castling rooks and the castling rights' masks (LBL :CSQ:)
 INDEX "BB"
@@ -7175,7 +7209,7 @@ DO 50
   STO 35
   6
   X=Y?
-  IF 238
+  IF 240
     1                           ; row ST
     4
     INDEX "ST"
@@ -7184,25 +7218,25 @@ DO 50
     STOEL
     1
     STO 34
-  ENDIF 238
+  ENDIF 240
   RCL 35
   4
   X=Y?
-  IF 239
+  IF 241
     RCL 34
     X=0?
-    IF 240
+    IF 242
       6
-    ELSE 240
+    ELSE 242
       5
-    ENDIF 240
+    ENDIF 242
     1                           ; row ST
     X<>Y
     INDEX "ST"
     STO J
     RCL 33
     STOEL
-  ENDIF 239
+  ENDIF 241
   1
   STO+ 33
   29
@@ -7306,10 +7340,14 @@ INDEX "BB"
 @ R72-R79: no moves yet (0, not a text)
 RCL 57
 X=0?
-IF 241
+IF 243
+  RCL "CHD"
+  X=0?
   XEQ 97                        ; -> :PSTALL:
+  DROP
   XEQ 99                        ; -> :GLYPHS:
-ENDIF 241
+ENDIF 243
+DELITM "CHD"
 @ Kirk (CHN's position 1701, LBL :ASK960:): the C47's side c (R45: black, white when you play black, R27 -1) keeps its
 @ king and pawns: its back rank (R42: 57 - 35 c on) emptied, SC less their values (LBL :VAL:), the king put back
 @ (61 - 35 c, 6 c) with its value, its castling rights gone (R22 7.5 + 4.5 c: 0011#2 for black, 1100#2 for white)
@@ -7319,7 +7357,7 @@ RCL "CHN"
 IP
 1702
 X=Y?
-IF 242
+IF 244
   RCL 27
   ENTER
   ABS
@@ -7379,7 +7417,7 @@ IF 242
   +
   STO 22
   INDEX "BB"
-ENDIF 242
+ENDIF 244
 @ the game record: the start's key at GH (1, 300) (key x 100000, no move); the clock (tenths of a second: TICKS).
 @ A record of v0.6.0 (two rows: the moves in row 1, the keys in row 2) is read the same way (the move MOD 100000)
 @ and written again as one row while the game is played again
@@ -7409,7 +7447,7 @@ WSIZE 64
 XEQ 17                          ; -> :NINIT:
 RCL 68
 X≠0?
-IF 243
+IF 245
   1
   STO 69
 @   the saved game's moves played again (R69 the ply, 1 to R68): MAKE, the record, the move list (+ or # in check)
@@ -7430,7 +7468,7 @@ IF 243
     XEQ 83                      ; -> :HTEXT:
     XEQ 47                      ; -> :INCHK:
     X≠0?
-    IF 244
+    IF 246
       RCL 69
       STO 62
       XEQ 46                    ; -> :ANYMV:
@@ -7438,7 +7476,7 @@ IF 243
       RCL 62
       STO 69
       XEQ 59                    ; -> :SUFFIX:
-    ENDIF 244
+    ENDIF 246
     1
     STO+ 69
     RCL 68
@@ -7446,7 +7484,7 @@ IF 243
     X≤Y?
   WHILE 53
   ENDDO 53
-ENDIF 243
+ENDIF 245
 @ the screen: the board, the panel, the moves, the state
 CLLCD
 XEQ 89                          ; -> :BOARD:
@@ -7542,15 +7580,15 @@ DO 55
   STO 35
   RCL 30
   X≥Y?
-  IF 245
+  IF 247
     RCL 35
     STO- 30
     1
     STO+ 34
     1
-  ELSE 245
+  ELSE 247
     0
-  ENDIF 245
+  ENDIF 247
   X≠0?
 WHILE 55
 ENDDO 55
@@ -7639,10 +7677,10 @@ DO 57
   STO J
   RCLEL
   X=0?
-  IF 246
+  IF 248
     -1
     STO+ 31
-  ENDIF 246
+  ENDIF 248
   RCL 31
   0
   X≤Y?
@@ -7671,7 +7709,7 @@ DO 58
   ABS
   3.5
   X≥Y?
-  IF 247
+  IF 249
 @
 @     ---- (was LBL :PSQ:) the six values of the square R42 (R47 f, R48 r, R49 cen; R43 a value) ----
     RCL 42
@@ -7724,18 +7762,18 @@ DO 58
     ABS
     0.5
     X=Y?
-    IF 248
+    IF 250
       RCL 48
       3
       -
       ABS
       1
       X≥Y?
-      IF 249
+      IF 251
         8
         STO+ 43
-      ENDIF 249
-    ENDIF 248
+      ENDIF 251
+    ENDIF 250
     1
     XEQ 98                      ; -> :PSTO:
     RCL 49
@@ -7759,10 +7797,10 @@ DO 58
     RCL 48
     6
     X=Y?
-    IF 250
+    IF 252
       10
       STO+ 43
-    ENDIF 250
+    ENDIF 252
     4
     XEQ 98                      ; -> :PSTO:
     RCL 49
@@ -7781,13 +7819,13 @@ DO 58
     STO 43
     RCL 48
     X=0?
-    IF 251
+    IF 253
       10
       STO+ 43
-    ENDIF 251
+    ENDIF 253
     6
     XEQ 98                      ; -> :PSTO:
-  ENDIF 247
+  ENDIF 249
   1
   STO+ 42
   99
@@ -8908,7 +8946,7 @@ DO 59
     DROP
     RCL 41
     X≠0?
-    IF 252
+    IF 254
       RCL 41
       ABS
       26
@@ -8922,20 +8960,20 @@ DO 59
       SINT
       STO 49
       DROP
-    ENDIF 252
+    ENDIF 254
     5592405
     SINT
     RCL 33
     2
     MOD
     X=0?
-    IF 253
+    IF 255
       DROP
       11184810
       SINT
-    ELSE 253
+    ELSE 255
       DROP
-    ENDIF 253
+    ENDIF 255
     RCL 49
     NOT
     AND

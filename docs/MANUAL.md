@@ -3,7 +3,7 @@
 Chess against your C47 (or R47, or a DM42n with the C47 firmware): the board on the screen, the pieces moved with
 the number keys, all the rules of chess, a chess clock with the tournament time controls (or none), two players or
 the C47 against itself, and Chess960.
-Version 0.11.1. (The pictures are the C47 simulator's screens, made from the keys by `tools/manual47.py`.)
+Version 0.12.0. (The pictures are the C47 simulator's screens, made from the keys by `tools/manual47.py`.)
 
 ## Two versions
 
@@ -12,7 +12,7 @@ The release has CHESS47 twice; load the one you like (both are called CHESS47 an
 | | drawn pieces (`draw`) | glyphs only (`text`) |
 |---|---|---|
 | the pieces | drawn, or the firmware's chess glyphs with **×** | the firmware's chess glyphs (♔ ♕ ♖ ♗ ♘ ♙, ♚ ♛ ♜ ♝ ♞ ♟) |
-| the program | 8 284 steps, about 24.9 KB | 7 183 steps, about 21.0 KB |
+| the program | 8 316 steps, about 25.0 KB | 7 215 steps, about 21.1 KB |
 | free memory to start | 43.8 KB (39.0 KB with a saved game) | 31.8 KB (27.0 KB) |
 
 The glyphs version has no key **×** and no drawings: it is for a calculator that has less memory free. Both need the
@@ -31,8 +31,13 @@ The same game also runs on the DM42's own firmware (Free42): `CHESS47.raw`, load
 ## Starting
 
 Load `CHESS47.p47` as you load your other programs (`python3 tools/build_p47.py` makes it from the forum file with
-rejig), then **XEQ CHESS47**. Setting up takes about 10 seconds. You have the white pieces and it is your move; the
-cursor (a frame) is on e2.
+rejig), then **XEQ CHESS47**. Setting up takes a few seconds (the text build about 7 s on a C47). You have the white
+pieces and it is your move; the cursor (a frame) is on e2.
+
+**Faster with `CHESS.d47` (v0.12.0, optional).** Copy `CHESS.d47` (in the release zip, or `build/CHESS.d47`) into the
+calculator's `DATA` folder (USB disk mode). At the start CHESS47 loads its tables from it (`IMPORTr`, 0.07 s on a C47)
+instead of working them out: about 2 s less (estimated). Without the file, or with one of another version, it works
+them out as before: the game is the same either way. The file is only read.
 
 ![the start](manual/1_start.png)
 
@@ -187,7 +192,7 @@ Starfleet cadets may try the number 1701.
 
 Your stack and LASTx come back at the end. R00-R19 are not touched; R20-R99 are used and cleared at the end. WSIZE is
 64 and your integer mode is given back. The game is kept in the variables CHN, GH, TW, TB and TOF (delete them to forget it);
-the matrices it uses while running are deleted at the end. The variable CHF (1) stays only while you have
+the matrices it uses while running are deleted at the end. `DATA/CHESS.d47`, when you copied it there, is only read. The variable CHF (1) stays only while you have
 chosen the glyphs, TC (the time control) only while it is not 5+10. One program, CHESS47, with one global label.
 
 On the computer, `tools/play47.py` is the same game with the same screen and keys (`pip install pygame`).

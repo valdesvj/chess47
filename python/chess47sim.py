@@ -40,10 +40,12 @@ def typeahead(c):
     c.count = hook
 
 
-def run(ks, prog=PROG, stack=None, regs=None, maxsteps=10 ** 9, mats=None, mem=None, typed=None):
+def run(ks, prog=PROG, stack=None, regs=None, maxsteps=10 ** 9, mats=None, mem=None, typed=None, datadir=None):
     """ks: the keys (None: no key at that KEY?); regs, mats: variables kept from an earlier run (the saved game);
-    mem: the free RAM MEM gives (bytes; default a lot); typed: keys pressed while the program runs (typeahead)"""
+    mem: the free RAM MEM gives (bytes; default a lot); typed: keys pressed while the program runs (typeahead);
+    datadir: the calculator's DATA folder, where IMPORTr finds CHESS.d47 (None: no file)"""
     c = c47sim.load([prog])
+    c.datadir = datadir
     if mem is not None:
         c.mem = mem
     c.s = [D(v) for v in (stack or (0, 0, 0, 0))]; c.pix = []; c.keys = list(ks); c.steps = 0

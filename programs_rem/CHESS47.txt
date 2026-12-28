@@ -1,4 +1,4 @@
-REM CHESS47 v0.11.1 - Chess 47: a chess engine for the C47 / R47 (and the DM42n with the C47 firmware)
+REM CHESS47 v0.12.0 - Chess 47: a chess engine for the C47 / R47 (and the DM42n with the C47 firmware)
 REM You play the white pieces against the C47 (+ hands your side to the C47: it plays the side to move).
 REM The rules: every legal move, castling (not out of, through or into check), en passant, promotion (always to a
 REM queen); check, checkmate and stalemate; draws by repetition and by material (no 50-move rule).
@@ -6481,6 +6481,10 @@ DROP
 ATEXT Z
 REM the matrices: an old one is freed first (0 STO). A stop (an error, EXIT) leaves them; made again over them
 REM they needed twice the memory: "Not enough memory for such a matrix", and no restart until CLVall
+REM CHD: the check number of CHESS.d47 when its tables (PT KN SB OB) were loaded, else 0 (deleted after LBL :PSTALL:)
+0
+STO "CHD"
+DROP
 RCL 57
 X=0?
 IF
@@ -6497,6 +6501,16 @@ IF
   STO "GL"
   REM ==== ENDIF
   DROP
+  REM ==== IF F42
+  REM ==== ELSE F42
+  REM the tables PT KN SB OB and CHD from DATA/CHESS.d47 (made by tools/build_chess47.py, in the release zip): about
+  REM 2.8 s less at the start. No file: the error ignored (IGN1ER), and they are made as before
+  SF 'IGN1ER'
+  "CHESS"
+  IMPORTr
+  CF 'IGN1ER'
+  DROP
+  REM ==== ENDIF F42
   REM the matrices of the game, each its own (python/layout.py MATS): an element command copies the whole indexed
   REM matrix (the firmware), so small matrices are fast ones (LOCT47 v0.2: RCLEL 550 us on 1 x 120, 5 000 on 14 x 120)
   @BBR
@@ -6514,25 +6528,10 @@ IF
   NEWMAT
   STO "ST"
   DROP
-  @PTR
-  @PTC
-  NEWMAT
-  STO "PT"
-  DROP
   @UNR
   @UNC
   NEWMAT
   STO "UN"
-  DROP
-  @KNR
-  @KNC
-  NEWMAT
-  STO "KN"
-  DROP
-  @SBR
-  @SBC
-  NEWMAT
-  STO "SB"
   DROP
   @CRR
   @CRC
@@ -6546,6 +6545,35 @@ IF
   STO "GL"
   DROP
   REM ==== ENDIF
+  REM no file, or one of another version (its CHD not this one's): PT KN SB new (freed first, as above), CHD 0
+  RCL "CHD"
+  REM ==== CHD
+  X≠Y?
+  IF
+    0
+    STO "CHD"
+    STO "PT"
+    STO "KN"
+    STO "SB"
+    DROP
+    @PTR
+    @PTC
+    NEWMAT
+    STO "PT"
+    DROP
+    @KNR
+    @KNC
+    NEWMAT
+    STO "KN"
+    DROP
+    @SBR
+    @SBC
+    NEWMAT
+    STO "SB"
+    DROP
+  ENDIF
+  DROP
+  DROP
 ELSE
   REM kept: the matrices written while playing made again (zeros): the move lists ML, the state ST, the undo data UN
   0
@@ -6582,13 +6610,21 @@ IF
   DROP
 ENDIF
 INDEX "BB"
-REM ==== KNIGHTS
-REM the old book freed first (0 STO), as BD and GL: made again over a matrix left by a stop (an error, EXIT) or by
-REM 7 and ÷, NEWMAT needed the memory of both
-0
-STO "OB"
-DROP
-REM ==== BOOK
+REM the knights' masks KN and the book OB: from CHESS.d47 when CHD is not 0
+RCL "CHD"
+X=0?
+IF
+  DROP
+  REM ==== KNIGHTS
+  REM the old book freed first (0 STO), as BD and GL: made again over a matrix left by a stop (an error, EXIT) or by
+  REM 7 and ÷, NEWMAT needed the memory of both
+  0
+  STO "OB"
+  DROP
+  REM ==== BOOK
+ELSE
+  DROP
+ENDIF
 REM the offsets: the knight R80-R87, the diagonals R88-R91, the lines R92-R95
 -21
 STO 80
@@ -6927,11 +6963,15 @@ REM R72-R79: no moves yet (0, not a text)
 RCL 57
 X=0?
 IF
+  RCL "CHD"
+  X=0?
   XEQ :PSTALL:
+  DROP
   REM ==== IF DRAW
   XEQ :GLYPHS:
   REM ==== ENDIF
 ENDIF
+DELITM "CHD"
 REM Kirk (CHN's position 1701, LBL :ASK960:): the C47's side c (R45: black, white when you play black, R27 -1) keeps its
 REM king and pawns: its back rank (R42: 57 - 35 c on) emptied, SC less their values (LBL :VAL:), the king put back
 REM (61 - 35 c, 6 c) with its value, its castling rights gone (R22 7.5 + 4.5 c: 0011#2 for black, 1100#2 for white)
