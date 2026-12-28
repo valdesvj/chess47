@@ -1,4 +1,4 @@
-REM MCHESS47 v0.1.0 (experimental) - MicroChess 47: Peter Jennings' MicroChess (KIM-1, 1976) on the C47 / R47 (and the
+REM MCHESS47 v0.2.0 (experimental) - MicroChess 47: Peter Jennings' MicroChess (KIM-1, 1976) on the C47 / R47 (and the
 REM DM42n with the C47 firmware), on CHESS47's board and screen. The C47 plays as MicroChess: its move generator, its
 REM counting (JANUS COUNTS TREE), its STRATGY and CKMATE, its opening (the Giuoco Piano while you follow it); the 6502
 REM routines keep their names here. python/mchess47ref.py is the same algorithm in Python; tests/test_mchess47.py checks
@@ -50,26 +50,28 @@ REM (one number a move); R88 R89 R51 R52 kept for the depths 0 and 1; R90 4 when
 REM (the LED text: the variable LED);
 REM R94-R98 work; R99 an AGRAPH word.
 REM Your stack and LASTx are kept (LocR 10: STOS R.00, LASTx in R.08), R00-R19 not touched; at the end R20-R99 are
-REM cleared, BB GL LED deleted, WSIZE 64, your integer mode back (R.09), GRMOD 0 and GRFNT 20.
-LBL "MCHESS47"
+REM cleared, BB LED (and an old GL) deleted, WSIZE 64, your integer mode back (R.09), GRMOD 0 and GRFNT 20.
+REM v0.2.0: the global label MCHES47 (7 characters: rejig converts no longer one); the files keep MCHESS47
+LBL "MCHES47"
 LocR 10
 STOS R.00
 LASTx
 STO R.08
-REM the memory: BB (168 numbers) and GL (32 x 24), 16 bytes a number, and 3 000 to spare: 18 000 bytes
+REM the memory: BB (168 numbers), 16 bytes a number, and 3 000 to spare: 6 000 bytes (v0.2.0: no GL, the pieces
+REM are the firmware's glyphs; a GL left by v0.1.0 freed here and deleted at the end)
 0
 STO "BB"
 STO "GL"
 DROP
 MEM#
-18000
+6000
 X>Y?
 IF
   CLLCD
   21
   GRFNT
   DROP
-  "MICROCHESS 47: NOT ENOUGH MEMORY (18 KB)"
+  "MICROCHESS 47: NOT ENOUGH MEMORY (6 KB)"
   150
   20
   ATEXT Z
@@ -3606,9 +3608,26 @@ RCL- 35
 SIGN
 ×
 RTN
-REM ---- LBL :DRAWSQ: X = a square: drawn (GRMOD 1: each column written as it is) from the row of GL of its piece
-REM (light: piece + 7, dark: piece + 20), as CHESS47. The square picked (R26): the light square's row, inverted (NOT).
-REM The cursor (R25): a frame of 2 pixels. R30 x, R31 the row, R32 dark / the cursor, R35 picked ----
+REM ---- the macro :SQW: a column word of the empty square being drawn (DRAWSQ: R33 = 24 ... 1, R36 7 light, 20 dark),
+REM as CHESS47's text build: a light square 0, a dark one the dither 5592405 x (1 + R33 MOD 2) ----
+DEF :SQW:
+RCL 33
+2
+MOD
+1
++
+5592405
+×
+RCL 36
+20
+÷
+IP
+×
+SINT
+ENDDEF
+REM ---- LBL :DRAWSQ: X = a square: drawn (GRMOD 1: each column written as it is) empty (light, or the dither when
+REM dark: R36 7 or 20), then its piece as a glyph of the firmware, as CHESS47's. The square picked (R26): the light
+REM square inverted (NOT). The cursor (R25): a frame of 2 pixels. R30 x, R31 the row, R32 dark / the cursor, R35 picked ----
 LBL :DRAWSQ:
 WSIZE 24
 STO 34
@@ -3662,12 +3681,13 @@ MOD
 X<>Y
 -
 STO 32
+REM the piece (CHESS47's code: LBL :PCODE:, which uses R35) into R97 for the glyph below
 INDEX "BB"
 RCL 34
 USE :RDB:
 XEQ :PCODE:
+STO 97
 7
-+
 STO 36
 0
 STO 35
@@ -3692,13 +3712,6 @@ IF
   1
   STO 32
 ENDIF
-INDEX "GL"
-RCL 36
-1
-STO J
-X<>Y
-STO I
-X<>Y
 1
 GRMOD
 DROP
@@ -3709,8 +3722,7 @@ RCL+ 35
 X=0?
 IF
   DO
-    RCLSEQ
-    SINT
+    USE :SQW:
     STO 99
     DROP
     RCL 31
@@ -3722,8 +3734,7 @@ IF
   ENDDO
 ELSE
   DO
-    RCLSEQ
-    SINT
+    USE :SQW:
     RCL 32
     X≠0?
     IF
@@ -3766,13 +3777,114 @@ ELSE
   WHILE
   ENDDO
 ENDIF
+REM the piece as a glyph of the numeric font (GRFNT 31, 17 x 22: ♔-♟, firmware 61d97c955 and later) at x + 3,
+REM row + 1, as CHESS47's: the character 9821 - |piece| - 3 sign; on a dark square (R36 20, not picked) the black twin
+REM (9824 - |piece|) cleared (GRMOD 2) at the 4 one-pixel offsets (R33 4-1: m = 2k - 1, dx = m MOD 3 - 1,
+REM dy = IP(m/3) - 1), under the cursor (R32) in place only; then GRMOD 0, the square picked GRMOD 3. R34 the piece
+REM (CHESS47's: 1 pawn ... 6 king, black negative, from R97), then m; R36 the glyph, R97 the twin, R98 0 dark
+RCL 97
+STO 34
+X≠0?
+IF
+  RCL 36
+  20
+  -
+  STO 98
+  RCL 34
+  ABS
+  9824
+  X<>Y
+  -
+  ""
+  STO 97
+  DROP
+  x→α 97
+  RCL 34
+  SIGN
+  1
+  +
+  3
+  ×
+  -
+  ""
+  STO 36
+  DROP
+  x→α 36
+  31
+  GRFNT
+  DROP
+  RCL 98
+  X=0?
+  IF
+    2
+    GRMOD
+    DROP
+    RCL 32
+    X≠0?
+    IF
+      RCL 97
+      RCL 31
+      1
+      +
+      RCL 30
+      21
+      -
+      ATEXT Z
+    ELSE
+      4
+      STO 33
+      DO
+        RCL 33
+        2
+        ×
+        1
+        -
+        STO 34
+        RCL 97
+        RCL 34
+        3
+        ÷
+        IP
+        1
+        -
+        RCL+ 31
+        1
+        +
+        RCL 34
+        3
+        MOD
+        1
+        -
+        RCL+ 30
+        21
+        -
+        ATEXT Z
+        DSE 33
+      WHILE
+      ENDDO
+    ENDIF
+  ENDIF
+  RCL 35
+  3
+  ×
+  GRMOD
+  DROP
+  RCL 36
+  RCL 31
+  1
+  +
+  RCL 30
+  21
+  -
+  ATEXT Z
+ENDIF
 0
 GRMOD
 INDEX "BB"
 WSIZE 64
 RTN
 REM ======== the start ========
-REM ---- LBL :INIT: R99 0: the first start (BB and GL made, the glyphs; 1976, you white), 1: a new game (7 or 1: the
+REM ---- LBL :INIT: R99 0: the first start (BB made; 1976, you white), 1: a new game (7 or 1: the
 REM mode and your side kept). The board (the border -1, the 32 pieces: their files 5436271827361845 a digit each
 REM from the right, the rows 81913121 two digits by 8 pieces), the state, the screen ----
 LBL :INIT:
@@ -3815,12 +3927,6 @@ IF
   NEWMAT
   STO "BB"
   DROP
-  32
-  24
-  NEWMAT
-  STO "GL"
-  DROP
-  XEQ :GLYPHS:
 ENDIF
 INDEX "BB"
 -1
@@ -3967,96 +4073,5 @@ XEQ :HSHOW:
 XEQ :STATE:
 INDEX "BB"
 WSIZE 64
-RTN
-REM ---- LBL :GLYPHS: the matrix GL (as CHESS47): rows 1-13 the light squares (piece + 7: the outline O of a white
-REM piece, the silhouette S of a black one), rows 14-26 the dark ones (piece + 20): the dither D AND NOT the mask M
-REM (rows 27-32) OR the glyph (WSIZE 24) ----
-LBL :GLYPHS:
-INDEX "GL"
-REM ==== GLYPHS
--6
-STO 41
-DO
-  1
-  STO 33
-  DO
-    RCL 41
-    7
-    +
-    RCL 33
-    STO J
-    X<>Y
-    STO I
-    X<>Y
-    RCLEL
-    SINT
-    STO 48
-    DROP
-    0
-    SINT
-    STO 49
-    DROP
-    RCL 41
-    X≠0?
-    IF
-      RCL 41
-      ABS
-      26
-      +
-      RCL 33
-      STO J
-      X<>Y
-      STO I
-      X<>Y
-      RCLEL
-      SINT
-      STO 49
-      DROP
-    ENDIF
-    5592405
-    SINT
-    RCL 33
-    2
-    MOD
-    X=0?
-    IF
-      DROP
-      11184810
-      SINT
-    ELSE
-      DROP
-    ENDIF
-    RCL 49
-    NOT
-    AND
-    RCL 48
-    OR
-    STO 49
-    RCL 41
-    20
-    +
-    RCL 33
-    STO J
-    X<>Y
-    STO I
-    X<>Y
-    RCL 49
-    →REAL
-    STOEL
-    1
-    STO+ 33
-    24
-    RCL 33
-    X≤Y?
-  WHILE
-  ENDDO
-  1
-  STO+ 41
-  6
-  RCL 41
-  X≤Y?
-WHILE
-ENDDO
-INDEX "BB"
 RTN
 END

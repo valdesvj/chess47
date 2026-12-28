@@ -11,7 +11,8 @@ algorithm in Python) and python/layout.py (the reference picture).
      promotion, checks, pins: the legal filter is the caller's)
   5. the search: for positions, levels 1 and 2, the move and the value of :THINK: as chess47ref.search
   6. a game: the C47 plays both sides (+ each time) for some moves: from the book (python/book.py) while it fits,
-     then every move as chess47ref.search; the board, SC, the move list, the clock; your stack and LASTx back
+     then every move as chess47ref.search; the board, SC, the move list (its last 3 lines on the screen: the
+     figurines 4 rows up, on the letters' base line), the clock; your stack and LASTx back
      after 0, R20-R99 cleared, BD GL OB deleted, the game kept (CHN GH TW TB); CRAZY: 20 random moves, all legal
   6b. the cursor and the piece picked on a dark square, + (black: the board turned), 9 (the C47 against itself, a
      key stops it), the game kept by 0 and played again at the next start, 7 a new game
@@ -31,6 +32,30 @@ import chess47sim as S                                           # noqa: E402
 import layout as L                                               # noqa: E402
 ST, CR = 'ST', 'CR'                                              # the state and the castling masks (matrices since v0.8.0)
 FAIL = []
+
+
+def fig(t, white):
+    """A move of chess47ref.san as the C47 writes it (:HTEXT:): the piece's letter and the promotion's Q as the
+    firmware's figurines, white (♔ ♕ ♖ ♗ ♘) or black (♚ ♛ ♜ ♝ ♞); the Free42 build keeps the letters."""
+    g = dict(zip('KQRBN', '♔♕♖♗♘' if white else '♚♛♜♝♞'))
+    t = g[t[0]] + t[1:] if t[:1] in g else t
+    return t.replace('=Q', '=' + g['Q'])
+
+
+FIGS = '♔♕♖♗♘♙♚♛♜♝♞♟'
+
+
+def hline(text, row):
+    """A line of the move list as :HSHOW: draws it (GRFNT 20 at x 212, the glyph box's bottom on row (from the
+    bottom)): the figurines 4 rows up, on the letters' base line (the standard font's chess glyphs have no rows
+    below them, the letters 4). The pixels as chess47sim's shots: (x, row from the top)."""
+    c = c47sim.Calc('')
+    c.grfnt, c.grmod, c.pix, x = 20, 0, [], 212
+    for ch in text:
+        c.s = [D(x), D(row + 4 * (ch in FIGS)), D(0), D(0)]
+        c.atext(ch)
+        x = int(c.s[0])
+    return {(x, 239 - y) for y, x in c.pix}
 
 
 def check(cond, what):
@@ -114,24 +139,26 @@ def flipped(bd):
 
 
 def letters_tests():
-    print('== the pieces as letters (the key ×, the variable CHF)')
+    print('== the pieces as the firmware\'s glyphs (the key ×, the variable CHF)')
     X = 65
-    let = lambda bd, picked=0: {(x, 239 - y) for x, y in L.mock_letters(bd, picked)}
+    let = lambda bd, picked=0: {(x, 239 - y) for x, y in L.mock_glyphs(bd, picked)}
     mock0 = {(x, 239 - y) for x, y in L.mock(R.Pos().bd)}
     shots, c = S.run([X])
     check(c.reg.get('CHF') == 1 and onboard(shots[-1]) == let(R.Pos().bd) | frame(4, 1),
-          '×: K Q R B N P white, k q r b n p black, in the firmware\'s font, pixel for pixel layout.mock_letters')
+          '×: ♔-♙ white, ♚-♟ black, GRFNT 31, a halo on the dark squares, pixel for pixel layout.mock_glyphs')
     shots, c = S.run([X, S.LEFT, S.PICK])
-    check(onboard(shots[-1]) == let(R.Pos().bd, 35) - frame(3, 1), '× 4 5: d2 picked, its letter white on black (the frame white too)')
+    g = {(x, 239 - y) for x, y in L.glyph_at(R.Pos().bd[35], 3, 1)}       # GRMOD 3 flips its foot on the white frame back
+    check(onboard(shots[-1]) == (let(R.Pos().bd, 35) - frame(3, 1)) | (g & frame(3, 1)),
+          '× 4 5: d2 picked, its glyph white on black (the frame white too, the glyph\'s foot black on it)')
     shots, c = S.run([X, S.PICK, S.UP, S.UP, S.PICK])
     check(onboard(shots[-1]) == let(S.board(c)) | frame(4, 3) and S.board(c)[56] == 1 and c.reg.get('CHF') == 1,
-          '× e2-e4 and the C47\'s reply: the board in letters as the position')
+          '× e2-e4 and the C47\'s reply: the board in glyphs as the position')
     shots, c = S.run([X, S.NEW])
-    check(c.reg.get('CHF') == 1 and onboard(shots[-1]) == let(R.Pos().bd) | frame(4, 1), '× 7: a new game, the letters kept')
+    check(c.reg.get('CHF') == 1 and onboard(shots[-1]) == let(R.Pos().bd) | frame(4, 1), '× 7: a new game, the glyphs kept')
     shots, c = S.run([X, X])
     check(c.reg.get('CHF') == 0 and onboard(shots[-1]) == mock0 | frame(4, 1), '× ×: the pieces drawn again, as the start')
     shots, c = S.run([X, 82])
-    check(c.reg.get('CHF') == 1, '× 0: CHF kept at the end (the letters at the next start)')
+    check(c.reg.get('CHF') == 1, '× 0: CHF kept at the end (the glyphs at the next start)')
     shots, c = S.run([82])
     check('CHF' not in c.reg, '0: CHF deleted at the end when the pieces are drawn')
 
@@ -437,7 +464,7 @@ def main():
     bad, kinds = [], set()
     for fen, m in cases:
         p = R.Pos.fen(fen) if isinstance(fen, str) else fen
-        want = R.san(p, m)
+        want = fig(R.san(p, m), p.sd > 0)
         shots, c = S.run([], prog=prog)
         setpos(c, p)
         c.reg['40'], c.reg['96'] = D(m), D(1)
@@ -447,9 +474,9 @@ def main():
         if got != want:
             bad.append('%s %s %s' % (want, got, p.bd[22:100]))
         kinds |= {k for k, ok in (('capture', 'x' in want), ('check', '+' in want), ('mate', '#' in want),
-                                  ('castling', 'O-O' in want), ('promotion', '=Q' in want),
-                                  ('file or rank', want[0] in 'NBRQ' and len(want.rstrip('+#').replace('x', '')) == 4),
-                                  ('both', want[0] in 'NBRQ' and len(want.rstrip('+#').replace('x', '')) == 5)) if ok}
+                                  ('castling', 'O-O' in want), ('promotion', '=' in want),
+                                  ('file or rank', want[0] in '♘♗♖♕♞♝♜♛' and len(want.rstrip('+#').replace('x', '')) == 4),
+                                  ('both', want[0] in '♘♗♖♕♞♝♜♛' and len(want.rstrip('+#').replace('x', '')) == 5)) if ok}
     check(not bad, '%d moves as python/chess47ref.san (%s)%s' % (len(cases), ', '.join(sorted(kinds)),
           '' if not bad else ' FIRST WANT/GOT %s' % bad[0]))
 
@@ -524,13 +551,28 @@ def main():
         else:
             want, v, nodes = p.search(2)
             good &= m == want
-        texts.append(('%d. ' % num if k % 2 == 0 else '%d... ' % num) + R.san(p, m))
+        texts.append(('%d. ' % num if k % 2 == 0 else '%d... ' % num) + fig(R.san(p, m), k % 2 == 0))
         p.make(m, 3)
         num += k % 2
     check(len(got) == n and good, '%d moves, %d from the book (one of its lines that fit), the others as chess47ref.search: %s'
           % (len(got), inbook, ' '.join(texts)))
     hist = [x for x in (c.reg.get(str(r)) for r in range(73, 80)) if isinstance(x, str)]
     check(hist == texts[-7:], 'the move list (R73-R79) as the moves')
+    # the last three lines on the screen (x 212 on, rows 88-147 from the bottom) as hline draws them
+    lines = list(zip(hist[-3:], (128, 108, 88)))
+    area = {(x, y) for x, y in shots[-1] if x >= 212 and 239 - 148 < y <= 239 - 88}
+    want = set().union(*(hline(t, row) for t, row in lines))
+    figs, feet = [], True
+    for t, row in lines:
+        for k, ch in enumerate(t):
+            if ch in FIGS:                               # the figurine's own pixels: its foot on the base line
+                g = hline(t[:k + 1], row) - hline(t[:k], row)
+                feet &= 239 - max(y for x, y in g) == row + 4
+                figs.append(ch)
+    check(figs and area == want and feet,
+          'the move list on the screen: %s, the figurines (%s) 4 rows up, their foot on the letters\' base line'
+          ' (%d pixels, %d different)' % (' | '.join(t for t, r in lines), ' '.join(figs) or 'none',
+                                        len(want), len(area ^ want)))
     check(S.board(c)[22:100] == p.bd[22:100] and c.reg.get('23') == p.sc, 'the board and SC after them as chess47ref')
     times = [S.secs(b - a) for a, b in zip(c.at_steps, c.at_steps[1:])]
     check(True, 'the C47 a move (with its drawing): %s s' % ' '.join('%.0f' % t for t in times))
@@ -640,9 +682,9 @@ def kirk_tests():
     finally:
         c47sim.Calc.atext = atext
     hist = [x for x in (c.reg.get(str(r)) for r in range(73, 80)) if isinstance(x, str)]
-    check(hist[-1:] == ['3. Qc8#'] and c.reg.get('97') == 1 and any('KIRK WINS' in str(t) for t in texts)
+    check(hist[-1:] == ['3. ♕c8#'] and c.reg.get('97') == 1 and any('KIRK WINS' in str(t) for t in texts)
           and not any('CHECKMATE' in str(t) for t in texts),
-          'two players: 1. e3 Kf8 2. Qg4 d6 3. Qc8#: the game over, KIRK WINS (%s)' % ' '.join(hist))
+          'two players: 1. e3 ♚f8 2. ♕g4 d6 3. ♕c8#: the game over, KIRK WINS (%s)' % ' '.join(hist))
     shots, c = S.run([S.NEW] + K + [S.NEW])
     check(S.board(c)[22:100] == R.Pos().bd[22:100] and int(c.reg['CHN']) // 100000 == 0, '7 after Kirk: normal chess again')
 

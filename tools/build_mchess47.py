@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_chess47 as B                                       # noqa: E402
 
 ROOT, NAME = B.ROOT, 'MCHESS47'
+LABEL = 'MCHES47'                # the global label (v0.2.0): at most 7 characters for rejig; the files keep NAME
 
 
 def build():
@@ -18,8 +19,8 @@ def build():
     steps = B.source_steps(lines)
     numeric, num = B.resolve(steps)
     numeric = B.structures(numeric)
-    if [s for s in steps if s.startswith('LBL "')] != ['LBL "%s"' % NAME] or steps.count('END') != 1:
-        raise SystemExit('one program, %s' % NAME)
+    if [s for s in steps if s.startswith('LBL "')] != ['LBL "%s"' % LABEL] or steps.count('END') != 1:
+        raise SystemExit('one program, %s' % LABEL)
     listing, n = [], 0
     for ln in lines:
         if not ln.strip():

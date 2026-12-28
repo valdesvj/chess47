@@ -15,7 +15,7 @@ PROG = os.environ.get('MCHESS47_PROG') or os.path.join(ROOT, 'build', 'MCHESS47.
 UP, DOWN, LEFT, RIGHT, PICK, HAND, MODE, END, NEW, AUTO, TWO = 53, 73, 62, 64, 63, 85, 72, 82, 52, 54, 74
 
 
-def run(ks, prog=PROG, stack=None, regs=None, maxsteps=10 ** 9, mats=None, label='MCHESS47'):
+def run(ks, prog=PROG, stack=None, regs=None, maxsteps=10 ** 9, mats=None, label='MCHES47'):
     c = c47sim.load([prog])
     c.s = [D(v) for v in (stack or (0, 0, 0, 0))]; c.pix = []; c.keys = list(ks); c.steps = 0
     c.typed = []

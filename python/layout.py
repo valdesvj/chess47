@@ -248,13 +248,13 @@ def mock(board):
     return pix
 
 
-LETTERS = ' PNBRQK'                     # the pieces as letters (the key ×, CHF 1): white capitals, black lower case
+LETTERS = ' PNBRQK'                     # the Free42 build's pieces as letters (the key ×, CHF 1): white capitals, black lower case
 LX, LY = 7, 2                           # the letter's 20-row box in the square: its first column and bottom row
 
 
 def mock_letters(board, picked=0):
-    """The pixels of the board with the pieces as letters of the firmware's standard font (stdfont.py), as LBL :DRAWSQ:
-    draws them with CHF 1: the empty square, the letter's pixels moved 1 pixel in the 8 directions cleared (GRMOD 2: a
+    """The pixels of the board with the pieces as letters of the firmware's standard font (stdfont.py), as the Free42
+    build's LBL :DRAWSQ: draws them with CHF 1 (the C47's: mock_glyphs): the empty square, the letter's pixels moved 1 pixel in the 8 directions cleared (GRMOD 2: a
     halo on a dark square), then the letter (GRMOD 0). The square picked: all black, the letter flipped onto it
     (GRMOD 3: white on black)."""
     from stdfont import STD
@@ -277,6 +277,50 @@ def mock_letters(board, picked=0):
             else:
                 pix -= {(x + dx, y + dy) for x, y in on for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
                 pix |= on
+    return pix
+
+
+PX, PY = 3, 1                           # the piece glyph (GRFNT 31, the key ×, CHF 1) in the square: its column and row
+
+
+def _glyph(u, x0, y0, dx=0, dy=0):
+    """The pixels of the character u (GRFNT 31, numfont.py) drawn in the square whose corner is x0, y0."""
+    from numfont import NUM
+    adv, gx, gy, w, rows = NUM[31][0xA000 + u - 0x2000]
+    return {(x0 + PX + gx + c + dx, y0 + PY + gy + len(rows) - 1 - i + dy) for i, v in enumerate(rows)
+            for c in range(w) if v >> (w - 1 - c) & 1}
+
+
+def glyph_at(p, f, r):
+    """The pixels of the glyph of the piece p (+ white, - black) on the square of file f, rank r (0-7)."""
+    return _glyph(0x2654 + 6 - abs(p) + (6 if p < 0 else 0), BX + SQ * f, BY + SQ * r)
+
+
+def mock_glyphs(board, picked=0, cursor=0):
+    """The pixels of the board with the pieces as the firmware's glyphs (GRFNT 31, numfont.py: U+2654-U+265F), as
+    LBL :DRAWSQ: draws them with CHF 1: the empty square; on a dark square the black twin moved 1 pixel in the 4
+    directions cleared (GRMOD 2: a halo, a white piece emptied), under the cursor the twin in place only; then the
+    glyph (GRMOD 0). The square picked: all black, the glyph flipped onto it (GRMOD 3: white on black)."""
+    pix = mock([0 if 22 <= s <= 99 and v != 8 else v for s, v in enumerate(board)])
+    at = _glyph
+    for r in range(8):
+        for f in range(8):
+            s = 10 * (r + 2) + f + 2
+            p = board[s]
+            x0, y0 = BX + SQ * f, BY + SQ * r
+            if s == picked:
+                pix |= {(x0 + j, y0 + i) for j in range(SQ) for i in range(SQ)}
+            if not p:
+                continue
+            on = glyph_at(p, f, r)
+            twin = 0x265A + 6 - abs(p)
+            if s == picked:
+                pix ^= on
+                continue
+            if (f + r) % 2 == 0:
+                for dx, dy in (((0, 0),) if s == cursor else ((0, -1), (-1, 0), (1, 0), (0, 1))):
+                    pix -= at(twin, x0, y0, dx, dy)
+            pix |= on
     return pix
 
 

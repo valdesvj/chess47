@@ -5,6 +5,8 @@ calculator on its own screen. As far as I know, the first chess engine for the C
 
 ![the start](docs/CHESS47_start.png)
 
+*The start, the pieces as the firmware's chess glyphs (the text build; the drawn build looks the same).*
+
 The engine follows the idea of the "matrix" mini engines (Micro-Max, H.G. Muller). The board is a matrix, the
 10 × 12 mailbox, and the engine works from it: the move generator, check and mate, and a 2-ply alpha-beta search
 with a score kept up to date by every move. v0.2 adds mate detection, the recapture after a capture and the
@@ -22,22 +24,26 @@ v0.10.0 they did nothing on the C47: the firmware's `ABS` of a long integer 0 ma
 person's or the C47's; before, White's clock ran from the start of a new game). **v0.10.2: level 2 sees a mate in one against it**
 (before, a reply that mates was valued as the material it took, so about one move in a hundred allowed a mate that another
 move avoided: 1. e4 c6 2. Qh5 d5 3. e5 Nd7 4. e6 Nc5?? 5. Qxf7#). Its move is now tested: when a reply mates after it, the
-search runs again and gives such moves -9500 (the same moves otherwise; see *How it works*).
+search runs again and gives such moves -9500 (the same moves otherwise; see *How it works*). **v0.11.0: the pieces as the
+firmware's chess glyphs** (♔-♟, C47 firmware 00.109.06.00a1.RC1 or later): the text build draws its board with them (the
+numeric font, white pieces with a 1-pixel halo on the dark squares), × in the drawn build switches to them, and the move
+list writes the pieces as figurines (4... ♝e7), on the letters' base line. MicroChess 47 has the same board: its start
+needs 6 KB instead of 18 KB. The Free42 build keeps its letters.
 
 | | |
 |---|---|
 | Free42 (DM42 / DM42n) | `build/free42/CHESS47.txt` (a Free42 listing; `CHESS47.raw` in the release), experimental: [docs/FREE42.md](docs/FREE42.md) |
 | File | `build/CHESS47.txt` (convert with rejig), commented: `build/forum/CHESS47.p47u`, source: `programs_rem/CHESS47.txt` |
-| Needs | C47 / R47 firmware with STRUCT, ATEXT, GRFNT, AGRAPH and the bitwise commands (00.109.05.00a0.ALPHA, 5 Oct 2026, or later) |
-| Size | drawn (`build/draw/CHESS47.txt`, also `build/CHESS47.txt`): 7 834 steps, about 23.7 KB (.p47, estimated), the start needs 43 800 bytes free (39 000 with a saved game); text (`build/text/CHESS47.txt`, the pieces as letters, no matrix GL, no key ×): 6 681 steps, about 19.6 KB, 31 800 bytes (27 000). While it runs: BB ML ST PT UN KN SB CR (about 1 420 numbers), GL (32 × 24, drawn only), GH (1 × 300), OB (14 × 2), the variables NW NB |
-| At the end (0) | your stack and LASTx as before; R00-R19 untouched, R20-R99 cleared; the game kept for the next start (the variables CHN, GH, TW, TB, TOF); the other matrices, TK and the knight words NW NB deleted; CHF kept only when the letters are chosen, TC (the time control) only when it is not 5+10; WSIZE 64, your integer mode back, GRMOD 0, GRFNT 20 |
+| Needs | C47 / R47 firmware with STRUCT, ATEXT, GRFNT, AGRAPH, the bitwise commands and the chess glyphs ♔-♟ (00.109.06.00a1.RC1 or later) |
+| Size | drawn (`build/draw/CHESS47.txt`, also `build/CHESS47.txt`): 8 284 steps, about 24.9 KB (.p47, estimated), the start needs 43 800 bytes free (39 000 with a saved game); text (`build/text/CHESS47.txt`, the pieces as the firmware's glyphs, no matrix GL, no key ×): 7 120 steps, about 20.8 KB, 31 800 bytes (27 000). While it runs: BB ML ST PT UN KN SB CR (about 1 420 numbers), GL (32 × 24, drawn only), GH (1 × 300), OB (14 × 2), the variables NW NB |
+| At the end (0) | your stack and LASTx as before; R00-R19 untouched, R20-R99 cleared; the game kept for the next start (the variables CHN, GH, TW, TB, TOF); the other matrices, TK, HF (where the figurines of the move list stand) and the knight words NW NB deleted; CHF kept only when the glyphs are chosen, TC (the time control) only when it is not 5+10; WSIZE 64, your integer mode back, GRMOD 0, GRFNT 20 |
 
 **The manual, with pictures: [docs/MANUAL.md](docs/MANUAL.md).**
 
-**Experimental: MicroChess 47 (`MCHESS47`).** Peter Jennings' MicroChess (KIM-1, 1976) on CHESS47's board and
+**Experimental: MicroChess 47 (`XEQ "MCHES47"`).** Peter Jennings' MicroChess (KIM-1, 1976) on CHESS47's board and
 screen. The C47 plays as MicroChess did: its move generator, its counting of each move and its opening, checked against the
 original 6502 code run in an emulator. Two modes: 1976 (pure MicroChess: your moves not checked, no en passant, no
-promotion, the C47 resigns) and 2.0 (the same search with the rules). About 5 300 steps; a move takes about 50 s on average,
+promotion, the C47 resigns) and 2.0 (the same search with the rules). About 4 300 steps; a move takes about 50 s on average,
 up to about 3 min in positions full of captures (estimated). Kim-1 MicroChess © 1976-2005 Peter Jennings, www.benlo.com, under its BSD-style licence. See
 [docs/MCHESS47.md](docs/MCHESS47.md).
 
@@ -55,7 +61,7 @@ up to about 3 min in positions full of captures (estimated). Kim-1 MicroChess ©
 | **3** | two players: two people play on the calculator; the C47 only checks the moves and calls check, mate and the draws (+ or 9 give it a side again) |
 | **7** | a new game of normal chess (the level and your side kept; about 7 s, the glyphs and the tables kept) |
 | **÷** | a new **Chess960** game (Fischer random chess): type its number with three digits (066 for 66; 518 is normal chess's start), or ÷ again for a random one; another key goes back. **In a Chess960 game, ÷ goes back to normal chess** (a new game, as 7). The number is shown under your side. Castling: pick the king, then its own rook (the king goes to g or c, the rook to f or d, as FIDE's Chess960 rules); the opening book is not used. 0 keeps the game with its number |
-| **×** | the pieces as **letters** of the firmware's font (K Q R B N P white, k q r b n p black; the piece picked white on black), or drawn again. Kept for the next games and the next start (the variable CHF). Ready for the chess font proposed for the C47 firmware |
+| **×** | (the drawn build) the pieces as the firmware's **chess glyphs** (♔ ♕ ♖ ♗ ♘ ♙ white, ♚ ♛ ♜ ♝ ♞ ♟ black; the piece picked white on black), or drawn again. Kept for the next games and the next start (the variable CHF). Before v0.11.0: letters of the font (K Q R B N P) |
 | **1** | the level, in turn: 2 (2 plies, about 16 s a move, estimated; v0.10.2: it sees a mate in one against it), 1 (1 ply, a few seconds), 0 **CRAZY** (random legal moves at once, a crazy face by the title), **5**, **4**, **3** (level 2 first, then 3 plies for at most 9 min, 3 min or 60 s more: the deeper move when it is found in time, else the best found so far or level 2's; v0.8.1: levels 4 and 5 give the 3 plies the time they need, about 1-5 min in the middle game) |
 | **−** | the clock: **before the first move** the time control, in turn: 5+10 → 3+2 → 5+3 → 10+5 → 15+10 → 90+30 → 90/40+30 → NO CLOCK → 5+10 (shown under your side: `- CLOCK 15+10`; kept for the next games and the next start, the variable TC). **During the game** it only asks CLOCK OFF? - AGAIN: − again turns the clock off for the rest of the game (`- CLOCK OFF`, the clocks then count each side's time up); any other key says no and does nothing else |
 | **0** | the end; the game is kept and goes on at the next start (not when it is over) |
@@ -260,7 +266,10 @@ firmware's `RCLEL` reads the registers I and J, so it should; LBL :BUDG:'s `Y^X`
 New in v0.7.0, still to be confirmed on the C47: the opening book's numbers of up to 25 digits
 as program steps (five moves to a number; each is stored with `STOSEQ` into the real matrix OB, as v0.6.0's
 five-digit moves were). New in v0.6.0, still to be confirmed on the C47: `MEM#` (the free RAM, checked at
-the start) and `ATEXT` with `GRMOD 2` (the halo of the letters on the dark squares, the key ×).
+the start) and `ATEXT` with `GRMOD 2` (the halo of the letters on the dark squares, the key ×). New in v0.11.0, seen in the
+firmware simulators (t47 and the C47 GTK simulator), still to be confirmed on the C47: the chess glyphs in `GRFNT 31` with
+the halo (`GRMOD 2` at four offsets) and in the move list (`GRFNT 20`, drawn again 4 rows up: the standard font's chess
+glyphs have no rows below the base line, the letters 4).
 
 ## Files
 
