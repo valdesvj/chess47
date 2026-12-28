@@ -9,17 +9,18 @@ Version 0.10.2. (The pictures are the C47 simulator's screens, made from the key
 
 The release has CHESS47 twice; load the one you like (both are called CHESS47 and play the same moves):
 
-| | drawn pieces (`draw`) | letters only (`text`) |
+| | drawn pieces (`draw`) | glyphs only (`text`) |
 |---|---|---|
-| the pieces | drawn, or letters with **×** | letters of the calculator's font (K Q R B N P, k q r b n p) |
-| the program | 7 834 steps, about 23.7 KB | 6 681 steps, about 19.6 KB |
+| the pieces | drawn, or the firmware's chess glyphs with **×** | the firmware's chess glyphs (♔ ♕ ♖ ♗ ♘ ♙, ♚ ♛ ♜ ♝ ♞ ♟) |
+| the program | 8 273 steps, about 24.9 KB | 7 120 steps, about 20.8 KB |
 | free memory to start | 43.8 KB (39.0 KB with a saved game) | 31.8 KB (27.0 KB) |
 
-The letters version has no key **×** and no drawings: it is for a calculator that has less memory free.
+The glyphs version has no key **×** and no drawings: it is for a calculator that has less memory free. Both need the
+C47 firmware 00.109.06.00a1.RC1 or later (the chess glyphs; the move list writes the pieces as figurines: 4... ♝e7).
 
-![the letters version](manual/11_text.png)
+![the glyphs version](manual/11_text.png)
 
-*The letters version: e2-e4 and the C47's reply.*
+*The glyphs version: e2-e4 and the C47's reply.*
 
 ## On the DM42 / DM42n (Free42)
 
@@ -69,7 +70,7 @@ The moves are listed in standard algebraic notation, as in a book: `e4`, `Nf3`, 
 | **1** | the level, in turn: 2 (two moves ahead), 1 (one move ahead), CRAZY (random legal moves), 5, 4, 3 (three moves ahead, at most 9 minutes, 3 minutes or about a minute more a move: the longer the stronger) |
 | **7** | a new game of normal chess (the level and your side kept; about 7 seconds) |
 | **÷** | a new Chess960 game (below); in a Chess960 game: back to normal chess (a new game, as 7) |
-| **×** | the pieces as letters, or drawn again (below) |
+| **×** | the pieces as the firmware's chess glyphs, or drawn again (below) |
 | **−** | the clock (below): before the first move the time control, in turn; during the game CLOCK OFF? (− again: off) |
 | **0** | the end: an unfinished game is kept and goes on at the next XEQ CHESS47 |
 
@@ -86,18 +87,19 @@ it needs it.
 
 *1 three times: level 5.*
 
-## The pieces as letters
+## The pieces as the firmware's glyphs
 
-In the drawn-pieces version, **×** shows the pieces as letters of the calculator's own font instead of the drawings: **K Q R B N P** are the white
-pieces, **k q r b n p** the black ones (as in a FEN). **×** again brings the drawings back. The piece picked is
+In the drawn-pieces version, **×** shows the pieces as the chess glyphs of the calculator's own fonts instead of the
+drawings: **♔ ♕ ♖ ♗ ♘ ♙** the white pieces, **♚ ♛ ♜ ♝ ♞ ♟** the black ones; on a dark square a white piece has a thin
+light edge. **×** again brings the drawings back. The piece picked is
 white on black. The choice is kept for the next games and the next start.
 
-![the pieces as letters](manual/9_letters.png)
+![the pieces as glyphs](manual/9_letters.png)
 
-*× then e2-e4: the board in letters, the C47's reply played.*
+*× then e2-e4: the board in glyphs, the C47's reply played.*
 
-This mode is ready for the chess font proposed for the C47 firmware: when the firmware has the chess pieces as
-characters, the same mode can show them instead of the letters, and the drawings stored in the program can go.
+Before v0.11.0 this mode showed letters (K Q R B N P, k q r b n p): the firmware had no chess pieces then. The Free42
+build still shows the letters.
 
 ## The end of the game
 
@@ -186,6 +188,6 @@ Starfleet cadets may try the number 1701.
 Your stack and LASTx come back at the end. R00-R19 are not touched; R20-R99 are used and cleared at the end. WSIZE is
 64 and your integer mode is given back. The game is kept in the variables CHN, GH, TW, TB and TOF (delete them to forget it);
 the matrices it uses while running are deleted at the end. The variable CHF (1) stays only while you have
-chosen the letters, TC (the time control) only while it is not 5+10. One program, CHESS47, with one global label.
+chosen the glyphs, TC (the time control) only while it is not 5+10. One program, CHESS47, with one global label.
 
 On the computer, `tools/play47.py` is the same game with the same screen and keys (`pip install pygame`).

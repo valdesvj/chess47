@@ -9,7 +9,7 @@ OUT = os.path.join(ROOT, 'docs', 'manual')
 DIV, TWO = 55, 74                                                # ÷ (Chess960), 3 (two players)
 
 
-TEXT = os.path.join(ROOT, 'build', 'text', 'CHESS47.txt')     # the text build (the pieces as letters only)
+TEXT = os.path.join(ROOT, 'build', 'text', 'CHESS47.txt')     # the text build (the pieces as the firmware's glyphs only)
 
 
 def shot(name, keys, what, prog=S.PROG):
@@ -32,7 +32,7 @@ def main():
                     L, L, L, U, U, U, U, P, R, R, R, R, D, D, D, D, P], 'two players: the fool\'s mate, CHECKMATE')
     shot('6_crazy', [S.LEVEL, S.LEVEL, P, U, U, P], 'level CRAZY (1 1): the face by the title')
     shot('7_ask960', [DIV, 72, 73], '÷ 1 2: the number of the Chess960 position asked')
-    shot('9_letters', [65, P, U, U, P], '×: the pieces as letters of the firmware\'s font; e2-e4 and the C47\'s reply')
+    shot('9_letters', [65, P, U, U, P], '×: the pieces as the firmware\'s chess glyphs; e2-e4 and the C47\'s reply')
     shot('10_level5', [S.LEVEL, S.LEVEL, S.LEVEL], 'the key 1 three times: level 5 (level 3 with up to 9 minutes)')
     shot('11_text', [P, U, U, P], 'the text build (build/text/): e2-e4 and the C47\'s reply', TEXT)
     shot('12_kirk', [DIV, 72, 52, 82, 72, S.PICK, S.UP, S.UP, S.PICK], '÷ 1 7 0 1: the Kobayashi Maru (as chess47.pg5)')

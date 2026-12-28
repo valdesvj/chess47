@@ -16,10 +16,10 @@ The routines keep their 6502 names in the source.
 | | |
 |---|---|
 | File | `build/MCHESS47.txt` (convert with rejig), source: `programs_rem/MCHESS47.txt`, built by `python3 tools/build_mchess47.py` |
-| Needs | the same firmware as CHESS47 (STRUCT, ATEXT, GRFNT, AGRAPH, the bitwise commands) |
-| Size | 5 340 steps (about 1 060 of them the piece glyphs), about 15.6 KB (.p47, estimated); CHESS47 is 7 834. The start needs 18 000 bytes free |
-| While it runs | the matrices BB (1 × 168: the board, the piece squares, the offsets) and GL (the glyphs), the variable LED |
-| At the end (0) | your stack and LASTx as before; R00-R19 untouched, R20-R99 cleared; BB, GL and LED deleted; WSIZE 64, your integer mode back, GRMOD 0, GRFNT 20. No game is kept |
+| Needs | the same firmware as CHESS47 (STRUCT, ATEXT, GRFNT, AGRAPH, the bitwise commands, the chess glyphs: 00.109.06.00a1.RC1 or later) |
+| Size | 4 296 steps, about 11.8 KB (.p47, estimated); CHESS47 is 8 273. The start needs 6 000 bytes free (v0.1.0: 18 000, the piece glyphs stored in GL) |
+| While it runs | the matrix BB (1 × 168: the board, the piece squares, the offsets), the variable LED. The pieces are the firmware's chess glyphs, as in CHESS47 |
+| At the end (0) | your stack and LASTx as before; R00-R19 untouched, R20-R99 cleared; BB and LED deleted (and a GL left by v0.1.0); WSIZE 64, your integer mode back, GRMOD 0, GRFNT 20. No game is kept |
 
 ## The two modes (key 1, a new game)
 

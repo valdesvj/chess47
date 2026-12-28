@@ -108,16 +108,23 @@ def secs(steps):
 if __name__ == '__main__':
     import time
     os.makedirs(os.path.join(ROOT, 'docs'), exist_ok=True)
+    # the pictures in the firmware's glyphs (firmware 00.109.06.00a1.RC1 or later): the text build, its board and figurines
+    TEXT = os.path.join(ROOT, 'build', 'text', 'CHESS47.txt')
     t = time.time()
-    shots, c = run([])
+    shots, c = run([], prog=TEXT)
     print('start: %d steps (%.1f s on the C47), %.1f s here' % (c.steps, secs(c.steps), time.time() - t))
     png(os.path.join(ROOT, 'docs', 'CHESS47_start.png'), shots[-1])
     # your move e2-e4 (5 8 8 5), the C47's reply; then g1 picked (the square inverted)
     keys = [PICK, UP, UP, PICK, DOWN, DOWN, DOWN, RIGHT, RIGHT, PICK]
-    shots, c = run(keys)
+    shots, c = run(keys, prog=TEXT)
     png(os.path.join(ROOT, 'docs', 'CHESS47_play.png'), shots[-1])
     print('docs/CHESS47_play.png: e2-e4, the C47 %s, g1 picked; the reply %.0f s on the C47'
           % (c.reg.get('79'), secs(c.at_steps[4] - c.at_steps[3])))
-    shots, c = run([HAND] * 8)
+    shots, c = run([HAND] * 8, prog=TEXT)
     png(os.path.join(ROOT, 'docs', 'CHESS47_game.png'), shots[-1])
-    print('docs/CHESS47_game.png: the C47 against itself, 8 moves')
+    print('docs/CHESS47_game.png: the C47 against itself, 8 moves (%s)' % ' | '.join(
+        x for x in (c.reg.get(str(r)) for r in range(77, 80)) if isinstance(x, str)))
+    # level CRAZY (1 1), then the C47 against itself: random legal moves at once, the crazy face by the title
+    shots, c = run([LEVEL, LEVEL] + [HAND] * 6, prog=TEXT)
+    png(os.path.join(ROOT, 'docs', 'CHESS47_crazy.png'), shots[-1])
+    print('docs/CHESS47_crazy.png: level CRAZY, the C47 against itself, 6 moves')
