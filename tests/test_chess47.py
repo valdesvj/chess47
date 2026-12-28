@@ -11,7 +11,8 @@ algorithm in Python) and python/layout.py (the reference picture).
      promotion, checks, pins: the legal filter is the caller's)
   5. the search: for positions, levels 1 and 2, the move and the value of :THINK: as chess47ref.search
   6. a game: the C47 plays both sides (+ each time) for some moves: from the book (python/book.py) while it fits,
-     then every move as chess47ref.search; the board, SC, the move list, the clock; your stack and LASTx back
+     then every move as chess47ref.search; the board, SC, the move list (its last 3 lines on the screen: the
+     figurines 4 rows up, on the letters' base line), the clock; your stack and LASTx back
      after 0, R20-R99 cleared, BD GL OB deleted, the game kept (CHN GH TW TB); CRAZY: 20 random moves, all legal
   6b. the cursor and the piece picked on a dark square, + (black: the board turned), 9 (the C47 against itself, a
      key stops it), the game kept by 0 and played again at the next start, 7 a new game
@@ -39,6 +40,22 @@ def fig(t, white):
     g = dict(zip('KQRBN', '♔♕♖♗♘' if white else '♚♛♜♝♞'))
     t = g[t[0]] + t[1:] if t[:1] in g else t
     return t.replace('=Q', '=' + g['Q'])
+
+
+FIGS = '♔♕♖♗♘♙♚♛♜♝♞♟'
+
+
+def hline(text, row):
+    """A line of the move list as :HSHOW: draws it (GRFNT 20 at x 212, the glyph box's bottom on row (from the
+    bottom)): the figurines 4 rows up, on the letters' base line (the standard font's chess glyphs have no rows
+    below them, the letters 4). The pixels as chess47sim's shots: (x, row from the top)."""
+    c = c47sim.Calc('')
+    c.grfnt, c.grmod, c.pix, x = 20, 0, [], 212
+    for ch in text:
+        c.s = [D(x), D(row + 4 * (ch in FIGS)), D(0), D(0)]
+        c.atext(ch)
+        x = int(c.s[0])
+    return {(x, 239 - y) for y, x in c.pix}
 
 
 def check(cond, what):
@@ -541,6 +558,21 @@ def main():
           % (len(got), inbook, ' '.join(texts)))
     hist = [x for x in (c.reg.get(str(r)) for r in range(73, 80)) if isinstance(x, str)]
     check(hist == texts[-7:], 'the move list (R73-R79) as the moves')
+    # the last three lines on the screen (x 212 on, rows 88-147 from the bottom) as hline draws them
+    lines = list(zip(hist[-3:], (128, 108, 88)))
+    area = {(x, y) for x, y in shots[-1] if x >= 212 and 239 - 148 < y <= 239 - 88}
+    want = set().union(*(hline(t, row) for t, row in lines))
+    figs, feet = [], True
+    for t, row in lines:
+        for k, ch in enumerate(t):
+            if ch in FIGS:                               # the figurine's own pixels: its foot on the base line
+                g = hline(t[:k + 1], row) - hline(t[:k], row)
+                feet &= 239 - max(y for x, y in g) == row + 4
+                figs.append(ch)
+    check(figs and area == want and feet,
+          'the move list on the screen: %s, the figurines (%s) 4 rows up, their foot on the letters\' base line'
+          ' (%d pixels, %d different)' % (' | '.join(t for t, r in lines), ' '.join(figs) or 'none',
+                                        len(want), len(area ^ want)))
     check(S.board(c)[22:100] == p.bd[22:100] and c.reg.get('23') == p.sc, 'the board and SC after them as chess47ref')
     times = [S.secs(b - a) for a, b in zip(c.at_steps, c.at_steps[1:])]
     check(True, 'the C47 a move (with its drawing): %s s' % ' '.join('%.0f' % t for t in times))
