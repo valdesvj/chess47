@@ -334,6 +334,7 @@ DELITM "SB"
 DELITM "CR"
 DELITM "GL"
 DELITM "OB"
+DELITM "HF"
 DELITM "TK"
 DELITM "NW"
 DELITM "NB"
@@ -5632,6 +5633,59 @@ DO 37
     RCL 49
     212
     ATEXT Z
+@     its figurine (HF's field 79 - R48: x x 100 + character - 9811; 0 none) cleared (GRMOD 2) and drawn 4 rows up
+@     (GRMOD 0); R99 the field, then the figurine as a text; R33 its x (R30-R36 are free here, as for LBL :DRAWSQ:)
+    RCL "HF"
+    1E5
+    79
+    RCL- 48
+    Y^X
+    ÷
+    IP
+    1E5
+    MOD
+    X≠0?
+    IF 203
+      STO 99
+      100
+      ÷
+      IP
+      212
+      +
+      STO 33
+      DROP
+      RCL 99
+      100
+      MOD
+      9811
+      +
+      ""
+      STO 99
+      DROP
+      x→α 99
+      DROP
+      2
+      GRMOD
+      DROP
+      RCL 49
+      RCL 33
+      ATEXT 99
+      DROP
+      DROP
+      0
+      GRMOD
+      DROP
+      RCL 49
+      4
+      +
+      RCL 33
+      ATEXT 99
+      DROP
+      DROP
+      1
+      GRMOD
+      DROP
+    ENDIF 203
   ENDIF 202
   -20
   STO+ 49
@@ -5663,19 +5717,27 @@ RCL 79
 STO 78
 ""
 STO 79
+@ HF: a field of 5 digits a line, R79's the lowest: the oldest (R76's) out, the new one 0 (LBL :HFIG: fills it)
+RCL "HF"
+1E10
+MOD
+1E5
+×
+STO "HF"
+DROP
 RCL 96
 αIP 79
 RCL 45
 X>0?
-IF 203
+IF 204
   ". "
   x→α 79
-ELSE 203
+ELSE 204
   "... "
   x→α 79
   1
   STO+ 96
-ENDIF 203
+ENDIF 204
 @ the move in standard algebraic notation (FIDE): from the undo row of ply 3 (row 20 of BD): R43 the piece that
 @ moved, R44 not 0 for a capture (the piece taken, or 1 en passant), the flag 2 castling; R47 its kind
 INDEX "BB"
@@ -5712,33 +5774,33 @@ STO 44
 RCL 47
 2
 X≤Y?
-IF 204
+IF 205
   "O-O"
   x→α 79
   RCL 41
   RCL 42
   X<Y?
-  IF 205
+  IF 206
     "-O"
     x→α 79
-  ENDIF 205
+  ENDIF 206
   RTN
-ENDIF 204
+ENDIF 205
 RCL 43
 ABS
 STO 47
 1
 X=Y?
-IF 206
+IF 207
 @   a pawn: its file and x for a capture, the target, =Q on the last row
   RCL 44
   X≠0?
-  IF 207
+  IF 208
     RCL 41
     XEQ 88                      ; -> :SQF:
     "x"
     x→α 79
-  ENDIF 207
+  ENDIF 208
   RCL 42
   XEQ 86                        ; -> :SQNAME:
   1
@@ -5749,7 +5811,7 @@ IF 206
   ABS
   5
   X=Y?
-  IF 208
+  IF 209
 @     = and the queen's figurine: 9816 - 3 sign(R45), ♕ or ♛
     "="
     x→α 79
@@ -5759,10 +5821,42 @@ IF 206
     3
     ×
     -
+@     (macro :HFIG:)
+    STO 48
+    20
+    GRFNT
+    DROP
+    3
+    GRMOD
+    DROP
+    RCL 79
+    120
+    0
+    ATEXT Z
+    100
+    ×
+    RCL+ 48
+    9811
+    -
+    STO+ "HF"
+    DROP
+    DROP
+    DROP
+    RCL 79
+    120
+    0
+    ATEXT Z
+    DROP
+    DROP
+    DROP
+    0
+    GRMOD
+    DROP
+    RCL 48
     x→α 79
-  ENDIF 208
+  ENDIF 209
   RTN
-ENDIF 206
+ENDIF 207
 @ a piece: its figurine (the C47: the character 9821 - piece - 3 sign(R45), ♘-♔ white, ♞-♚ black; Free42: its
 @ letter), the square it left as far as needed (LBL :SANDIS:; not for the king), x, the target
 9821
@@ -5772,6 +5866,38 @@ SIGN
 3
 ×
 -
+@ (macro :HFIG:)
+STO 48
+20
+GRFNT
+DROP
+3
+GRMOD
+DROP
+RCL 79
+120
+0
+ATEXT Z
+100
+×
+RCL+ 48
+9811
+-
+STO+ "HF"
+DROP
+DROP
+DROP
+RCL 79
+120
+0
+ATEXT Z
+DROP
+DROP
+DROP
+0
+GRMOD
+DROP
+RCL 48
 x→α 79
 RCL 47
 6
@@ -5779,14 +5905,18 @@ X≠Y?
 XEQ 84                          ; -> :SANDIS:
 RCL 44
 X≠0?
-IF 209
+IF 210
   "x"
   x→α 79
-ENDIF 209
+ENDIF 210
 RCL 42
 XEQ 86                          ; -> :SQNAME:
 RTN
 @
+@ ---- the macro :HFIG: X = a figurine's character (9812-9823): appended to R79, and its place kept in HF (field 0 =
+@ x x 100 + character - 9811). x: the width of R79 before it in GRFNT 20 (ATEXT twice in GRMOD 3 at x 0, row 120:
+@ the two cancel; ATEXT leaves the end x). LBL :HSHOW: draws the figurine there again 4 rows up: the standard
+@ font's chess glyphs sit 4 rows below the letters' base line. R48 the character ----
 @ ---- LBL :SANDIS: the other pieces like R43 that could go to R42 legally: R33 how many, R34 of them on the file
 @ of R41, R35 on its rank; then the file of R41 (none on its file), its rank (none on its rank) or both. Found
 @ from R42 along the piece's directions (R31 to R32 - 1 of R80-R95, as LBL :GSTEP: and LBL :GSLIDE:): the first
@@ -5803,26 +5933,26 @@ STO 32
 RCL 47
 2
 X=Y?
-IF 210
+IF 211
   80
   STO 31
   88
   STO 32
-ENDIF 210
+ENDIF 211
 RCL 47
 4
 X=Y?
-IF 211
+IF 212
   92
   STO 31
-ENDIF 211
+ENDIF 212
 RCL 47
 3
 X=Y?
-IF 212
+IF 213
   92
   STO 32
-ENDIF 212
+ENDIF 213
 @ each direction or offset R31 of the moving piece's kind (to R32 - 1)
 DO 38
   RCL IND 31
@@ -5837,26 +5967,26 @@ DO 38
     RCL 41
     RCL 39
     X=Y?
-    IF 213
+    IF 214
       0
-    ELSE 213
+    ELSE 214
       1
       RCL 39
       INDEX "BB"
       STO J
       RCLEL
       X=0?
-      IF 214
+      IF 215
         RCL 47
         2
         -
-      ELSE 214
+      ELSE 215
         RCL 43
         X=Y?
         XEQ 85                  ; -> :SANC:
         0
-      ENDIF 214
-    ENDIF 213
+      ENDIF 215
+    ENDIF 214
     X≠0?
   WHILE 39
   ENDDO 39
@@ -5872,18 +6002,18 @@ X=0?
 RTN
 RCL 34
 X=0?
-IF 215
+IF 216
   RCL 41
   XEQ 88                        ; -> :SQF:
   RTN
-ENDIF 215
+ENDIF 216
 RCL 35
 X=0?
-IF 216
+IF 217
   RCL 41
   XEQ 87                        ; -> :SQR:
   RTN
-ENDIF 216
+ENDIF 217
 RCL 41
 XEQ 86                          ; -> :SQNAME:
 RTN
@@ -5931,10 +6061,10 @@ RCL 41
 10
 MOD
 X=Y?
-IF 217
+IF 218
   1
   STO+ 34
-ENDIF 217
+ENDIF 218
 RCL 39
 10
 ÷
@@ -5944,10 +6074,10 @@ RCL 41
 ÷
 IP
 X=Y?
-IF 218
+IF 219
   1
   STO+ 35
-ENDIF 218
+ENDIF 219
 RTN
 @
 @ ---- LBL :SQNAME: X = a square: its name appended to R79; LBL :SQR: its rank only, LBL :SQF: its file only (the
@@ -5990,10 +6120,10 @@ DO 40
   RCLEL
   8
   X≠Y?
-  IF 219
+  IF 220
     RCL 41
     XEQ 93                      ; -> :DRAWSQ:
-  ENDIF 219
+  ENDIF 220
   1
   STO+ 41
   99
@@ -6089,7 +6219,7 @@ RCL 68
 STO 27
 DROP
 X≠Y?
-IF 220
+IF 221
   RCL 27
   ABS
   RCL- 27
@@ -6099,7 +6229,7 @@ IF 220
   +
   STO 28
   XEQ 89                        ; -> :BOARD:
-ENDIF 220
+ENDIF 221
 XEQ 81                          ; -> :PANEL:
 RTN
 @
@@ -6107,11 +6237,11 @@ RTN
 LBL 91                          ; :STATE:
 XEQ 47                          ; -> :INCHK:
 X≠0?
-IF 221
+IF 222
   "CHECK"
   XEQ 80                        ; -> :STATUS:
   RTN
-ENDIF 221
+ENDIF 222
 XEQ 78                          ; -> :TOMOVE:
 RTN
 @
@@ -6144,11 +6274,11 @@ MOD
 STO 35
 RCL 27
 X<0?
-IF 222
+IF 223
   7
   RCL- 35
   STO 35
-ENDIF 222
+ENDIF 223
 RCL 35
 24
 ×
@@ -6166,11 +6296,11 @@ IP
 STO 36
 RCL 27
 X<0?
-IF 223
+IF 224
   7
   RCL- 36
   STO 36
-ENDIF 223
+ENDIF 224
 RCL 36
 24
 ×
@@ -6205,24 +6335,24 @@ STO 35
 RCL 29
 RCL 34
 X=Y?
-IF 224
+IF 225
   1
   STO 35
-ELSE 224
+ELSE 225
   RCL 32
   13
   ×
   STO+ 36
-ENDIF 224
+ENDIF 225
 0
 STO 32
 RCL 28
 RCL 34
 X=Y?
-IF 225
+IF 226
   1
   STO 32
-ENDIF 225
+ENDIF 226
 INDEX "GL"
 RCL 36
 1
@@ -6239,7 +6369,7 @@ STO 33
 RCL 32
 RCL+ 35
 X=0?
-IF 226
+IF 227
 @   a plain square: its 24 columns from the row of GL (RCLSEQ), each an AGRAPH word (R33 counts down)
   DO 43
 @     (macro :SQW:)
@@ -6254,7 +6384,7 @@ IF 226
     DSE 33
   WHILE 43
   ENDDO 43
-ELSE 226
+ELSE 227
 @   the cursor or the piece picked: its 24 columns, inverted (NOT) for the piece picked, the frame ORed for the
 @   cursor
   DO 44
@@ -6263,7 +6393,7 @@ ELSE 226
     SINT
     RCL 32
     X≠0?
-    IF 227
+    IF 228
       DROP
       RCL 33
       12.5
@@ -6271,28 +6401,28 @@ ELSE 226
       ABS
       10
       X<Y?
-      IF 228
+      IF 229
         DROP
         DROP
         16777215
-      ELSE 228
+      ELSE 229
         DROP
         DROP
         12582915
-      ENDIF 228
+      ENDIF 229
       SINT
       OR
-    ELSE 227
+    ELSE 228
       DROP
-    ENDIF 227
+    ENDIF 228
     RCL 35
     X≠0?
-    IF 229
+    IF 230
       DROP
       NOT
-    ELSE 229
+    ELSE 230
       DROP
-    ENDIF 229
+    ENDIF 230
     STO 99
     DROP
     RCL 31
@@ -6302,7 +6432,7 @@ ELSE 226
     DSE 33
   WHILE 44
   ENDDO 44
-ENDIF 226
+ENDIF 227
 @ the piece as a glyph of the numeric font (GRFNT 31, 17 x 22: ♔-♟, firmware 61d97c955 and later) at x + 3,
 @ row + 1: the character 9821 - |piece| - 3 sign (white 9812-9817, black 9818-9823). On a dark square (R36 20,
 @ not picked) a halo: GRMOD 2 clears the black twin (9824 - |piece|) moved 1 pixel in the 4 directions (R33 4-1:
@@ -6319,7 +6449,7 @@ RCL "CHF"
 ×
 STO 34
 X≠0?
-IF 230
+IF 231
   RCL 36
   20
   -
@@ -6349,13 +6479,13 @@ IF 230
   DROP
   RCL 49
   X=0?
-  IF 231
+  IF 232
     2
     GRMOD
     DROP
     RCL 32
     X≠0?
-    IF 232
+    IF 233
       RCL 48
       RCL 31
       1
@@ -6364,7 +6494,7 @@ IF 230
       21
       -
       ATEXT Z
-    ELSE 232
+    ELSE 233
       4
       STO 33
       DO 45
@@ -6396,8 +6526,8 @@ IF 230
         DSE 33
       WHILE 45
       ENDDO 45
-    ENDIF 232
-  ENDIF 231
+    ENDIF 233
+  ENDIF 232
   RCL 35
   3
   ×
@@ -6411,7 +6541,7 @@ IF 230
   21
   -
   ATEXT Z
-ENDIF 230
+ENDIF 231
 0
 GRMOD
 INDEX "BB"
@@ -6423,6 +6553,10 @@ RTN
 LBL 94                          ; :INIT:
 20.79
 R-CLR
+@ HF: where the figurines of the move list R77-R79 stand (LBL :HTEXT:, LBL :HSHOW:), none at the start
+0
+STO "HF"
+DROP
 @ R57 1: a new game from the game (7, ÷): BD and GL kept, their tables not made again (7 s faster, no new matrix)
 RCL 99
 STO 57
@@ -6455,7 +6589,7 @@ ATEXT Z
 @ they needed twice the memory: "Not enough memory for such a matrix", and no restart until CLVall
 RCL 57
 X=0?
-IF 233
+IF 234
   0
   STO "BB"
   STO "ML"
@@ -6514,7 +6648,7 @@ IF 233
   NEWMAT
   STO "GL"
   DROP
-ELSE 233
+ELSE 234
 @   kept: the matrices written while playing made again (zeros): the move lists ML, the state ST, the undo data UN
   0
   STO "ML"
@@ -6536,10 +6670,10 @@ ELSE 233
   NEWMAT
   STO "UN"
   DROP
-ENDIF 233
+ENDIF 234
 RCL 68
 X=0?
-IF 234
+IF 235
   0
   STO "GH"
   DROP
@@ -6548,7 +6682,7 @@ IF 234
   NEWMAT
   STO "GH"
   DROP
-ENDIF 234
+ENDIF 235
 INDEX "BB"
 @ the knights' masks of python/layout.py into row 21 of BD (written by the build)
 INDEX "KN"
@@ -6871,13 +7005,13 @@ DO 47
   MOD
   8
   X≤Y?
-  IF 235
+  IF 236
     3
     STO+ 30
-  ELSE 235
+  ELSE 236
     1
     STO+ 30
-  ENDIF 235
+  ENDIF 236
   99
   RCL 30
   X≤Y?
@@ -6979,7 +7113,7 @@ STO 97
 @ the level and your side of the saved game (CHN 0: level 2, white)
 RCL "CHN"
 X≠0?
-IF 236
+IF 237
   10
   MOD
   2
@@ -6992,7 +7126,7 @@ IF 236
   10
   MOD
   STO 26
-ENDIF 236
+ENDIF 237
 @ Chess960: BD (ST, 7) = n + 1 (0: normal chess), the back ranks of the position n (LBL :BACK9:); the kings, the
 @ castling rooks and the castling rights' masks (LBL :CSQ:)
 INDEX "BB"
@@ -7028,7 +7162,7 @@ DO 50
   STO 35
   6
   X=Y?
-  IF 237
+  IF 238
     1                           ; row ST
     4
     INDEX "ST"
@@ -7037,25 +7171,25 @@ DO 50
     STOEL
     1
     STO 34
-  ENDIF 237
+  ENDIF 238
   RCL 35
   4
   X=Y?
-  IF 238
+  IF 239
     RCL 34
     X=0?
-    IF 239
+    IF 240
       6
-    ELSE 239
+    ELSE 240
       5
-    ENDIF 239
+    ENDIF 240
     1                           ; row ST
     X<>Y
     INDEX "ST"
     STO J
     RCL 33
     STOEL
-  ENDIF 238
+  ENDIF 239
   1
   STO+ 33
   29
@@ -7159,10 +7293,10 @@ INDEX "BB"
 @ R72-R79: no moves yet (0, not a text)
 RCL 57
 X=0?
-IF 240
+IF 241
   XEQ 97                        ; -> :PSTALL:
   XEQ 99                        ; -> :GLYPHS:
-ENDIF 240
+ENDIF 241
 @ Kirk (CHN's position 1701, LBL :ASK960:): the C47's side c (R45: black, white when you play black, R27 -1) keeps its
 @ king and pawns: its back rank (R42: 57 - 35 c on) emptied, SC less their values (LBL :VAL:), the king put back
 @ (61 - 35 c, 6 c) with its value, its castling rights gone (R22 7.5 + 4.5 c: 0011#2 for black, 1100#2 for white)
@@ -7172,7 +7306,7 @@ RCL "CHN"
 IP
 1702
 X=Y?
-IF 241
+IF 242
   RCL 27
   ENTER
   ABS
@@ -7232,7 +7366,7 @@ IF 241
   +
   STO 22
   INDEX "BB"
-ENDIF 241
+ENDIF 242
 @ the game record: the start's key at GH (1, 300) (key x 100000, no move); the clock (tenths of a second: TICKS).
 @ A record of v0.6.0 (two rows: the moves in row 1, the keys in row 2) is read the same way (the move MOD 100000)
 @ and written again as one row while the game is played again
@@ -7262,7 +7396,7 @@ WSIZE 64
 XEQ 17                          ; -> :NINIT:
 RCL 68
 X≠0?
-IF 242
+IF 243
   1
   STO 69
 @   the saved game's moves played again (R69 the ply, 1 to R68): MAKE, the record, the move list (+ or # in check)
@@ -7283,7 +7417,7 @@ IF 242
     XEQ 83                      ; -> :HTEXT:
     XEQ 47                      ; -> :INCHK:
     X≠0?
-    IF 243
+    IF 244
       RCL 69
       STO 62
       XEQ 46                    ; -> :ANYMV:
@@ -7291,7 +7425,7 @@ IF 242
       RCL 62
       STO 69
       XEQ 59                    ; -> :SUFFIX:
-    ENDIF 243
+    ENDIF 244
     1
     STO+ 69
     RCL 68
@@ -7299,7 +7433,7 @@ IF 242
     X≤Y?
   WHILE 53
   ENDDO 53
-ENDIF 242
+ENDIF 243
 @ the screen: the board, the panel, the moves, the state
 CLLCD
 XEQ 89                          ; -> :BOARD:
@@ -7395,15 +7529,15 @@ DO 55
   STO 35
   RCL 30
   X≥Y?
-  IF 244
+  IF 245
     RCL 35
     STO- 30
     1
     STO+ 34
     1
-  ELSE 244
+  ELSE 245
     0
-  ENDIF 244
+  ENDIF 245
   X≠0?
 WHILE 55
 ENDDO 55
@@ -7492,10 +7626,10 @@ DO 57
   STO J
   RCLEL
   X=0?
-  IF 245
+  IF 246
     -1
     STO+ 31
-  ENDIF 245
+  ENDIF 246
   RCL 31
   0
   X≤Y?
@@ -7524,7 +7658,7 @@ DO 58
   ABS
   3.5
   X≥Y?
-  IF 246
+  IF 247
 @
 @     ---- (was LBL :PSQ:) the six values of the square R42 (R47 f, R48 r, R49 cen; R43 a value) ----
     RCL 42
@@ -7577,18 +7711,18 @@ DO 58
     ABS
     0.5
     X=Y?
-    IF 247
+    IF 248
       RCL 48
       3
       -
       ABS
       1
       X≥Y?
-      IF 248
+      IF 249
         8
         STO+ 43
-      ENDIF 248
-    ENDIF 247
+      ENDIF 249
+    ENDIF 248
     1
     XEQ 98                      ; -> :PSTO:
     RCL 49
@@ -7612,10 +7746,10 @@ DO 58
     RCL 48
     6
     X=Y?
-    IF 249
+    IF 250
       10
       STO+ 43
-    ENDIF 249
+    ENDIF 250
     4
     XEQ 98                      ; -> :PSTO:
     RCL 49
@@ -7634,13 +7768,13 @@ DO 58
     STO 43
     RCL 48
     X=0?
-    IF 250
+    IF 251
       10
       STO+ 43
-    ENDIF 250
+    ENDIF 251
     6
     XEQ 98                      ; -> :PSTO:
-  ENDIF 246
+  ENDIF 247
   1
   STO+ 42
   99
@@ -8761,7 +8895,7 @@ DO 59
     DROP
     RCL 41
     X≠0?
-    IF 251
+    IF 252
       RCL 41
       ABS
       26
@@ -8775,20 +8909,20 @@ DO 59
       SINT
       STO 49
       DROP
-    ENDIF 251
+    ENDIF 252
     5592405
     SINT
     RCL 33
     2
     MOD
     X=0?
-    IF 252
+    IF 253
       DROP
       11184810
       SINT
-    ELSE 252
+    ELSE 253
       DROP
-    ENDIF 252
+    ENDIF 253
     RCL 49
     NOT
     AND

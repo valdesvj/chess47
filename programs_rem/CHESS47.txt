@@ -277,6 +277,10 @@ REM ==== IF DRAW
 DELITM "GL"
 REM ==== ENDIF
 DELITM "OB"
+REM ==== IF F42
+REM ==== ELSE F42
+DELITM "HF"
+REM ==== ENDIF F42
 DELITM "TK"
 DELITM "NW"
 DELITM "NB"
@@ -5260,6 +5264,62 @@ DO
     RCL 49
     212
     ATEXT Z
+    REM ==== IF F42
+    REM ==== ELSE F42
+    REM its figurine (HF's field 79 - R48: x x 100 + character - 9811; 0 none) cleared (GRMOD 2) and drawn 4 rows up
+    REM (GRMOD 0); R99 the field, then the figurine as a text; R33 its x (R30-R36 are free here, as for LBL :DRAWSQ:)
+    RCL "HF"
+    1E5
+    79
+    RCL- 48
+    Y^X
+    ÷
+    IP
+    1E5
+    MOD
+    X≠0?
+    IF
+      STO 99
+      100
+      ÷
+      IP
+      212
+      +
+      STO 33
+      DROP
+      RCL 99
+      100
+      MOD
+      9811
+      +
+      ""
+      STO 99
+      DROP
+      x→α 99
+      DROP
+      2
+      GRMOD
+      DROP
+      RCL 49
+      RCL 33
+      ATEXT 99
+      DROP
+      DROP
+      0
+      GRMOD
+      DROP
+      RCL 49
+      4
+      +
+      RCL 33
+      ATEXT 99
+      DROP
+      DROP
+      1
+      GRMOD
+      DROP
+    ENDIF
+    REM ==== ENDIF F42
   ENDIF
   -20
   STO+ 49
@@ -5290,6 +5350,17 @@ RCL 79
 STO 78
 ""
 STO 79
+REM ==== IF F42
+REM ==== ELSE F42
+REM HF: a field of 5 digits a line, R79's the lowest: the oldest (R76's) out, the new one 0 (LBL :HFIG: fills it)
+RCL "HF"
+1E10
+MOD
+1E5
+×
+STO "HF"
+DROP
+REM ==== ENDIF F42
 RCL 96
 αIP 79
 RCL 45
@@ -5390,7 +5461,7 @@ IF
     3
     ×
     -
-    x→α 79
+    USE :HFIG:
     REM ==== ENDIF F42
   ENDIF
   RTN
@@ -5436,7 +5507,7 @@ SIGN
 3
 ×
 -
-x→α 79
+USE :HFIG:
 REM ==== ENDIF F42
 RCL 47
 6
@@ -5451,6 +5522,47 @@ ENDIF
 RCL 42
 XEQ :SQNAME:
 RTN
+REM ==== IF F42
+REM ==== ELSE F42
+REM ---- the macro :HFIG: X = a figurine's character (9812-9823): appended to R79, and its place kept in HF (field 0 =
+REM x x 100 + character - 9811). x: the width of R79 before it in GRFNT 20 (ATEXT twice in GRMOD 3 at x 0, row 120:
+REM the two cancel; ATEXT leaves the end x). LBL :HSHOW: draws the figurine there again 4 rows up: the standard
+REM font's chess glyphs sit 4 rows below the letters' base line. R48 the character ----
+DEF :HFIG:
+STO 48
+20
+GRFNT
+DROP
+3
+GRMOD
+DROP
+RCL 79
+120
+0
+ATEXT Z
+100
+×
+RCL+ 48
+9811
+-
+STO+ "HF"
+DROP
+DROP
+DROP
+RCL 79
+120
+0
+ATEXT Z
+DROP
+DROP
+DROP
+0
+GRMOD
+DROP
+RCL 48
+x→α 79
+ENDDEF
+REM ==== ENDIF F42
 REM ---- LBL :SANDIS: the other pieces like R43 that could go to R42 legally: R33 how many, R34 of them on the file
 REM of R41, R35 on its rank; then the file of R41 (none on its file), its rank (none on its rank) or both. Found
 REM from R42 along the piece's directions (R31 to R32 - 1 of R80-R95, as LBL :GSTEP: and LBL :GSLIDE:): the first
@@ -6208,6 +6320,13 @@ REM panel); the cursor on e2 ----
 LBL :INIT:
 20.79
 R-CLR
+REM ==== IF F42
+REM ==== ELSE F42
+REM HF: where the figurines of the move list R77-R79 stand (LBL :HTEXT:, LBL :HSHOW:), none at the start
+0
+STO "HF"
+DROP
+REM ==== ENDIF F42
 REM R57 1: a new game from the game (7, ÷): BD and GL kept, their tables not made again (7 s faster, no new matrix)
 RCL 99
 STO 57
