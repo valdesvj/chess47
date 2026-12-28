@@ -10,9 +10,11 @@ python/chess47ref.py:
 
     python3 tests/test_free42.py          (python3 tools/build_free42.py first)"""
 import os, re, subprocess, sys, tempfile
+from decimal import Decimal as D
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, 'python'), os.path.join(ROOT, 'tests')]
+import c47sim                                                    # noqa: E402
 import chess47ref as R
 import layout as L                                               # noqa: E402
 
@@ -133,6 +135,15 @@ def screen_tests():
             x0, y0 = L.BX + 4 * L.SQ, L.BY + L.SQ
             fr = {(x0 + j, y0 + i) for j in range(L.SQ) for i in range(L.SQ) if min(i, j) < 2 or max(i, j) > L.SQ - 3}
             c47 = {p for p in c47 if not on(*p)} | {(239 - y, x) for x, y in L.mock_letters(R.Pos().bd) | fr}
+        # the key help's last line (the drawn build): the C47 "× " and a knight's glyph, Free42 "× ABC" (its × the
+        # letters): on the C47's screen the knight replaced by "ABC" in GRFNT 21, where "× " ends
+        k = c47sim.Calc('')
+        k.grfnt, k.grmod, k.pix, k.s = 21, 0, [], [D(212), D(4), D(0), D(0)]
+        k.atext('1 LEVEL ÷ 960 × ')
+        xa = int(k.s[0])
+        k.pix = []
+        k.atext('ABC')
+        c47 = {(y, x) for y, x in c47 if not (239 - 24 < y <= 239 - 4 and x >= xa)} | {(239 - y, x) for y, x in k.pix}
         diff = len(f42 ^ c47)
         check(diff <= most, '%s: %d pixels, %d different (at most %d: the clock)' % (name, len(f42), diff, most))
 
