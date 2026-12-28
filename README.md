@@ -28,14 +28,17 @@ search runs again and gives such moves -9500 (the same moves otherwise; see *How
 firmware's chess glyphs** (♔-♟, C47 firmware 00.109.06.00a1.RC1 or later): the text build draws its board with them (the
 numeric font, white pieces with a 1-pixel halo on the dark squares), × in the drawn build switches to them, and the move
 list writes the pieces as figurines (4... ♝e7), on the letters' base line. MicroChess 47 has the same board: its start
-needs 6 KB instead of 18 KB. The Free42 build keeps its letters.
+needs 6 KB instead of 18 KB. The Free42 build keeps its letters. **v0.11.1: the board drawn about twice as fast**
+(the text build and MicroChess 47): a plain square's 24 columns are two words worked out once and 24 `AGRAPH`s in a
+row (`AGRAPH` only moves X on), and at the start the empty light squares are left blank (the screen was just cleared).
+The start about 11.8 s -> 6.6 s, a C47 vs C47 book move about 13 s -> 6.5 s (estimated); the same screens.
 
 | | |
 |---|---|
 | Free42 (DM42 / DM42n) | `build/free42/CHESS47.txt` (a Free42 listing; `CHESS47.raw` in the release), experimental: [docs/FREE42.md](docs/FREE42.md) |
 | File | `build/CHESS47.txt` (convert with rejig), commented: `build/forum/CHESS47.p47u`, source: `programs_rem/CHESS47.txt` |
 | Needs | C47 / R47 firmware with STRUCT, ATEXT, GRFNT, AGRAPH, the bitwise commands and the chess glyphs ♔-♟ (00.109.06.00a1.RC1 or later) |
-| Size | drawn (`build/draw/CHESS47.txt`, also `build/CHESS47.txt`): 8 284 steps, about 24.9 KB (.p47, estimated), the start needs 43 800 bytes free (39 000 with a saved game); text (`build/text/CHESS47.txt`, the pieces as the firmware's glyphs, no matrix GL, no key ×): 7 120 steps, about 20.8 KB, 31 800 bytes (27 000). While it runs: BB ML ST PT UN KN SB CR (about 1 420 numbers), GL (32 × 24, drawn only), GH (1 × 300), OB (14 × 2), the variables NW NB |
+| Size | drawn (`build/draw/CHESS47.txt`, also `build/CHESS47.txt`): 8 284 steps, about 24.9 KB (.p47, estimated), the start needs 43 800 bytes free (39 000 with a saved game); text (`build/text/CHESS47.txt`, the pieces as the firmware's glyphs, no matrix GL, no key ×): 7 183 steps, about 21.0 KB, 31 800 bytes (27 000). While it runs: BB ML ST PT UN KN SB CR (about 1 420 numbers), GL (32 × 24, drawn only), GH (1 × 300), OB (14 × 2), the variables NW NB |
 | At the end (0) | your stack and LASTx as before; R00-R19 untouched, R20-R99 cleared; the game kept for the next start (the variables CHN, GH, TW, TB, TOF); the other matrices, TK, HF (where the figurines of the move list stand) and the knight words NW NB deleted; CHF kept only when the glyphs are chosen, TC (the time control) only when it is not 5+10; WSIZE 64, your integer mode back, GRMOD 0, GRFNT 20 |
 
 **The manual, with pictures: [docs/MANUAL.md](docs/MANUAL.md).**
@@ -43,7 +46,7 @@ needs 6 KB instead of 18 KB. The Free42 build keeps its letters.
 **Experimental: MicroChess 47 (`XEQ "MCHES47"`).** Peter Jennings' MicroChess (KIM-1, 1976) on CHESS47's board and
 screen. The C47 plays as MicroChess did: its move generator, its counting of each move and its opening, checked against the
 original 6502 code run in an emulator. Two modes: 1976 (pure MicroChess: your moves not checked, no en passant, no
-promotion, the C47 resigns) and 2.0 (the same search with the rules). About 4 300 steps; a move takes about 50 s on average,
+promotion, the C47 resigns) and 2.0 (the same search with the rules). About 4 360 steps; a move takes about 50 s on average,
 up to about 3 min in positions full of captures (estimated). Kim-1 MicroChess © 1976-2005 Peter Jennings, www.benlo.com, under its BSD-style licence. See
 [docs/MCHESS47.md](docs/MCHESS47.md).
 

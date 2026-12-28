@@ -3,7 +3,7 @@
 Chess against your C47 (or R47, or a DM42n with the C47 firmware): the board on the screen, the pieces moved with
 the number keys, all the rules of chess, a chess clock with the tournament time controls (or none), two players or
 the C47 against itself, and Chess960.
-Version 0.11.0. (The pictures are the C47 simulator's screens, made from the keys by `tools/manual47.py`.)
+Version 0.11.1. (The pictures are the C47 simulator's screens, made from the keys by `tools/manual47.py`.)
 
 ## Two versions
 
@@ -12,7 +12,7 @@ The release has CHESS47 twice; load the one you like (both are called CHESS47 an
 | | drawn pieces (`draw`) | glyphs only (`text`) |
 |---|---|---|
 | the pieces | drawn, or the firmware's chess glyphs with **×** | the firmware's chess glyphs (♔ ♕ ♖ ♗ ♘ ♙, ♚ ♛ ♜ ♝ ♞ ♟) |
-| the program | 8 284 steps, about 24.9 KB | 7 120 steps, about 20.8 KB |
+| the program | 8 284 steps, about 24.9 KB | 7 183 steps, about 21.0 KB |
 | free memory to start | 43.8 KB (39.0 KB with a saved game) | 31.8 KB (27.0 KB) |
 
 The glyphs version has no key **×** and no drawings: it is for a calculator that has less memory free. Both need the

@@ -1,4 +1,4 @@
-REM MCHESS47 v0.2.0 (experimental) - MicroChess 47: Peter Jennings' MicroChess (KIM-1, 1976) on the C47 / R47 (and the
+REM MCHESS47 v0.2.1 (experimental) - MicroChess 47: Peter Jennings' MicroChess (KIM-1, 1976) on the C47 / R47 (and the
 REM DM42n with the C47 firmware), on CHESS47's board and screen. The C47 plays as MicroChess: its move generator, its
 REM counting (JANUS COUNTS TREE), its STRATGY and CKMATE, its opening (the Giuoco Piano while you follow it); the 6502
 REM routines keep their names here. python/mchess47ref.py is the same algorithm in Python; tests/test_mchess47.py checks
@@ -3501,8 +3501,46 @@ DO
   0
   X≤Y?
   IF
-    RCL 94
-    XEQ :DRAWSQ:
+    REM v0.2.1 (as CHESS47 v0.11.1): at the start (R96 -1, set by LBL :INIT: after CLLCD) an empty light square
+    REM (BB 0) is left blank unless the cursor is on it: D = |BB| + ((s - 1) MOD 10 + IP((s - 1) / 10)) MOD 2
+    REM (0 light) + (1 - SIGN |s - R25|); drawn when D is not 0. Otherwise (R96 >= 0: an index register) all
+    RCL 96
+    X<0?
+    IF
+      DROP
+      DROP
+      ABS
+      RCL 94
+      1
+      -
+      10
+      MOD
+      RCL 94
+      1
+      -
+      10
+      ÷
+      IP
+      +
+      2
+      MOD
+      +
+      RCL 94
+      RCL- 25
+      ABS
+      SIGN
+      1
+      X<>Y
+      -
+      +
+    ELSE
+      1
+    ENDIF
+    X≠0?
+    IF
+      RCL 94
+      XEQ :DRAWSQ:
+    ENDIF
   ENDIF
   1
   STO+ 94
@@ -3721,17 +3759,54 @@ RCL 32
 RCL+ 35
 X=0?
 IF
-  DO
-    USE :SQW:
-    STO 99
-    DROP
-    RCL 31
-    RCL 30
-    AGRAPH 99
-    STO 30
-    DSE 33
-  WHILE
-  ENDDO
+  REM a plain square (v0.2.1, as CHESS47 v0.11.1): two column words worked out once, R99 = 5592405 and R98 = 11184810
+  REM (dark: IP(R36 / 20) = 1) or both 0 (light), then 24 AGRAPHs one after the other (AGRAPH adds 1 to X, leaves Y);
+  REM R30 = x + 24 after. R98 is set again by the glyph below
+  RCL 36
+  20
+  ÷
+  IP
+  STO 98
+  5592405
+  ×
+  SINT
+  STO 99
+  DROP
+  RCL 98
+  11184810
+  ×
+  SINT
+  STO 98
+  DROP
+  RCL 31
+  RCL 30
+  AGRAPH 99
+  AGRAPH 98
+  AGRAPH 99
+  AGRAPH 98
+  AGRAPH 99
+  AGRAPH 98
+  AGRAPH 99
+  AGRAPH 98
+  AGRAPH 99
+  AGRAPH 98
+  AGRAPH 99
+  AGRAPH 98
+  AGRAPH 99
+  AGRAPH 98
+  AGRAPH 99
+  AGRAPH 98
+  AGRAPH 99
+  AGRAPH 98
+  AGRAPH 99
+  AGRAPH 98
+  AGRAPH 99
+  AGRAPH 98
+  AGRAPH 99
+  AGRAPH 98
+  STO 30
+  DROP
+  DROP
 ELSE
   DO
     USE :SQW:
@@ -4067,7 +4142,14 @@ RCL- 24
 +
 STO 25
 CLLCD
+REM R96 -1: LBL :BOARD: leaves the empty light squares blank (the screen was just cleared); 0 after
+-1
+STO 96
+DROP
 XEQ :BOARD:
+0
+STO 96
+DROP
 XEQ :PANEL:
 XEQ :HSHOW:
 XEQ :STATE:
