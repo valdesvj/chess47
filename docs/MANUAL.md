@@ -12,7 +12,7 @@ The release has CHESS47 twice; load the one you like (both are called CHESS47 an
 | | drawn pieces (`draw`) | glyphs only (`text`) |
 |---|---|---|
 | the pieces | drawn, or the firmware's chess glyphs with **×** | the firmware's chess glyphs (♔ ♕ ♖ ♗ ♘ ♙, ♚ ♛ ♜ ♝ ♞ ♟) |
-| the program | 8 273 steps, about 24.9 KB | 7 120 steps, about 20.8 KB |
+| the program | 8 284 steps, about 24.9 KB | 7 120 steps, about 20.8 KB |
 | free memory to start | 43.8 KB (39.0 KB with a saved game) | 31.8 KB (27.0 KB) |
 
 The glyphs version has no key **×** and no drawings: it is for a calculator that has less memory free. Both need the
