@@ -1,4 +1,4 @@
-      ; MCHESS47 v0.2.0 (experimental) - MicroChess 47: Peter Jennings' MicroChess (KIM-1, 1976) on the C47 / R47 (and the
+      ; MCHESS47 v0.2.1 (experimental) - MicroChess 47: Peter Jennings' MicroChess (KIM-1, 1976) on the C47 / R47 (and the
       ; DM42n with the C47 firmware), on CHESS47's board and screen. The C47 plays as MicroChess: its move generator, its
       ; counting (JANUS COUNTS TREE), its STRATGY and CKMATE, its opening (the Giuoco Piano while you follow it); the 6502
       ; routines keep their names here. python/mchess47ref.py is the same algorithm in Python; tests/test_mchess47.py checks
@@ -3990,600 +3990,669 @@
 3720    0
 3721    X≤Y?
 3722    IF    (187)
-3723      RCL 94
-3724      XEQ :DRAWSQ:    (68)
-3725    ENDIF    (187)
-3726    1
-3727    STO+ 94
-3728    99
-3729    RCL 94
-3730    X≤Y?
-3731  WHILE    (20)
-3732  ENDDO    (20)
-3733  1
-3734  GRMOD
-3735  DROP
-3736  10
-3737  GRFNT
-3738  DROP
-3739  RCL 24
-3740  ABS
-3741  RCL- 24
-3742  1
-3743  X<>Y
-3744  -
-3745  STO 34
-3746  3.5
-3747  ×
-3748  100.5
-3749  X<>Y
-3750  -
-3751  STO 30
-3752  21
-3753  STO 33
-3754  DO    (21)
-3755    ""
-3756    STO 95
-3757    RCL 30
-3758    x→α 95
-3759    RCL 95
-3760    10
-3761    RCL 33
-3762    ATEXT Z
-3763    24
-3764    STO+ 33
-3765    RCL 34
-3766    STO+ 30
-3767    189
-3768    RCL 33
-3769    X≤Y?
-3770  WHILE    (21)
-3771  ENDDO    (21)
-3772  RCL 34
-3773  3.5
-3774  ×
-3775  4.5
-3776  X<>Y
-3777  -
-3778  STO 30
-3779  28
-3780  STO 33
-3781  DO    (22)
-3782    ""
-3783    STO 95
-3784    RCL 30
-3785    αIP 95
-3786    RCL 95
-3787    RCL 33
-3788    3
-3789    ATEXT Z
-3790    24
-3791    STO+ 33
-3792    RCL 34
-3793    STO+ 30
-3794    196
-3795    RCL 33
-3796    X≤Y?
-3797  WHILE    (22)
-3798  ENDDO    (22)
-3799  0
-3800  GRMOD
-3801  DROP
-3802  INDEX "BB"
-3803  RTN
+          ; v0.2.1 (as CHESS47 v0.11.1): at the start (R96 -1, set by LBL :INIT: after CLLCD) an empty light square
+          ; (BB 0) is left blank unless the cursor is on it: D = |BB| + ((s - 1) MOD 10 + IP((s - 1) / 10)) MOD 2
+          ; (0 light) + (1 - SIGN |s - R25|); drawn when D is not 0. Otherwise (R96 >= 0: an index register) all
+3723      RCL 96
+3724      X<0?
+3725      IF    (188)
+3726        DROP
+3727        DROP
+3728        ABS
+3729        RCL 94
+3730        1
+3731        -
+3732        10
+3733        MOD
+3734        RCL 94
+3735        1
+3736        -
+3737        10
+3738        ÷
+3739        IP
+3740        +
+3741        2
+3742        MOD
+3743        +
+3744        RCL 94
+3745        RCL- 25
+3746        ABS
+3747        SIGN
+3748        1
+3749        X<>Y
+3750        -
+3751        +
+3752      ELSE    (188)
+3753        1
+3754      ENDIF    (188)
+3755      X≠0?
+3756      IF    (189)
+3757        RCL 94
+3758        XEQ :DRAWSQ:    (68)
+3759      ENDIF    (189)
+3760    ENDIF    (187)
+3761    1
+3762    STO+ 94
+3763    99
+3764    RCL 94
+3765    X≤Y?
+3766  WHILE    (20)
+3767  ENDDO    (20)
+3768  1
+3769  GRMOD
+3770  DROP
+3771  10
+3772  GRFNT
+3773  DROP
+3774  RCL 24
+3775  ABS
+3776  RCL- 24
+3777  1
+3778  X<>Y
+3779  -
+3780  STO 34
+3781  3.5
+3782  ×
+3783  100.5
+3784  X<>Y
+3785  -
+3786  STO 30
+3787  21
+3788  STO 33
+3789  DO    (21)
+3790    ""
+3791    STO 95
+3792    RCL 30
+3793    x→α 95
+3794    RCL 95
+3795    10
+3796    RCL 33
+3797    ATEXT Z
+3798    24
+3799    STO+ 33
+3800    RCL 34
+3801    STO+ 30
+3802    189
+3803    RCL 33
+3804    X≤Y?
+3805  WHILE    (21)
+3806  ENDDO    (21)
+3807  RCL 34
+3808  3.5
+3809  ×
+3810  4.5
+3811  X<>Y
+3812  -
+3813  STO 30
+3814  28
+3815  STO 33
+3816  DO    (22)
+3817    ""
+3818    STO 95
+3819    RCL 30
+3820    αIP 95
+3821    RCL 95
+3822    RCL 33
+3823    3
+3824    ATEXT Z
+3825    24
+3826    STO+ 33
+3827    RCL 34
+3828    STO+ 30
+3829    196
+3830    RCL 33
+3831    X≤Y?
+3832  WHILE    (22)
+3833  ENDDO    (22)
+3834  0
+3835  GRMOD
+3836  DROP
+3837  INDEX "BB"
+3838  RTN
       ; ---- LBL :CURS: the square of the cursor drawn again (LBL :DRAWSQ: draws its frame) ----
-3804  LBL :CURS:    (66)
-3805  RCL 25
-3806  XEQ :DRAWSQ:    (68)
-3807  RTN
+3839  LBL :CURS:    (66)
+3840  RCL 25
+3841  XEQ :DRAWSQ:    (68)
+3842  RTN
       ; ---- LBL :PCODE: X = a piece's number: X = CHESS47's piece (1 pawn ... 6 king, black negative; 0 empty) from its
       ; kind (1111111122334456: a digit each from the right) ----
-3808  LBL :PCODE:    (67)
-3809  X=0?
-3810  RTN
-3811  STO 35
+3843  LBL :PCODE:    (67)
+3844  X=0?
+3845  RTN
+3846  STO 35
       ; (macro :KIND:)
-3812  STO 36
-3813  1
-3814  -
-3815  16
-3816  MOD
-3817  RCL 50
-3818  X≠0?
-3819  XEQ :KPROM:    (29)
-3820  DROP
-3821  10
-3822  X<>Y
-3823  Y^X
-3824  1111111122334456
-3825  X<>Y
-3826  ÷
-3827  IP
-3828  10
-3829  MOD
-3830  16.5
-3831  RCL- 35
-3832  SIGN
-3833  ×
-3834  RTN
+3847  STO 36
+3848  1
+3849  -
+3850  16
+3851  MOD
+3852  RCL 50
+3853  X≠0?
+3854  XEQ :KPROM:    (29)
+3855  DROP
+3856  10
+3857  X<>Y
+3858  Y^X
+3859  1111111122334456
+3860  X<>Y
+3861  ÷
+3862  IP
+3863  10
+3864  MOD
+3865  16.5
+3866  RCL- 35
+3867  SIGN
+3868  ×
+3869  RTN
       ; ---- the macro :SQW: a column word of the empty square being drawn (DRAWSQ: R33 = 24 ... 1, R36 7 light, 20 dark),
       ; as CHESS47's text build: a light square 0, a dark one the dither 5592405 x (1 + R33 MOD 2) ----
       ; ---- LBL :DRAWSQ: X = a square: drawn (GRMOD 1: each column written as it is) empty (light, or the dither when
       ; dark: R36 7 or 20), then its piece as a glyph of the firmware, as CHESS47's. The square picked (R26): the light
       ; square inverted (NOT). The cursor (R25): a frame of 2 pixels. R30 x, R31 the row, R32 dark / the cursor, R35 picked ----
-3835  LBL :DRAWSQ:    (68)
-3836  WSIZE 24
-3837  STO 34
-3838  1
-3839  -
-3840  10
-3841  MOD
-3842  1
-3843  -
-3844  STO 35
-3845  RCL 24
-3846  X<0?
-3847  IF    (188)
-3848    7
-3849    RCL- 35
-3850    STO 35
-3851  ENDIF    (188)
-3852  RCL 35
-3853  24
-3854  ×
-3855  12
-3856  +
-3857  STO 30
-3858  RCL 34
-3859  1
-3860  -
-3861  10
-3862  ÷
-3863  IP
-3864  2
-3865  -
-3866  STO 36
-3867  RCL 24
-3868  X<0?
-3869  IF    (189)
-3870    7
-3871    RCL- 36
-3872    STO 36
-3873  ENDIF    (189)
-3874  RCL 36
-3875  24
-3876  ×
-3877  20
-3878  +
-3879  STO 31
-3880  RCL 35
-3881  RCL+ 36
-3882  2
-3883  MOD
-3884  1
-3885  X<>Y
-3886  -
-3887  STO 32
+3870  LBL :DRAWSQ:    (68)
+3871  WSIZE 24
+3872  STO 34
+3873  1
+3874  -
+3875  10
+3876  MOD
+3877  1
+3878  -
+3879  STO 35
+3880  RCL 24
+3881  X<0?
+3882  IF    (190)
+3883    7
+3884    RCL- 35
+3885    STO 35
+3886  ENDIF    (190)
+3887  RCL 35
+3888  24
+3889  ×
+3890  12
+3891  +
+3892  STO 30
+3893  RCL 34
+3894  1
+3895  -
+3896  10
+3897  ÷
+3898  IP
+3899  2
+3900  -
+3901  STO 36
+3902  RCL 24
+3903  X<0?
+3904  IF    (191)
+3905    7
+3906    RCL- 36
+3907    STO 36
+3908  ENDIF    (191)
+3909  RCL 36
+3910  24
+3911  ×
+3912  20
+3913  +
+3914  STO 31
+3915  RCL 35
+3916  RCL+ 36
+3917  2
+3918  MOD
+3919  1
+3920  X<>Y
+3921  -
+3922  STO 32
       ; the piece (CHESS47's code: LBL :PCODE:, which uses R35) into R97 for the glyph below
-3888  INDEX "BB"
-3889  RCL 34
+3923  INDEX "BB"
+3924  RCL 34
       ; (macro :RDB:)
-3890  STO J
-3891  DROP
-3892  RCLEL
-3893  XEQ :PCODE:    (67)
-3894  STO 97
-3895  7
-3896  STO 36
-3897  0
-3898  STO 35
-3899  RCL 26
-3900  RCL 34
-3901  X=Y?
-3902  IF    (190)
-3903    1
-3904    STO 35
-3905  ELSE    (190)
-3906    RCL 32
-3907    13
-3908    ×
-3909    STO+ 36
-3910  ENDIF    (190)
-3911  0
-3912  STO 32
-3913  RCL 25
-3914  RCL 34
-3915  X=Y?
-3916  IF    (191)
-3917    1
-3918    STO 32
-3919  ENDIF    (191)
-3920  1
-3921  GRMOD
-3922  DROP
-3923  24
-3924  STO 33
-3925  RCL 32
-3926  RCL+ 35
-3927  X=0?
-3928  IF    (192)
-3929    DO    (23)
+3925  STO J
+3926  DROP
+3927  RCLEL
+3928  XEQ :PCODE:    (67)
+3929  STO 97
+3930  7
+3931  STO 36
+3932  0
+3933  STO 35
+3934  RCL 26
+3935  RCL 34
+3936  X=Y?
+3937  IF    (192)
+3938    1
+3939    STO 35
+3940  ELSE    (192)
+3941    RCL 32
+3942    13
+3943    ×
+3944    STO+ 36
+3945  ENDIF    (192)
+3946  0
+3947  STO 32
+3948  RCL 25
+3949  RCL 34
+3950  X=Y?
+3951  IF    (193)
+3952    1
+3953    STO 32
+3954  ENDIF    (193)
+3955  1
+3956  GRMOD
+3957  DROP
+3958  24
+3959  STO 33
+3960  RCL 32
+3961  RCL+ 35
+3962  X=0?
+3963  IF    (194)
+        ; a plain square (v0.2.1, as CHESS47 v0.11.1): two column words worked out once, R99 = 5592405 and R98 = 11184810
+        ; (dark: IP(R36 / 20) = 1) or both 0 (light), then 24 AGRAPHs one after the other (AGRAPH adds 1 to X, leaves Y);
+        ; R30 = x + 24 after. R98 is set again by the glyph below
+3964    RCL 36
+3965    20
+3966    ÷
+3967    IP
+3968    STO 98
+3969    5592405
+3970    ×
+3971    SINT
+3972    STO 99
+3973    DROP
+3974    RCL 98
+3975    11184810
+3976    ×
+3977    SINT
+3978    STO 98
+3979    DROP
+3980    RCL 31
+3981    RCL 30
+3982    AGRAPH 99
+3983    AGRAPH 98
+3984    AGRAPH 99
+3985    AGRAPH 98
+3986    AGRAPH 99
+3987    AGRAPH 98
+3988    AGRAPH 99
+3989    AGRAPH 98
+3990    AGRAPH 99
+3991    AGRAPH 98
+3992    AGRAPH 99
+3993    AGRAPH 98
+3994    AGRAPH 99
+3995    AGRAPH 98
+3996    AGRAPH 99
+3997    AGRAPH 98
+3998    AGRAPH 99
+3999    AGRAPH 98
+4000    AGRAPH 99
+4001    AGRAPH 98
+4002    AGRAPH 99
+4003    AGRAPH 98
+4004    AGRAPH 99
+4005    AGRAPH 98
+4006    STO 30
+4007    DROP
+4008    DROP
+4009  ELSE    (194)
+4010    DO    (23)
           ; (macro :SQW:)
-3930      RCL 33
-3931      2
-3932      MOD
-3933      1
-3934      +
-3935      5592405
-3936      ×
-3937      RCL 36
-3938      20
-3939      ÷
-3940      IP
-3941      ×
-3942      SINT
-3943      STO 99
-3944      DROP
-3945      RCL 31
-3946      RCL 30
-3947      AGRAPH 99
-3948      STO 30
-3949      DSE 33
-3950    WHILE    (23)
-3951    ENDDO    (23)
-3952  ELSE    (192)
-3953    DO    (24)
-          ; (macro :SQW:)
-3954      RCL 33
-3955      2
-3956      MOD
-3957      1
-3958      +
-3959      5592405
-3960      ×
-3961      RCL 36
-3962      20
-3963      ÷
-3964      IP
-3965      ×
-3966      SINT
-3967      RCL 32
-3968      X≠0?
-3969      IF    (193)
-3970        DROP
-3971        RCL 33
-3972        12.5
-3973        -
-3974        ABS
-3975        10
-3976        X<Y?
-3977        IF    (194)
-3978          DROP
-3979          DROP
-3980          16777215
-3981        ELSE    (194)
-3982          DROP
-3983          DROP
-3984          12582915
-3985        ENDIF    (194)
-3986        SINT
-3987        OR
-3988      ELSE    (193)
-3989        DROP
-3990      ENDIF    (193)
-3991      RCL 35
-3992      X≠0?
-3993      IF    (195)
-3994        DROP
-3995        NOT
-3996      ELSE    (195)
-3997        DROP
-3998      ENDIF    (195)
-3999      STO 99
-4000      DROP
-4001      RCL 31
-4002      RCL 30
-4003      AGRAPH 99
-4004      STO 30
-4005      DSE 33
-4006    WHILE    (24)
-4007    ENDDO    (24)
-4008  ENDIF    (192)
+4011      RCL 33
+4012      2
+4013      MOD
+4014      1
+4015      +
+4016      5592405
+4017      ×
+4018      RCL 36
+4019      20
+4020      ÷
+4021      IP
+4022      ×
+4023      SINT
+4024      RCL 32
+4025      X≠0?
+4026      IF    (195)
+4027        DROP
+4028        RCL 33
+4029        12.5
+4030        -
+4031        ABS
+4032        10
+4033        X<Y?
+4034        IF    (196)
+4035          DROP
+4036          DROP
+4037          16777215
+4038        ELSE    (196)
+4039          DROP
+4040          DROP
+4041          12582915
+4042        ENDIF    (196)
+4043        SINT
+4044        OR
+4045      ELSE    (195)
+4046        DROP
+4047      ENDIF    (195)
+4048      RCL 35
+4049      X≠0?
+4050      IF    (197)
+4051        DROP
+4052        NOT
+4053      ELSE    (197)
+4054        DROP
+4055      ENDIF    (197)
+4056      STO 99
+4057      DROP
+4058      RCL 31
+4059      RCL 30
+4060      AGRAPH 99
+4061      STO 30
+4062      DSE 33
+4063    WHILE    (23)
+4064    ENDDO    (23)
+4065  ENDIF    (194)
       ; the piece as a glyph of the numeric font (GRFNT 31, 17 x 22: ♔-♟, firmware 61d97c955 and later) at x + 3,
       ; row + 1, as CHESS47's: the character 9821 - |piece| - 3 sign; on a dark square (R36 20, not picked) the black twin
       ; (9824 - |piece|) cleared (GRMOD 2) at the 4 one-pixel offsets (R33 4-1: m = 2k - 1, dx = m MOD 3 - 1,
       ; dy = IP(m/3) - 1), under the cursor (R32) in place only; then GRMOD 0, the square picked GRMOD 3. R34 the piece
       ; (CHESS47's: 1 pawn ... 6 king, black negative, from R97), then m; R36 the glyph, R97 the twin, R98 0 dark
-4009  RCL 97
-4010  STO 34
-4011  X≠0?
-4012  IF    (196)
-4013    RCL 36
-4014    20
-4015    -
-4016    STO 98
-4017    RCL 34
-4018    ABS
-4019    9824
-4020    X<>Y
-4021    -
-4022    ""
-4023    STO 97
-4024    DROP
-4025    x→α 97
-4026    RCL 34
-4027    SIGN
-4028    1
-4029    +
-4030    3
-4031    ×
-4032    -
-4033    ""
-4034    STO 36
-4035    DROP
-4036    x→α 36
-4037    31
-4038    GRFNT
-4039    DROP
-4040    RCL 98
-4041    X=0?
-4042    IF    (197)
-4043      2
-4044      GRMOD
-4045      DROP
-4046      RCL 32
-4047      X≠0?
-4048      IF    (198)
-4049        RCL 97
-4050        RCL 31
-4051        1
-4052        +
-4053        RCL 30
-4054        21
-4055        -
-4056        ATEXT Z
-4057      ELSE    (198)
-4058        4
-4059        STO 33
-4060        DO    (25)
-4061          RCL 33
-4062          2
-4063          ×
-4064          1
-4065          -
-4066          STO 34
-4067          RCL 97
-4068          RCL 34
-4069          3
-4070          ÷
-4071          IP
-4072          1
-4073          -
-4074          RCL+ 31
-4075          1
-4076          +
-4077          RCL 34
-4078          3
-4079          MOD
-4080          1
-4081          -
-4082          RCL+ 30
-4083          21
-4084          -
-4085          ATEXT Z
-4086          DSE 33
-4087        WHILE    (25)
-4088        ENDDO    (25)
-4089      ENDIF    (198)
-4090    ENDIF    (197)
-4091    RCL 35
-4092    3
-4093    ×
-4094    GRMOD
-4095    DROP
-4096    RCL 36
-4097    RCL 31
-4098    1
-4099    +
-4100    RCL 30
-4101    21
-4102    -
-4103    ATEXT Z
-4104  ENDIF    (196)
-4105  0
-4106  GRMOD
-4107  INDEX "BB"
-4108  WSIZE 64
-4109  RTN
+4066  RCL 97
+4067  STO 34
+4068  X≠0?
+4069  IF    (198)
+4070    RCL 36
+4071    20
+4072    -
+4073    STO 98
+4074    RCL 34
+4075    ABS
+4076    9824
+4077    X<>Y
+4078    -
+4079    ""
+4080    STO 97
+4081    DROP
+4082    x→α 97
+4083    RCL 34
+4084    SIGN
+4085    1
+4086    +
+4087    3
+4088    ×
+4089    -
+4090    ""
+4091    STO 36
+4092    DROP
+4093    x→α 36
+4094    31
+4095    GRFNT
+4096    DROP
+4097    RCL 98
+4098    X=0?
+4099    IF    (199)
+4100      2
+4101      GRMOD
+4102      DROP
+4103      RCL 32
+4104      X≠0?
+4105      IF    (200)
+4106        RCL 97
+4107        RCL 31
+4108        1
+4109        +
+4110        RCL 30
+4111        21
+4112        -
+4113        ATEXT Z
+4114      ELSE    (200)
+4115        4
+4116        STO 33
+4117        DO    (24)
+4118          RCL 33
+4119          2
+4120          ×
+4121          1
+4122          -
+4123          STO 34
+4124          RCL 97
+4125          RCL 34
+4126          3
+4127          ÷
+4128          IP
+4129          1
+4130          -
+4131          RCL+ 31
+4132          1
+4133          +
+4134          RCL 34
+4135          3
+4136          MOD
+4137          1
+4138          -
+4139          RCL+ 30
+4140          21
+4141          -
+4142          ATEXT Z
+4143          DSE 33
+4144        WHILE    (24)
+4145        ENDDO    (24)
+4146      ENDIF    (200)
+4147    ENDIF    (199)
+4148    RCL 35
+4149    3
+4150    ×
+4151    GRMOD
+4152    DROP
+4153    RCL 36
+4154    RCL 31
+4155    1
+4156    +
+4157    RCL 30
+4158    21
+4159    -
+4160    ATEXT Z
+4161  ENDIF    (198)
+4162  0
+4163  GRMOD
+4164  INDEX "BB"
+4165  WSIZE 64
+4166  RTN
       ; ======== the start ========
       ; ---- LBL :INIT: R99 0: the first start (BB made; 1976, you white), 1: a new game (7 or 1: the
       ; mode and your side kept). The board (the border -1, the 32 pieces: their files 5436271827361845 a digit each
       ; from the right, the rows 81913121 two digits by 8 pieces), the state, the screen ----
-4110  LBL :INIT:    (69)
-4111  RCL 24
-4112  RCL 23
-4113  20.79
-4114  R-CLR
-4115  DROP
-4116  STO 23
-4117  DROP
-4118  STO 24
-4119  DROP
-4120  RCL 99
-4121  X=0?
-4122  IF    (199)
-4123    0
-4124    STO 23
-4125    1
-4126    STO 24
-4127  ENDIF    (199)
-4128  UNSIGN
-4129  WSIZE 24
-4130  CLLCD
-4131  21
-4132  GRFNT
-4133  DROP
-4134  "MICROCHESS 47 - SETTING UP ..."
-4135  156
-4136  106
-4137  ATEXT Z
-4138  RCL 99
-4139  X=0?
-4140  IF    (200)
-4141    0
-4142    STO "BB"
-4143    STO "GL"
-4144    DROP
-4145    1
-4146    168
-4147    NEWMAT
-4148    STO "BB"
-4149    DROP
-4150  ENDIF    (200)
-4151  INDEX "BB"
-4152  -1
-4153  120
-4154  STO 30
-4155  DROP
-4156  DO    (26)
-4157    STOSEQ
-4158    DSE 30
-4159  WHILE    (26)
-4160  ENDDO    (26)
-4161  0
-4162  32
-4163  STO 30
-4164  DROP
-4165  DO    (27)
-4166    STOSEQ
-4167    DSE 30
-4168  WHILE    (27)
-4169  ENDDO    (27)
+4167  LBL :INIT:    (69)
+4168  RCL 24
+4169  RCL 23
+4170  20.79
+4171  R-CLR
+4172  DROP
+4173  STO 23
+4174  DROP
+4175  STO 24
+4176  DROP
+4177  RCL 99
+4178  X=0?
+4179  IF    (201)
+4180    0
+4181    STO 23
+4182    1
+4183    STO 24
+4184  ENDIF    (201)
+4185  UNSIGN
+4186  WSIZE 24
+4187  CLLCD
+4188  21
+4189  GRFNT
+4190  DROP
+4191  "MICROCHESS 47 - SETTING UP ..."
+4192  156
+4193  106
+4194  ATEXT Z
+4195  RCL 99
+4196  X=0?
+4197  IF    (202)
+4198    0
+4199    STO "BB"
+4200    STO "GL"
+4201    DROP
+4202    1
+4203    168
+4204    NEWMAT
+4205    STO "BB"
+4206    DROP
+4207  ENDIF    (202)
+4208  INDEX "BB"
+4209  -1
+4210  120
+4211  STO 30
+4212  DROP
+4213  DO    (25)
+4214    STOSEQ
+4215    DSE 30
+4216  WHILE    (25)
+4217  ENDDO    (25)
+4218  0
+4219  32
+4220  STO 30
+4221  DROP
+4222  DO    (26)
+4223    STOSEQ
+4224    DSE 30
+4225  WHILE    (26)
+4226  ENDDO    (26)
       ; the offsets MOVEX (columns 153-168), + 50, two digits each from the right
-4170  1
-4171  STO 30
-4172  DO    (28)
-4173    69716258384229313941615960495140
-4174    100
-4175    RCL 30
-4176    1
-4177    -
-4178    Y^X
-4179    ÷
-4180    IP
-4181    100
-4182    MOD
-4183    50
-4184    -
-4185    STOSEQ
-4186    DROP
-4187    1
-4188    STO+ 30
-4189    16
-4190    RCL 30
-4191    X≤Y?
-4192  WHILE    (28)
-4193  ENDDO    (28)
-4194  22
-4195  STO 30
-4196  DO    (29)
-4197    RCL 30
-4198    10
-4199    MOD
-4200    1
-4201    X<Y?
-4202    IF    (201)
-4203      RCL 30
-4204      STO J
-4205      DROP
-4206      0
-4207      STOEL
-4208      DROP
-4209    ENDIF    (201)
-4210    1
-4211    STO+ 30
-4212    99
-4213    RCL 30
-4214    X≤Y?
-4215  WHILE    (29)
-4216  ENDDO    (29)
-4217  1
-4218  STO 30
-4219  DO    (30)
-4220    5436271827361845
-4221    10
-4222    RCL 30
-4223    1
-4224    -
-4225    16
-4226    MOD
-4227    Y^X
-4228    ÷
-4229    IP
-4230    10
-4231    MOD
-4232    STO 31
-4233    81913121
-4234    100
-4235    RCL 30
-4236    1
-4237    -
-4238    8
-4239    ÷
-4240    IP
-4241    Y^X
-4242    ÷
-4243    IP
-4244    100
-4245    MOD
-4246    RCL+ 31
-4247    STO 32
-4248    STO J
-4249    DROP
-4250    RCL 30
-4251    STOEL
-4252    120
-4253    +
-4254    STO J
-4255    DROP
-4256    RCL 32
-4257    STOEL
-4258    DROP
-4259    1
-4260    STO+ 30
-4261    32
-4262    RCL 30
-4263    X≤Y?
-4264  WHILE    (30)
-4265  ENDDO    (30)
-4266  0
-4267  STO "LED"
-4268  1
-4269  STO 20
-4270  15
-4271  STO 22
-4272  1
-4273  STO 28
-4274  27
-4275  STO 48
-4276  0
-4277  STO 49
-4278  STO 41
-4279  DROP
-4280  RCL 24
-4281  ABS
-4282  RCL- 24
-4283  25
-4284  ×
-4285  36
-4286  +
-4287  STO 25
-4288  CLLCD
-4289  XEQ :BOARD:    (65)
-4290  XEQ :PANEL:    (60)
-4291  XEQ :HSHOW:    (62)
-4292  XEQ :STATE:    (58)
-4293  INDEX "BB"
-4294  WSIZE 64
-4295  RTN
-4296  END
+4227  1
+4228  STO 30
+4229  DO    (27)
+4230    69716258384229313941615960495140
+4231    100
+4232    RCL 30
+4233    1
+4234    -
+4235    Y^X
+4236    ÷
+4237    IP
+4238    100
+4239    MOD
+4240    50
+4241    -
+4242    STOSEQ
+4243    DROP
+4244    1
+4245    STO+ 30
+4246    16
+4247    RCL 30
+4248    X≤Y?
+4249  WHILE    (27)
+4250  ENDDO    (27)
+4251  22
+4252  STO 30
+4253  DO    (28)
+4254    RCL 30
+4255    10
+4256    MOD
+4257    1
+4258    X<Y?
+4259    IF    (203)
+4260      RCL 30
+4261      STO J
+4262      DROP
+4263      0
+4264      STOEL
+4265      DROP
+4266    ENDIF    (203)
+4267    1
+4268    STO+ 30
+4269    99
+4270    RCL 30
+4271    X≤Y?
+4272  WHILE    (28)
+4273  ENDDO    (28)
+4274  1
+4275  STO 30
+4276  DO    (29)
+4277    5436271827361845
+4278    10
+4279    RCL 30
+4280    1
+4281    -
+4282    16
+4283    MOD
+4284    Y^X
+4285    ÷
+4286    IP
+4287    10
+4288    MOD
+4289    STO 31
+4290    81913121
+4291    100
+4292    RCL 30
+4293    1
+4294    -
+4295    8
+4296    ÷
+4297    IP
+4298    Y^X
+4299    ÷
+4300    IP
+4301    100
+4302    MOD
+4303    RCL+ 31
+4304    STO 32
+4305    STO J
+4306    DROP
+4307    RCL 30
+4308    STOEL
+4309    120
+4310    +
+4311    STO J
+4312    DROP
+4313    RCL 32
+4314    STOEL
+4315    DROP
+4316    1
+4317    STO+ 30
+4318    32
+4319    RCL 30
+4320    X≤Y?
+4321  WHILE    (29)
+4322  ENDDO    (29)
+4323  0
+4324  STO "LED"
+4325  1
+4326  STO 20
+4327  15
+4328  STO 22
+4329  1
+4330  STO 28
+4331  27
+4332  STO 48
+4333  0
+4334  STO 49
+4335  STO 41
+4336  DROP
+4337  RCL 24
+4338  ABS
+4339  RCL- 24
+4340  25
+4341  ×
+4342  36
+4343  +
+4344  STO 25
+4345  CLLCD
+      ; R96 -1: LBL :BOARD: leaves the empty light squares blank (the screen was just cleared); 0 after
+4346  -1
+4347  STO 96
+4348  DROP
+4349  XEQ :BOARD:    (65)
+4350  0
+4351  STO 96
+4352  DROP
+4353  XEQ :PANEL:    (60)
+4354  XEQ :HSHOW:    (62)
+4355  XEQ :STATE:    (58)
+4356  INDEX "BB"
+4357  WSIZE 64
+4358  RTN
+4359  END

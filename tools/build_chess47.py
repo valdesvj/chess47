@@ -163,6 +163,10 @@ def fill(lines):
             ind = ln[:len(ln) - len(ln.lstrip())]
             out.append(ind + 'REM the knights\' masks of python/layout.py into row 21 of BD (written by the build)')
             out += [ind + st for st in layout.knight_steps()]
+        elif ln.strip() == 'REM ==== CHD':
+            ind = ln[:len(ln) - len(ln.lstrip())]
+            out.append(ind + 'REM the check number of build/CHESS.d47 (written by the build)')
+            out.append(ind + str(chd()))
         elif ln.strip() == 'REM ==== FACE':
             ind = ln[:len(ln) - len(ln.lstrip())]
             out.append(ind + 'REM the face of python/layout.py, one column a word (written by the build)')
@@ -254,7 +258,7 @@ def variant(lines, name):
     return out
 
 
-VAR = {'name': 'draw'}          # the variant being built (constants: GL only in the drawn one)
+VAR = {'name': 'draw', 'chd': None}  # the variant being built (constants: GL only in the drawn one); CHD (chd())
 
 
 def constants():
@@ -342,7 +346,47 @@ def build(name='draw'):
     return numeric
 
 
+def chd():
+    """CHD, the check number the program compares with CHESS.d47's: VAR['chd'] when the build set it, else the one in
+    build/CHESS.d47 (a test that builds a variant again writes the same program), else 1 (no file yet)."""
+    if VAR['chd'] is not None:
+        return VAR['chd']
+    try:
+        L = open(os.path.join(ROOT, 'build', 'CHESS.d47'), encoding='utf-8').read().split('\n')
+        return int(L[L.index('CHD') + 2])
+    except (OSError, ValueError):
+        return 1
+
+
+D47 = ('PT', 'KN', 'SB', 'OB')        # the tables of CHESS.d47: the same in every game (CR is made for each game)
+
+
+def d47(path):
+    """build/CHESS.d47, the tables PT KN SB OB for IMPORTr (DATA_FILE_REVISION 0, NAMED_VARIABLES; a matrix: Rema,
+    'rows cols', its rows apart by tabs) and CHD, their check number (CRC-32 of the rows, + 1: never 0). The tables
+    are those the text build makes at its start in the simulator without the file (build/text/CHESS47.txt, built
+    with CHD 1). Returns CHD."""
+    import zlib
+    sys.path.insert(0, os.path.join(ROOT, 'python'))
+    import chess47sim
+    _, c = chess47sim.run([], prog=os.path.join(ROOT, 'build', 'text', NAME + '.txt'))
+    body = []
+    for nm in D47:
+        m = c.mats[nm]
+        rows = ['\t'.join(str(int(v)) if v == int(v) else str(v) for v in r) for r in m]
+        body += [nm, 'Rema', '%d %d' % (len(m), len(m[0]))] + rows
+    chd = zlib.crc32('\n'.join(body).encode()) + 1
+    txt = ['DATA_FILE_REVISION', '0', 'NAMED_VARIABLES', str(len(D47) + 1)] + body + ['CHD', 'Real', str(chd)]
+    with open(path, 'w', encoding='utf-8') as fh:
+        fh.write('\n'.join(txt) + '\n')
+    return chd
+
+
 if __name__ == '__main__':
+    VAR['chd'] = 1                                            # the text build with CHD 1: it makes its tables
+    build('text')
+    VAR['chd'] = d47(os.path.join(ROOT, 'build', 'CHESS.d47'))
+    print('build/CHESS.d47: the tables %s for IMPORTr, CHD %d' % (' '.join(D47), VAR['chd']))
     for name in ('f42', 'text', 'draw'):                      # the drawn one last: VAR and the files as before
         st = build(name)
         k = constants()
