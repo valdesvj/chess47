@@ -31,7 +31,7 @@ list writes the pieces as figurines (4... ♝e7), on the letters' base line. Mic
 needs 6 KB instead of 18 KB. The Free42 build keeps its letters. **v0.11.1: the board drawn about twice as fast**
 (the text build and MicroChess 47): a plain square's 24 columns are two words worked out once and 24 `AGRAPH`s in a
 row (`AGRAPH` only moves X on), and at the start the empty light squares are left blank (the screen was just cleared).
-The start about 11.8 s -> 6.6 s, a C47 vs C47 book move about 13 s -> 6.5 s (estimated); the same screens.
+Measured on a C47 (DM42n): the start 9.0 s -> 6.7 s; the same screens.
 
 | | |
 |---|---|
