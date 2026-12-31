@@ -508,3 +508,19 @@ would cost about 10 %. Packing pays where reads are rare (GH, OB), not in PT. Wh
   2. LBL :BOARD: (v0.11.1, the glyph build only): 1 - SIGN |s - R28| (the cursor's empty light square drawn at
      the start) was ABS then SIGN of a long integer: 1 for 0 on the C47 (v0.10.1's trap; test_chess47 refuses it),
      so a game resumed with the cursor on an empty light square had no cursor frame. Now SIGN ENTER ×. +1 step.
+
+## Dec 31, 2026 - v0.13.1: comments to c43's AGENTS.md (branch claude/chess47-comments)
+
+- c43 draft MR !2193 (CHESS47 0.13.0) was checked against c43's AGENTS.md: section 8.3 refuses some words in merge
+  request text, commit notes and code comments (stand, rest, carry, pin, canon ...), the machine verbs with the
+  calculator or a register as subject (reads, knows, thinks, sees, holds ...) and filler (just, simply ...); 8.1
+  refuses history in comments. The .p47u's comments had 31 such words (5 in the help) and about 30 version notes.
+- The words rewritten in place in programs_rem/CHESS47.txt, tools/forum/CHESS47.txt and tools/build_forum.py
+  ("the C47 thinks" -> "searches", "what stands on" -> "what sits on", "the rest of the game" -> "until the game
+  ends", "reads it" -> "uses it" / "takes it" ...); my own v0.12.2 / v0.13.0 labels taken out of the source.
+- build_forum.py: no_history() takes the version notes out of the forum file only (HISTORY_EDITS for the sentences
+  that tell what changed, HISTORY_RULES for the labels "v0.x.y:", "(v0.x.y)", "since v0.x.y"); they stay in
+  programs_rem/ and the listings. HISTORY_KEPT: the version line, @ Tested, LOCT47 v0.2, the old saved games read.
+- test_forum: no refused word in any '@' line, no version label outside HISTORY_KEPT (both fail on the 0.13.0 file).
+- The steps are unchanged: build/CHESS47.txt, the .p47 and the CHD check number are the same as v0.13.0's.
+

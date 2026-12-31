@@ -1,4 +1,4 @@
-      ; CHESS47 v0.13.0 - Chess 47: a chess engine for the C47 / R47 (and the DM42n with the C47 firmware)
+      ; CHESS47 v0.13.1 - Chess 47: a chess engine for the C47 / R47 (and the DM42n with the C47 firmware)
       ; You play the white pieces against the C47 (+ hands your side to the C47: it plays the side to move).
       ; The rules: every legal move, castling (not out of, through or into check), en passant, promotion (always to a
       ; queen); check, checkmate and stalemate; draws by repetition and by material (no 50-move rule).
@@ -18,9 +18,9 @@
       ; The 64-bit bitwise commands: the castling rights are a 4-bit word (1 white short, 2 white long, 4 black short,
       ; 8 black long: AND clears a right, BS? tests one); the dark squares are worked out with AND, NOT and OR from the
       ; glyph words (dither AND NOT mask OR glyph), WSIZE 24 while drawing: a square is 24 rows, one AGRAPH word a column;
-      ; the knights are two 64-bit words NW NB (WSIZE 64 the rest of the time): the attack test is one AND with a mask.
-      ; v0.13.0: one C47 / R47 program, the pieces as the firmware's chess glyphs (before: a drawn-pieces build too, with
-      ; the key ×); the drawn pieces (the matrix GL, LBL :GLYPHS:, the key ×) are only in the Free42 build (REM ==== IF F42).
+      ; the knights are two 64-bit words NW NB (WSIZE 64 at all other times): the attack test is one AND with a mask.
+      ; One C47 / R47 program, the pieces as the firmware's chess glyphs;
+      ; the drawn pieces (the matrix GL, LBL :GLYPHS:, the key ×) are only in the Free42 build (REM ==== IF F42).
       ; Keys: 8 2 4 6 (and ▲ ▼) the cursor up, down, left, right (as seen on the screen); 5 picks a piece of yours, then 5 on the
       ; square to play it (5 on the same square drops it); + swaps sides (the C47 plays the side to move; black: the board
       ; turns); 9 C47 vs C47 until the end (a key: you take the side to move); 3 two players (the C47 only checks the
@@ -32,8 +32,8 @@
       ; the C47's too (its thinking is its time), not during move 1 (v0.10.1). - before the first move: the time control TC (kept between games)
       ; 0 5+10, 1 3+2, 2 5+3, 3 10+5, 4 15+10, 5 90+30, 6 90/40+30 (90 minutes for 40 moves, then 30 more; 30 s a move),
       ; 7 NO CLOCK (minutes + seconds added for each move played); - during the game: CLOCK OFF? and - again turns the
-      ; clock off for the rest of the game (TOF 1; any other key: no). With no clock the clocks count each side's time up.
-      ; A side whose time runs out loses (LOST ON TIME), or draws when the opponent cannot mate (FIDE 6.9). The C47 thinks
+      ; clock off until the game ends (TOF 1; any other key: no). With no clock the clocks count each side's time up.
+      ; A side whose time runs out loses (LOST ON TIME), or draws when the opponent cannot mate (FIDE 6.9). The C47 searches
       ; about 10-20 s at level 2 (the simulator's step count), 1-3 s at level 1; on the clock it takes a budget per move
       ; (LBL :TBUD:): level 1 for the move when the budget is below 15 s, levels 3-5 search their deeper level within it.
       ; The user's stack and LASTx are kept (LocR 9: STOS R.00, LASTx in R.08); R00-R19 are not touched; at the end
@@ -312,7 +312,7 @@
       ; the answer, and the pieces that can reply are reached first). Into
       ; the row R38 of ML: the captures from
       ; column 1 (R37 of them, by the value taken: LBL :ADD:), the others from column 120 down (R72 of them); LBL :MLK:
-      ; reads the k-th in that order.
+      ; takes the k-th in that order.
       ; The squares 22-99 in order, counted down by DSE 31 (up: 78 to 1, the square 100 - R31; down: 99.021, the square
       ; IP R31; the cut sets R31 = 0: the loop ends); a piece of the colour: x = its piece x the colour is 1-6
       ; (|x - 3.5| <= 2.5: the border 8 x the colour is +-8, out) ----
@@ -383,7 +383,7 @@
  296    ENDDO    (04)
  297  ENDIF    (11)
  298  RTN
-      ; ---- LBL :GENSQ: the moves of the piece on R30 (R34 its kind; LBL :GSLIDE: reads it, then R34 is its direction) ----
+      ; ---- LBL :GENSQ: the moves of the piece on R30 (R34 its kind; LBL :GSLIDE: uses it, then R34 is its direction) ----
  299  LBL :GENSQ:    (01)
  300  RCL 34
  301  7
@@ -535,7 +535,7 @@
  440    ENDIF    (15)
  441  ENDIF    (12)
  442  RTN
-      ; ---- LBL :ADD: the move R30 -> R33 (the matrix index already on (1, R33): every caller has just read the target)
+      ; ---- LBL :ADD: the move R30 -> R33 (the matrix index already on (1, R33): every caller has read the target)
       ; into the row R38 of ML. A quiet move (the target empty) at the column
       ; 121 - R72 (R72 + 1); a capture: the code (the value of the piece taken) x 100000 + the move, put in the captures
       ; (columns 1 - R37) after those that take as much or more (an insertion: the ones that take less move one
@@ -908,7 +908,7 @@
  792  STO 45
  793  0
  794  STO 47
-      ; the king's squares from where it stands to its target (R44 to R45): attacked? (LBL :ATTC:, R47 counts them)
+      ; the king's squares from where it sits to its target (R44 to R45): attacked? (LBL :ATTC:, R47 counts them)
  795  DO    (10)
  796    RCL 44
         ; ---- (was LBL :ATTC:) X = a square: is it attacked by the other colour than R32? X = 1 / 0 ----
@@ -1109,7 +1109,7 @@
  981  STO 55
  982  RTN
       ; ======== make and unmake ========
-      ; ---- PT holds white's values only: the row t + PT (t = 1-6), the column the square s (the empty piece: the row PT,
+      ; ---- PT contains white's values only: the row t + PT (t = 1-6), the column the square s (the empty piece: the row PT,
       ; zeros). The piece-square values are the same on both wings, so black's table is white's turned round (the square
       ; s seen from black is 121 - s: a1 22 <-> h8 99) and the value of a black piece is minus white's there:
       ; value(-t, s) = -value(t, 121 - s). The column of a piece of the colour c: 60.5 + c (s - 60.5).
@@ -1631,7 +1631,7 @@
 1469  Y^X
 1470  SINT
 1471  RTN
-      ; ---- LBL :NINIT: row SB of BD, the bit of each square (LBL :NUPD: reads it), and the knight words from the board ----
+      ; ---- LBL :NINIT: row SB of BD, the bit of each square (LBL :NUPD: uses it), and the knight words from the board ----
 1472  LBL :NINIT:    (17)
 1473  0
 1474  STO "NW"
@@ -2020,7 +2020,7 @@
       ; ---- LBL :THINK3: level 3, after level 2 (R62 its move, R61 its value; both kept in BD (ST, 12) and (ST, 16)): the
       ; root moves again, level 2's first (LBL :ROOT3: each: MAKE, MATEQ or REPLY3, UNMK, the best), until the time
       ; budget (LBL :TIME3:, 60 s from here, the C47's clock does not run) runs out: then the best of the root moves done,
-      ; or level 2's move when not even the first is done. R29 (0 while the C47 thinks; kept in (ST, 14)) is the best
+      ; or level 2's move when not even the first is done. R29 (0 while the C47 searches; kept in (ST, 14)) is the best
       ; answer of level 3. As python/chess47ref.py search(3) when the time is enough ----
 1837  LBL :THINK3:    (22)
 1838  INDEX "BB"
@@ -2174,7 +2174,7 @@
 1982  RCLEL
 1983  X≠0?
 1984  RTN
-      ; a key pressed while it thinks (the firmware keeps it: KEY? 47) is "move now": 10^9 tenths more, the time over
+      ; a key pressed while it searches (the firmware keeps it: KEY? 47) is "move now": 10^9 tenths more, the time over
 1985  0
 1986  STO 47
 1987  KEY? 47
@@ -2684,7 +2684,7 @@
 2456    X≠0?
 2457    IF    (81)
           ; does it check? The piece put on its target for the time of an attack test on the king (R50 R49, LBL :ATT:,
-          ; R55), as LBL :RECAP: does; a knight (ATT reads the knights' words NW NB, kept by MAKE), a pawn onto the last row
+          ; R55), as LBL :RECAP: does; a knight (ATT uses the knights' words NW NB, kept by MAKE), a pawn onto the last row
           ; (a queen) or a move to the en passant square: played (R43 the piece, R44 what stood on the target)
 2458      RCL 40
 2459      1000
@@ -2917,7 +2917,7 @@
 2676  ENDIF    (85)
 2677  RTN
       ; ---- LBL :KSET: the reply R30 -> R33 (R40) cut the root move: it is the killer, BD (ST, 1), with its piece (ST, 2) and
-      ; what stands on its target (ST, 3) (the empty piece's row has no column 1-17); LBL :AKSET: the answer that cut a
+      ; what sits on its target (ST, 3) (the empty piece's row has no column 1-17); LBL :AKSET: the answer that cut a
       ; reply (level 3), BD (ST, 8-10) (R48 the first column) ----
 2678  LBL :AKSET:    (38)
 2679  8
@@ -2996,7 +2996,7 @@
       ; ---- LBL :KOK: X = the first column c of a killer in row ST of BD (1 or 8): X = 1 when it is still a move of this
       ; position, else 0: its piece on its square (column c + 1), its target as it was (c + 2), the squares between empty
       ; for a bishop, rook, queen or a pawn's two steps (R47 the step), never en passant (python/chess47ref.py
-      ; killer_ok); R40 the move, R30 R33 from and to, R43 the piece, R44 what stands on the target ----
+      ; killer_ok); R40 the move, R30 R33 from and to, R43 the piece, R44 what sits on the target ----
 2749  LBL :KOK:    (43)
 2750  STO 48
 2751  @ST    (1)
@@ -3537,7 +3537,7 @@
 3261  ENDIF    (113)
       ; the arrows: 8 (53) and ▲ +10, 2 (73) and ▼ -10, 4 (62) -1, 6 (64) +1 (R49); not onto the border (8)
       ; (LBL :KEYIS: 1 for the key, else 0: no IF, the program has 255 at most)
-      ; ▲ ▼ (v0.12.2): 51 61 on the C47, 61 71 on the R47 (one row lower): VERS gives "C47 ..." or "R47 ...", αPOS of
+      ; ▲ ▼: 51 61 on the C47, 61 71 on the R47 (one row lower): VERS gives "C47 ..." or "R47 ...", αPOS of
       ; "R47" in it 0 or -1, ▲ = 61 + 10 x that (R49; no register is free for it, and a subroutine cannot read the
       ; caller's locals); Free42: the DM42's ▲ ▼ come as 51 61 from zKM
 3262  51
@@ -4026,7 +4026,7 @@
 3721  XEQ :PLAYED:    (58)
       ; the time of drawing the move is nobody's (the clock from now); a key pressed while the C47 thought is
       ; dropped (KEY? 99), not taken as your first key (not in C47 vs C47: a key there takes the side to move); at levels
-      ; 3-5 a key pressed while it thinks is taken by LBL :TIME3: (move now)
+      ; 3-5 a key pressed while it searches is taken by LBL :TIME3: (move now)
 3722  TICKS
 3723  STO "TK"
 3724  0
@@ -4163,7 +4163,7 @@
 3845    XEQ :ROOKS:    (19)
 3846    RCL 48
 3847    XEQ :DRAWSQ:    (93)
-        ; v0.13.0: again, DRAWSQ uses R48 R49 (the glyphs, the cursor's words): the rook's other square was lost
+        ; again: DRAWSQ uses R48 R49 (the glyphs, the cursor's words), so the rook's other square is computed again
 3848    XEQ :ROOKS:    (19)
 3849    RCL 49
 3850    XEQ :DRAWSQ:    (93)
@@ -4175,7 +4175,7 @@
 3856    XEQ :KT960:    (18)
 3857    RCL 48
 3858    XEQ :DRAWSQ:    (93)
-        ; v0.13.0: again, DRAWSQ uses R48 R49 (the glyphs, the cursor's words): the rook's other square was lost
+        ; again: DRAWSQ uses R48 R49 (the glyphs, the cursor's words), so the rook's other square is computed again
 3859    XEQ :KT960:    (18)
 3860    RCL 49
 3861    XEQ :DRAWSQ:    (93)
@@ -4602,7 +4602,7 @@
       ; (TW white, TB black: the control's time at the start (LBL :TCRST:), more for each move: LBL :PLAYED:; nothing
       ; when the game is over); none left: WHITE / BLACK LOST ON TIME, the game over (R97). With the clock off (TOF 1)
       ; the time is added instead (each side's time used). The clocks drawn at the top left: X = 1. LBL :CLOCK1: the same
-      ; with R47 1: no time-out (LBL :LIFE:, inside the search: TMAT would change R30-R39; C47MV's CLOCK sees it after) ----
+      ; with R47 1: no time-out (LBL :LIFE:, inside the search: TMAT would change R30-R39; C47MV's CLOCK takes it after) ----
 4251  LBL :CLOCK:    (65)
 4252  0
 4253  STO 47
@@ -4717,7 +4717,7 @@
       ; ---- LBL :CLKEY: the key - (75). Before the first move (move 1, white to move): the next time control TC (0-7,
       ; 7 NO CLOCK), both clocks set again (LBL :TCRST:), the panel. During the game, the clock on: CLOCK OFF? - AGAIN in
       ; the status line, a key typed before it dropped (KEY? 99), the clock running while it waits; - turns the clock off
-      ; (TOF 1) for the rest of the game, the clocks counting each side's time up from 0; any other key only says no
+      ; (TOF 1) until the game ends, the clocks counting each side's time up from 0; any other key only means no
       ; (R98 0: the key 0 does not end the program here) ----
 4354  LBL :CLKEY:    (67)
       ; before the first move: 2 R96 - R20 = 1 (move 1, white to move)
@@ -4781,7 +4781,7 @@
 4412  RTN
       ; ---- LBL :KEYIS: X = a key code: X = 1 when it is the key R98, else 0 (1 - SIGN(R98 - X)^2). No ABS before SIGN:
       ; the firmware's ABS of a long integer 0 (KEY? and the digits are long integers) only tags it positive
-      ; (magnitude.c magnitudeLonI), and SIGN reads the tag: 1, so v0.10.0's 1 - SIGN |R98 - X| was 0 for every key
+      ; (magnitude.c magnitudeLonI), and SIGN returns the tag: 1, so v0.10.0's 1 - SIGN |R98 - X| was 0 for every key
       ; (the arrows did nothing) ----
 4413  LBL :KEYIS:    (68)
 4414  RCL 98
@@ -4816,7 +4816,7 @@
 4441  X=0?
 4442  XEQ :STATE:    (91)
 4443  RTN
-      ; ---- LBL :LIFE: signs of life while the C47 thinks (between root moves: R48 R49 R99 free): THINKING (the level
+      ; ---- LBL :LIFE: signs of life while the C47 searches (between root moves: R48 R49 R99 free): THINKING (the level
       ; searched) the root move / the root moves (R63 / R64) in the status line, and its clock (LBL :CLOCK:, its time
       ; counted to now); nothing once the game is over (a time-out shown) ----
 4444  LBL :LIFE:    (70)
@@ -4922,7 +4922,7 @@
       ; series of legal moves (the time-out is a draw), else 0. As python-chess's has_insufficient_material(w): a pawn,
       ; rook or queen of w: it can; a knight: not when it is w's only piece and the other side has nothing but its king
       ; and queens (pawns, knights, bishops, rooks could block its king: a mate with help); bishops only: not when all
-      ; the bishops on the board stand on one colour and there is no pawn or knight; a bare king: never. The board is
+      ; the bishops on the board sit on one colour and there is no pawn or knight; a bare king: never. The board is
       ; scanned once: R32 w's pawns rooks queens, R33 its knights, R34 its bishops, R35 the other side's pawns knights
       ; bishops rooks, R36 R37 the bishops on each square colour, R38 the pawns and knights; R30 the square, R39 the piece ----
 4535  LBL :TMAT:    (75)
@@ -5796,7 +5796,7 @@
 5371  RCL 41
 5372  XEQ :SQNAME:    (86)
 5373  RTN
-      ; ---- LBL :SANC: the piece on R39 could go to R42: legal when its king is not attacked after it (R41 holding the
+      ; ---- LBL :SANC: the piece on R39 could go to R42: legal when its king is not attacked after it (R41 containing the
       ; piece again and R39 empty for the time of the test); then counted (R33) and its file and rank (R34, R35) ----
 5374  LBL :SANC:    (85)
 5375  1
@@ -6024,7 +6024,7 @@
 5586  XEQ :DRAWSQ:    (93)
 5587  RTN
       ; ---- the macro :SQW: (v0.8.1) a column word of the square being drawn (DRAWSQ: R33 = 24 ... 1, R36 its row):
-      ; the Free42 build reads it from GL (RCLSEQ: the next column of the row R36); the C47 / R47 (no GL) computes it:
+      ; the Free42 build takes it from GL (RCLSEQ: the next column of the row R36); the C47 / R47 (no GL) computes it:
       ; an empty light square 0, a dark one the dither 5592405 x (1 + R33 MOD 2) (11184810 = 2 x 5592405) x IP(R36 / 20)
       ; (R36 7 light, 20 dark: the letters' row) ----
       ; ---- LBL :DRAWSQ: X = a square: drawn (GRMOD 1: each column written as it is) from the row of GL of its piece
