@@ -49,7 +49,7 @@ HISTORY_EDITS = (
     ('so BD (14 x 120) became BB the board', 'so the board is BB'),
     (' (v0.6.0: 62 000 + 9 600)', ''),
     ('0 level 2 as before v0.10.2; then its move tested', "0 level 2's plain search; then its move tested"),
-    ('level 2 (v0.10.2; (ST, 19) not 0:', 'level 2 ((ST, 19) not 0:'),
+    ('level 2 (v0.10.2; (CST, 19) not 0:', 'level 2 ((CST, 19) not 0:'),
     ('Not when the reply takes a king (v0.7.1: the', 'Not when the reply takes a king (the'),
     ("taking king's 20 000 cancelled the king's loss, so a king move next to the other king looked legal)",
      "taking king's 20 000 would cancel the king's loss, and a king move next to the other king would look legal)"),
