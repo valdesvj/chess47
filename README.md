@@ -52,6 +52,8 @@ C47; now `SIGN ENTER ×`).
 **v0.13.1: comments only**, the same program (the same steps, the same .p47): the comments and the forum file's
 help follow the word rules of the firmware repository's AGENTS.md (no "thinks", "knows", "the rest of" ...), and the
 forum file (build/forum/CHESS47.p47u, the one for c43) leaves out the source's version notes; test_forum checks both.
+**v0.13.2: the help says where `CHESS.d47` is**: in the firmware's `PROGRAMS` folder next to CHESS47 (where c43
+places it), to copy into the calculator's `DATA` folder; the same program.
 
 | | |
 |---|---|
@@ -59,7 +61,7 @@ forum file (build/forum/CHESS47.p47u, the one for c43) leaves out the source's v
 | File | `build/CHESS47.txt` (convert with rejig), commented: `build/forum/CHESS47.p47u`, source: `programs_rem/CHESS47.txt` |
 | Needs | C47 / R47 firmware with STRUCT, ATEXT, GRFNT, AGRAPH, the bitwise commands and the chess glyphs ♔-♟ (00.109.06.00a1.RC1 or later), and since v0.12.2 `VERS` in a program (a firmware from 20 Dec 2026 on) |
 | Size | 7 289 steps, about 21.3 KB (.p47, estimated); the start needs 31 800 bytes free (27 000 with a saved game). While it runs: BB ML ST PT UN KN SB CR (about 1 420 numbers), GH (1 × 300), OB (14 × 2), the variables NW NB |
-| Data file (optional) | `build/CHESS.d47` (4.7 KB) into the calculator's `DATA` folder: the start about 2 s faster (v0.12.0); the C47 / R47 only |
+| Data file (optional) | `CHESS.d47` (4.7 KB; `build/CHESS.d47`, in the firmware's `PROGRAMS` folder next to CHESS47) into the calculator's `DATA` folder: the start about 2 s faster (v0.12.0); the C47 / R47 only |
 | At the end (0) | your stack and LASTx as before; R00-R19 untouched, R20-R99 cleared; the game kept for the next start (the variables CHN, GH, TW, TB, TOF); the other matrices, TK, HF (where the figurines of the move list stand) and the knight words NW NB deleted; CHF deleted (v0.13.0), TC (the time control) only when it is not 5+10; WSIZE 64, your integer mode back, GRMOD 0, GRFNT 20 |
 
 **The manual, with pictures: [docs/MANUAL.md](docs/MANUAL.md).**

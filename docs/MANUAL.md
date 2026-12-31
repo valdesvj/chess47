@@ -3,7 +3,7 @@
 Chess against your C47 (or R47, or a DM42n with the C47 firmware): the board on the screen, the pieces moved with
 the number keys, all the rules of chess, a chess clock with the tournament time controls (or none), two players or
 the C47 against itself, and Chess960.
-Version 0.13.1, for the C47 and the R47. (The pictures are the C47 simulator's screens, made from the keys by `tools/manual47.py`.)
+Version 0.13.2, for the C47 and the R47. (The pictures are the C47 simulator's screens, made from the keys by `tools/manual47.py`.)
 
 ## What it needs
 
@@ -18,7 +18,7 @@ Load `CHESS47.p47` as you load your other programs (`python3 tools/build_p47.py`
 rejig), then **XEQ CHESS47**. Setting up takes a few seconds (about 7 s on a C47). You have the white
 pieces and it is your move; the cursor (a frame) is on e2.
 
-**Faster with `CHESS.d47` (v0.12.0, optional).** Copy `CHESS.d47` (in the release zip, or `build/CHESS.d47`) into the
+**Faster with `CHESS.d47` (v0.12.0, optional).** Copy `CHESS.d47` (in the firmware's `PROGRAMS` folder next to CHESS47, in the release zip, or `build/CHESS.d47`) into the
 calculator's `DATA` folder (USB disk mode). At the start CHESS47 loads its tables from it (`IMPORTr`, 0.07 s on a C47)
 instead of working them out: about 2 s less (estimated). Without the file, or with one of another version, it works
 them out as before: the game is the same either way. The file is only read.
