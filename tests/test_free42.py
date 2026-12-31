@@ -128,22 +128,19 @@ def screen_tests():
         f42 = {(y, x) for y, r in enumerate(rows) for x, ch in enumerate(r) if ch == '1'}
         shots, c = S.run(keys)
         c47 = {(239 - y, x) for (y, x) in c.pix}
-        if keys == [65]:
-            # the C47 draws the firmware's glyphs, Free42 the letters: on the board layout.mock_letters and the
-            # cursor's frame (e2), the rest the C47 simulator's screen
-            on = lambda y, x: L.BY <= 239 - y < L.BY + 8 * L.SQ and L.BX <= x < L.BX + 8 * L.SQ
-            x0, y0 = L.BX + 4 * L.SQ, L.BY + L.SQ
-            fr = {(x0 + j, y0 + i) for j in range(L.SQ) for i in range(L.SQ) if min(i, j) < 2 or max(i, j) > L.SQ - 3}
-            c47 = {p for p in c47 if not on(*p)} | {(239 - y, x) for x, y in L.mock_letters(R.Pos().bd) | fr}
-        # the key help's last line (the drawn build): the C47 "× " and a knight's glyph, Free42 "× ABC" (its × the
-        # letters): on the C47's screen the knight replaced by "ABC" in GRFNT 21, where "× " ends
+        # v0.13.0: the C47 program draws the firmware's glyphs, Free42 the drawn pieces (layout.mock; after × the
+        # letters, layout.mock_letters): on the board those and the cursor's frame (e2), the rest the C47's screen
+        on = lambda y, x: L.BY <= 239 - y < L.BY + 8 * L.SQ and L.BX <= x < L.BX + 8 * L.SQ
+        x0, y0 = L.BX + 4 * L.SQ, L.BY + L.SQ
+        fr = {(x0 + j, y0 + i) for j in range(L.SQ) for i in range(L.SQ) if min(i, j) < 2 or max(i, j) > L.SQ - 3}
+        bd = S.board(c)
+        drawn = L.mock_letters(bd) if keys == [65] else L.mock(bd)
+        c47 = {p for p in c47 if not on(*p)} | {(239 - y, x) for x, y in drawn | fr}
+        # the key help's last line: the C47 "1 LEVEL ÷ 960", Free42 "1 LEVEL ÷ 960 × ABC" (its × the letters)
         k = c47sim.Calc('')
         k.grfnt, k.grmod, k.pix, k.s = 21, 0, [], [D(212), D(4), D(0), D(0)]
-        k.atext('1 LEVEL ÷ 960 × ')
-        xa = int(k.s[0])
-        k.pix = []
-        k.atext('ABC')
-        c47 = {(y, x) for y, x in c47 if not (239 - 24 < y <= 239 - 4 and x >= xa)} | {(239 - y, x) for y, x in k.pix}
+        k.atext('1 LEVEL ÷ 960 × ABC')
+        c47 = {(y, x) for y, x in c47 if not (239 - 24 < y <= 239 - 4 and x >= 212)} | {(239 - y, x) for y, x in k.pix}
         diff = len(f42 ^ c47)
         check(diff <= most, '%s: %d pixels, %d different (at most %d: the clock)' % (name, len(f42), diff, most))
 

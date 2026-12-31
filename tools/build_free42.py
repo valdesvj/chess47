@@ -259,11 +259,14 @@ def font_columns(glyph, cp=0):
 
 
 def glyph_rows():
-    """GL (the C47 program's glyph matrix, 32 x 24 words: bit i at row y + i from the bottom) from the C47 simulator."""
-    sys.path[:0] = [os.path.join(ROOT, 'python'), os.path.join(ROOT, 'tests')]
-    import chess47sim as S
-    shots, c = S.run([])
-    return [[int(w) for w in row] for row in c.mats['GL']]
+    """GL (the glyph matrix of the source's LBL :GLYPHS:, 32 x 24 words: bit i at row y + i from the bottom), from
+    python/layout.py: rows 1-13 piece + 7 on a light square, rows 14-26 piece + 20 on a dark one, rows 27-32 the masks.
+    (Before v0.13.0 read from the drawn C47 build run in the C47 simulator; the C47 program has no GL any more.)"""
+    sys.path[:0] = [os.path.join(ROOT, 'python')]
+    import layout as LY
+    rows = [LY.square_words(p, False) for p in range(-6, 7)] + [LY.square_words(p, True) for p in range(-6, 7)]
+    rows += [LY.words(LY.shapes(t)[2]) for t in range(1, 7)]
+    return rows
 
 
 def data():

@@ -5,7 +5,7 @@ calculator on its own screen. As far as I know, the first chess engine for the C
 
 ![the start](docs/CHESS47_start.png)
 
-*The start, the pieces as the firmware's chess glyphs (the text build; the drawn build looks the same).*
+*The start, the pieces as the firmware's chess glyphs.*
 
 The engine follows the idea of the "matrix" mini engines (Micro-Max, H.G. Muller). The board is a matrix, the
 10 × 12 mailbox, and the engine works from it: the move generator, check and mate, and a 2-ply alpha-beta search
@@ -41,15 +41,23 @@ the cursor or picked is drawn from four column words worked out once, as a plain
 faster (estimated); the same screens.
 **v0.12.2: ▲ ▼ move the cursor** on the C47 and the R47: `VERS` tells the model (the R47 has ▲ ▼ one row lower); 8 2 4 6
 as before. `VERS` in a program needs a C47 / R47 firmware from 20 Dec 2026 on.
+**v0.13.0: one C47 / R47 program**, the pieces as the firmware's chess glyphs (what was the text build): the
+drawn-pieces build and its key × are gone (they stay in the Free42 build, where the DM42 has no chess glyphs).
+1 056 steps fewer than the drawn build (7 289), 12 000 bytes less free memory to start (31 800), IF 251 of 255; the
+same moves. The variable CHF is no longer left on the calculator at the end. Two fixes of the glyph program, found
+when its tests ran on it alone: **castling in Chess960 stopped the program** (since v0.11.0: drawing the king's
+glyph overwrote R49, the rook's square still to draw: `RCLEL` out of range), and a game resumed with the cursor on
+an empty light square lost the cursor's frame at the start (v0.11.1: `ABS` then `SIGN` of a long integer 0 is 1 on the
+C47; now `SIGN ENTER ×`).
 
 | | |
 |---|---|
 | Free42 (DM42 / DM42n) | `build/free42/CHESS47.txt` (a Free42 listing; `CHESS47.raw` in the release), experimental: [docs/FREE42.md](docs/FREE42.md) |
 | File | `build/CHESS47.txt` (convert with rejig), commented: `build/forum/CHESS47.p47u`, source: `programs_rem/CHESS47.txt` |
 | Needs | C47 / R47 firmware with STRUCT, ATEXT, GRFNT, AGRAPH, the bitwise commands and the chess glyphs ♔-♟ (00.109.06.00a1.RC1 or later), and since v0.12.2 `VERS` in a program (a firmware from 20 Dec 2026 on) |
-| Size | drawn (`build/draw/CHESS47.txt`, also `build/CHESS47.txt`): 8 345 steps, about 25.1 KB (.p47, estimated), the start needs 43 800 bytes free (39 000 with a saved game); text (`build/text/CHESS47.txt`, the pieces as the firmware's glyphs, no matrix GL, no key ×): 7 288 steps, about 21.3 KB, 31 800 bytes (27 000). While it runs: BB ML ST PT UN KN SB CR (about 1 420 numbers), GL (32 × 24, drawn only), GH (1 × 300), OB (14 × 2), the variables NW NB |
-| Data file (optional) | `build/CHESS.d47` (4.7 KB) into the calculator's `DATA` folder: the start about 2 s faster (v0.12.0); the C47 builds only |
-| At the end (0) | your stack and LASTx as before; R00-R19 untouched, R20-R99 cleared; the game kept for the next start (the variables CHN, GH, TW, TB, TOF); the other matrices, TK, HF (where the figurines of the move list stand) and the knight words NW NB deleted; CHF kept only when the glyphs are chosen, TC (the time control) only when it is not 5+10; WSIZE 64, your integer mode back, GRMOD 0, GRFNT 20 |
+| Size | 7 289 steps, about 21.3 KB (.p47, estimated); the start needs 31 800 bytes free (27 000 with a saved game). While it runs: BB ML ST PT UN KN SB CR (about 1 420 numbers), GH (1 × 300), OB (14 × 2), the variables NW NB |
+| Data file (optional) | `build/CHESS.d47` (4.7 KB) into the calculator's `DATA` folder: the start about 2 s faster (v0.12.0); the C47 / R47 only |
+| At the end (0) | your stack and LASTx as before; R00-R19 untouched, R20-R99 cleared; the game kept for the next start (the variables CHN, GH, TW, TB, TOF); the other matrices, TK, HF (where the figurines of the move list stand) and the knight words NW NB deleted; CHF deleted (v0.13.0), TC (the time control) only when it is not 5+10; WSIZE 64, your integer mode back, GRMOD 0, GRFNT 20 |
 
 **The manual, with pictures: [docs/MANUAL.md](docs/MANUAL.md).**
 
@@ -74,7 +82,7 @@ up to about 3 min in positions full of captures (estimated). Kim-1 MicroChess ©
 | **3** | two players: two people play on the calculator; the C47 only checks the moves and calls check, mate and the draws (+ or 9 give it a side again) |
 | **7** | a new game of normal chess (the level and your side kept; about 7 s, the glyphs and the tables kept) |
 | **÷** | a new **Chess960** game (Fischer random chess): type its number with three digits (066 for 66; 518 is normal chess's start), or ÷ again for a random one; another key goes back. **In a Chess960 game, ÷ goes back to normal chess** (a new game, as 7). The number is shown under your side. Castling: pick the king, then its own rook (the king goes to g or c, the rook to f or d, as FIDE's Chess960 rules); the opening book is not used. 0 keeps the game with its number |
-| **×** | (the drawn build) the pieces as the firmware's **chess glyphs** (♔ ♕ ♖ ♗ ♘ ♙ white, ♚ ♛ ♜ ♝ ♞ ♟ black; the piece picked white on black), or drawn again. Kept for the next games and the next start (the variable CHF). Before v0.11.0: letters of the font (K Q R B N P) |
+| **×** | the Free42 build only (the DM42 has no chess glyphs): its pieces as letters or drawn. On the C47 / R47 the pieces are always the firmware's **chess glyphs** (♔ ♕ ♖ ♗ ♘ ♙ white, ♚ ♛ ♜ ♝ ♞ ♟ black; the piece picked white on black); before v0.13.0 × switched the drawn build between drawn pieces and glyphs |
 | **1** | the level, in turn: 2 (2 plies, about 16 s a move, estimated; v0.10.2: it sees a mate in one against it), 1 (1 ply, a few seconds), 0 **CRAZY** (random legal moves at once, a crazy face by the title), **5**, **4**, **3** (level 2 first, then 3 plies for at most 9 min, 3 min or 60 s more: the deeper move when it is found in time, else the best found so far or level 2's; v0.8.1: levels 4 and 5 give the 3 plies the time they need, about 1-5 min in the middle game) |
 | **−** | the clock: **before the first move** the time control, in turn: 5+10 → 3+2 → 5+3 → 10+5 → 15+10 → 90+30 → 90/40+30 → NO CLOCK → 5+10 (shown under your side: `- CLOCK 15+10`; kept for the next games and the next start, the variable TC). **During the game** it only asks CLOCK OFF? - AGAIN: − again turns the clock off for the rest of the game (`- CLOCK OFF`, the clocks then count each side's time up); any other key says no and does nothing else |
 | **0** | the end; the game is kept and goes on at the next start (not when it is over) |
@@ -194,7 +202,7 @@ random games (castling included).
   - the knights of each side are a 64-bit word (NW, NB: bit 8 (rank - 1) + file - 1), kept by every move and its
     take-back with `XOR`; "is this square attacked by a knight" is one `AND` with the square's knight mask (the matrix KN)
     instead of eight probes.
-- **The other matrices:** the glyphs GL, the game record GH, the opening book OB (five book moves to a number).
+- **The other matrices:** the game record GH (and in the Free42 build the drawn glyphs GL), the opening book OB (five book moves to a number).
 - **The build** writes out the macros of the source (`DEF :NAME:` … `ENDDEF`, used with `USE :NAME:`) where they are
   used, so code inlined for speed is still written once, and the constants `@NAME` (the rows, offsets and sizes of the matrices, the memory the
   start checks).
@@ -296,7 +304,7 @@ glyphs have no rows below the base line, the letters 4).
 | `tools/build_p47.py` | on your computer with rejig: `build/p47/CHESS47.p47` from the forum file (`--validate=r47`), checked byte for byte against the plain listing's |
 | `python/layout.py` | the board's place, the piece glyphs, the crazy face (the build writes their words into the program) |
 | `python/book.py` | the opening book (the build writes it into the matrix OB) |
-| `build/CHESS.d47`, `tests/test_d47.py` | the tables PT KN SB OB and their check number CHD for `IMPORTr` (written by `tools/build_chess47.py` from the text build's start in the simulator); the test: the same games with and without the file, and with a file of another version |
+| `build/CHESS.d47`, `tests/test_d47.py` | the tables PT KN SB OB and their check number CHD for `IMPORTr` (written by `tools/build_chess47.py` from the program's start in the simulator); the test: the same games with and without the file, and with a file of another version |
 | `tools/elo47.py` | the rating: CHESS47's engine (the twin: the calculator's moves) against Stockfish at fixed strengths (UCI_Elo), refereed by python-chess; the rating by maximum likelihood with its 95 % interval, `docs/ELO.md` and the games in `docs/ELO_games.pgn` |
 | `tools/speed47.py` | level 3's answers a second on the C47 (the simulator and `python/time47.py`): the budgets of levels 3, 4, 5 in `tools/elo47.py` |
 | `tools/match47.py` | matches in the simulator against a python-chess player, written to `docs/MATCHES.md` |

@@ -3,35 +3,19 @@
 Chess against your C47 (or R47, or a DM42n with the C47 firmware): the board on the screen, the pieces moved with
 the number keys, all the rules of chess, a chess clock with the tournament time controls (or none), two players or
 the C47 against itself, and Chess960.
-Version 0.12.2. (The pictures are the C47 simulator's screens, made from the keys by `tools/manual47.py`.)
+Version 0.13.0, for the C47 and the R47. (The pictures are the C47 simulator's screens, made from the keys by `tools/manual47.py`.)
 
-## Two versions
+## What it needs
 
-The release has CHESS47 twice; load the one you like (both are called CHESS47 and play the same moves):
-
-| | drawn pieces (`draw`) | glyphs only (`text`) |
-|---|---|---|
-| the pieces | drawn, or the firmware's chess glyphs with **×** | the firmware's chess glyphs (♔ ♕ ♖ ♗ ♘ ♙, ♚ ♛ ♜ ♝ ♞ ♟) |
-| the program | 8 345 steps, about 25.1 KB | 7 288 steps, about 21.3 KB |
-| free memory to start | 43.8 KB (39.0 KB with a saved game) | 31.8 KB (27.0 KB) |
-
-The glyphs version has no key **×** and no drawings: it is for a calculator that has less memory free. Both need the
-C47 firmware 00.109.06.00a1.RC1 or later (the chess glyphs; the move list writes the pieces as figurines: 4... ♝e7).
-
-![the glyphs version](manual/11_text.png)
-
-*The glyphs version: e2-e4 and the C47's reply.*
-
-## On the DM42 / DM42n (Free42)
-
-The same game also runs on the DM42's own firmware (Free42): `CHESS47.raw`, loaded as a program, then
-`XEQ "CHESS47"`. The keys, the screens and the moves are the same as here. It is experimental: see
-[FREE42.md](FREE42.md).
+A C47 or R47 (or a DM42n with the C47 firmware) with a firmware from 20 Dec 2026 on: the chess glyphs and `VERS` in a
+program. The program is 7 289 steps, about 21.3 KB; it needs 31.8 KB of free memory to start (27.0 KB with a saved
+game). The pieces are the firmware's own chess glyphs (♔ ♕ ♖ ♗ ♘ ♙, ♚ ♛ ♜ ♝ ♞ ♟), and the move list writes them
+as figurines: 4... ♝e7. (Up to v0.12.2 there was a second, larger version with drawn pieces and the key ×.)
 
 ## Starting
 
 Load `CHESS47.p47` as you load your other programs (`python3 tools/build_p47.py` makes it from the forum file with
-rejig), then **XEQ CHESS47**. Setting up takes a few seconds (the text build about 7 s on a C47). You have the white
+rejig), then **XEQ CHESS47**. Setting up takes a few seconds (about 7 s on a C47). You have the white
 pieces and it is your move; the cursor (a frame) is on e2.
 
 **Faster with `CHESS.d47` (v0.12.0, optional).** Copy `CHESS.d47` (in the release zip, or `build/CHESS.d47`) into the
@@ -75,7 +59,6 @@ The moves are listed in standard algebraic notation, as in a book: `e4`, `Nf3`, 
 | **1** | the level, in turn: 2 (two moves ahead), 1 (one move ahead), CRAZY (random legal moves), 5, 4, 3 (three moves ahead, at most 9 minutes, 3 minutes or about a minute more a move: the longer the stronger) |
 | **7** | a new game of normal chess (the level and your side kept; about 7 seconds) |
 | **÷** | a new Chess960 game (below); in a Chess960 game: back to normal chess (a new game, as 7) |
-| **×** | the pieces as the firmware's chess glyphs, or drawn again (below) |
 | **−** | the clock (below): before the first move the time control, in turn; during the game CLOCK OFF? (− again: off) |
 | **0** | the end: an unfinished game is kept and goes on at the next XEQ CHESS47 |
 
@@ -92,19 +75,11 @@ it needs it.
 
 *1 three times: level 5.*
 
-## The pieces as the firmware's glyphs
+## The pieces
 
-In the drawn-pieces version, **×** shows the pieces as the chess glyphs of the calculator's own fonts instead of the
-drawings: **♔ ♕ ♖ ♗ ♘ ♙** the white pieces, **♚ ♛ ♜ ♝ ♞ ♟** the black ones; on a dark square a white piece has a thin
-light edge. **×** again brings the drawings back. The piece picked is
-white on black. The choice is kept for the next games and the next start.
-
-![the pieces as glyphs](manual/9_letters.png)
-
-*× then e2-e4: the board in glyphs, the C47's reply played.*
-
-Before v0.11.0 this mode showed letters (K Q R B N P, k q r b n p): the firmware had no chess pieces then. The Free42
-build still shows the letters.
+The pieces are the chess glyphs of the calculator's own fonts: **♔ ♕ ♖ ♗ ♘ ♙** the white pieces, **♚ ♛ ♜ ♝ ♞ ♟** the
+black ones; on a dark square a white piece has a thin light edge. The piece picked is white on black. The move list
+on the right writes the pieces the same way, as figurines on the letters' base line (♘f3, exd5, e8=♕).
 
 ## The end of the game
 
@@ -192,7 +167,7 @@ Starfleet cadets may try the number 1701.
 
 Your stack and LASTx come back at the end. R00-R19 are not touched; R20-R99 are used and cleared at the end. WSIZE is
 64 and your integer mode is given back. The game is kept in the variables CHN, GH, TW, TB and TOF (delete them to forget it);
-the matrices it uses while running are deleted at the end. `DATA/CHESS.d47`, when you copied it there, is only read. The variable CHF (1) stays only while you have
-chosen the glyphs, TC (the time control) only while it is not 5+10. One program, CHESS47, with one global label.
+the matrices it uses while running are deleted at the end. `DATA/CHESS.d47`, when you copied it there, is only read. The variable TC (the time control) stays only while it
+is not 5+10. One program, CHESS47, with one global label.
 
 On the computer, `tools/play47.py` is the same game with the same screen and keys (`pip install pygame`).
