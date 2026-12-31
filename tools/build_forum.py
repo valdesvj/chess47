@@ -24,13 +24,14 @@ SOURCE = 'https://github.com/valdesvj/chess47'
 COL = 32                              # the column of the ';' comments (wider steps: two spaces after them)
 
 HEAD = {
-    'CHESS47': """@ Index:   Chess against the C47: legal moves, check, mate, draws, a 2-ply search, a book, a clock
+    'CHESS47': """@ Index:   Chess against the calculator, with clocks and Chess960
 @ Author:  %(author)s
 @ Version: %(version)s
 @ Source:  %(source)s
-@ Tested:  C47 simulator only (python/c47sim.py): tests/test_chess47.py, the moves, the scores and the choices of
-@ Tested:  the search against python/chess47ref.py (the same algorithm), whose move generator gives the published
-@ Tested:  perft counts; 10 matches against a python-chess player (tools/match47.py); not yet run on a calculator
+@ Tested:  played on Victor's C47 (v0.10); every version in the C47 simulator (python/c47sim.py):
+@ Tested:  tests/test_chess47.py checks the moves, scores and choices of the search against python/chess47ref.py
+@ Tested:  (the same algorithm, whose move generator gives the published perft counts), and matches against
+@ Tested:  python-chess and Stockfish players (tools/match47.py, tools/elo47.py)
 @ Input:   none: XEQ 'CHESS47', then the keys
 @ Output:  the board; at 0 your stack and LASTx as before
 @
