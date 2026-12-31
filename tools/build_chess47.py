@@ -349,11 +349,11 @@ def chd():
         return 1
 
 
-D47 = ('PT', 'KN', 'SB', 'OB')        # the tables of CHESS.d47: the same in every game (CR is made for each game)
+D47 = ('PT', 'CKN', 'SB', 'OB')        # the tables of CHESS.d47: the same in every game (CR is made for each game)
 
 
 def d47(path):
-    """build/CHESS.d47, the tables PT KN SB OB for IMPORTr (DATA_FILE_REVISION 0, NAMED_VARIABLES; a matrix: Rema,
+    """build/CHESS.d47, the tables PT CKN SB OB for IMPORTr (DATA_FILE_REVISION 0, NAMED_VARIABLES; a matrix: Rema,
     'rows cols', its rows apart by tabs) and CHD, their check number (CRC-32 of the rows, + 1: never 0). The tables
     are those the C47 program makes at its start in the simulator without the file (build/CHESS47.txt, built
     with CHD 1). Returns CHD."""

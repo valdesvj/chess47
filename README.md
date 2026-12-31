@@ -32,7 +32,7 @@ needs 6 KB instead of 18 KB. The Free42 build keeps its letters. **v0.11.1: the 
 (the text build and MicroChess 47): a plain square's 24 columns are two words worked out once and 24 `AGRAPH`s in a
 row (`AGRAPH` only moves X on), and at the start the empty light squares are left blank (the screen was just cleared).
 Measured on a C47 (DM42n): the start 9.0 s -> 6.7 s; the same screens. **v0.12.0: the tables from the disk**
-(optional): with `CHESS.d47` in the calculator's `DATA` folder, the start loads the tables PT KN SB OB with `IMPORTr`
+(optional): with `CHESS.d47` in the calculator's `DATA` folder, the start loads the tables PT CKN SB OB with `IMPORTr`
 (0.07 s on a C47) instead of working them out, about 2 s less (estimated); without the file, or with one of another
 version (its check number CHD is not the program's), they are worked out as before, and the game is the same.
 **v0.12.1: your moves faster**: your move is checked against the moves of the piece you picked only (not all your
@@ -54,13 +54,18 @@ help follow the word rules of the firmware repository's AGENTS.md (no "thinks", 
 forum file (build/forum/CHESS47.p47u, the one for c43) leaves out the source's version notes; test_forum checks both.
 **v0.13.2: the help says where `CHESS.d47` is**: in the firmware's `PROGRAMS` folder next to CHESS47 (where c43
 places it), to copy into the calculator's `DATA` folder; the same program.
+**v0.13.3: the matrices ST, ML and KN are CST, CML and CKN**: Almanac 47 (ALMA47 / NAVINIT) keeps its star
+catalogue in ST and its Moon series in ML, and a game of CHESS47 overwrote and deleted them (found on a DM42n). The
+new names are used by no program in the firmware's `res/PROGRAMS`. `CHESS.d47` changes with them (CKN, a new check
+number): an old `CHESS.d47` in `DATA` is refused and the tables are worked out, so copy the new one (the
+program deletes the KN an old file brings in). 3 steps more.
 
 | | |
 |---|---|
 | Free42 (DM42 / DM42n) | `build/free42/CHESS47.txt` (a Free42 listing; `CHESS47.raw` in the release), experimental: [docs/FREE42.md](docs/FREE42.md) |
 | File | `build/CHESS47.txt` (convert with rejig), commented: `build/forum/CHESS47.p47u`, source: `programs_rem/CHESS47.txt` |
 | Needs | C47 / R47 firmware with STRUCT, ATEXT, GRFNT, AGRAPH, the bitwise commands and the chess glyphs ♔-♟ (00.109.06.00a1.RC1 or later), and since v0.12.2 `VERS` in a program (a firmware from 20 Dec 2026 on) |
-| Size | 7 289 steps, about 21.3 KB (.p47, estimated); the start needs 31 800 bytes free (27 000 with a saved game). While it runs: BB ML ST PT UN KN SB CR (about 1 420 numbers), GH (1 × 300), OB (14 × 2), the variables NW NB |
+| Size | 7 292 steps, about 21.3 KB (.p47, estimated); the start needs 31 800 bytes free (27 000 with a saved game). While it runs: BB CML CST PT UN CKN SB CR (about 1 420 numbers), GH (1 × 300), OB (14 × 2), the variables NW NB |
 | Data file (optional) | `CHESS.d47` (4.7 KB; `build/CHESS.d47`, in the firmware's `PROGRAMS` folder next to CHESS47) into the calculator's `DATA` folder: the start about 2 s faster (v0.12.0); the C47 / R47 only |
 | At the end (0) | your stack and LASTx as before; R00-R19 untouched, R20-R99 cleared; the game kept for the next start (the variables CHN, GH, TW, TB, TOF); the other matrices, TK, HF (where the figurines of the move list stand) and the knight words NW NB deleted; CHF deleted (v0.13.0), TC (the time control) only when it is not 5+10; WSIZE 64, your integer mode back, GRMOD 0, GRFNT 20 |
 
@@ -176,14 +181,14 @@ random games (castling included).
   before it, and the board's is the default:
   - BB (1 × 120), the board: the 10 × 12 mailbox (a1 = 22 … h8 = 99, the border 8). A piece is 1-6 (pawn, knight,
     bishop, rook, queen, king), positive for white and negative for black. A move is from × 1000 + to;
-  - ML (3 × 120), the move lists (the root, the replies, the moves played);
-  - ST (1 × 18), the state (the killer move, the Chess960 squares, level 3's search);
+  - CML (3 × 120), the move lists (the root, the replies, the moves played);
+  - CST (1 × 18), the state (the killer move, the Chess960 squares, level 3's search);
   - PT (7 × 78), the score table: white's value of each piece on each square (material + a piece-square table), row
     1 the empty piece's zeros, column the square - 21. The piece-square values are the same on both wings, so
     black's table is white's turned round: value(-t, s) = -value(t, 121 - s), read at the column 39.5 + c (s - 60.5)
     for the colour c = ±1. Each move updates SC from three or four lookups, and SC is never recomputed;
   - UN (3 × 6), the undo data of each ply;
-  - KN, SB, CR (1 × 120 each), the knight masks, the bit of each square (below) and the masks of the castling rights.
+  - CKN, SB, CR (1 × 120 each), the knight masks, the bit of each square (below) and the masks of the castling rights.
 - **The search:** 2 plies with alpha-beta cuts. The moves come out of the generator ordered: the captures by the
   value taken, queen first (an insertion as they are added), then the others. A move that lets the king be taken
   scores about -20000, so the search never chooses one. A checking move after which the other side has no legal
@@ -205,7 +210,7 @@ random games (castling included).
     (WSIZE 32); the keys of the game find the threefold repetition: the record GH holds key × 100 000 + move in one
     number a ply (one row; a saved game of v0.6.0, two rows, is read the same way and written again as it is replayed);
   - the knights of each side are a 64-bit word (NW, NB: bit 8 (rank - 1) + file - 1), kept by every move and its
-    take-back with `XOR`; "is this square attacked by a knight" is one `AND` with the square's knight mask (the matrix KN)
+    take-back with `XOR`; "is this square attacked by a knight" is one `AND` with the square's knight mask (the matrix CKN)
     instead of eight probes.
 - **The other matrices:** the game record GH (and in the Free42 build the drawn glyphs GL), the opening book OB (five book moves to a number).
 - **The build** writes out the macros of the source (`DEF :NAME:` … `ENDDEF`, used with `USE :NAME:`) where they are
@@ -309,7 +314,7 @@ glyphs have no rows below the base line, the letters 4).
 | `tools/build_p47.py` | on your computer with rejig: `build/p47/CHESS47.p47` from the forum file (`--validate=r47`), checked byte for byte against the plain listing's |
 | `python/layout.py` | the board's place, the piece glyphs, the crazy face (the build writes their words into the program) |
 | `python/book.py` | the opening book (the build writes it into the matrix OB) |
-| `build/CHESS.d47`, `tests/test_d47.py` | the tables PT KN SB OB and their check number CHD for `IMPORTr` (written by `tools/build_chess47.py` from the program's start in the simulator); the test: the same games with and without the file, and with a file of another version |
+| `build/CHESS.d47`, `tests/test_d47.py` | the tables PT CKN SB OB and their check number CHD for `IMPORTr` (written by `tools/build_chess47.py` from the program's start in the simulator); the test: the same games with and without the file, and with a file of another version |
 | `tools/elo47.py` | the rating: CHESS47's engine (the twin: the calculator's moves) against Stockfish at fixed strengths (UCI_Elo), refereed by python-chess; the rating by maximum likelihood with its 95 % interval, `docs/ELO.md` and the games in `docs/ELO_games.pgn` |
 | `tools/speed47.py` | level 3's answers a second on the C47 (the simulator and `python/time47.py`): the budgets of levels 3, 4, 5 in `tools/elo47.py` |
 | `tools/match47.py` | matches in the simulator against a python-chess player, written to `docs/MATCHES.md` |

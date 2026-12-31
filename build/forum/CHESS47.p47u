@@ -1,6 +1,6 @@
 @ Index:   Chess against the calculator, with clocks and Chess960
 @ Author:  Victor Valdes
-@ Version: 0.13.2
+@ Version: 0.13.3
 @ Source:  https://github.com/valdesvj/chess47
 @ Tested:  played on Victor's C47 (v0.10); every version in the C47 simulator (python/c47sim.py):
 @ Tested:  tests/test_chess47.py checks the moves, scores and choices of the search against python/chess47ref.py
@@ -15,7 +15,7 @@
 @ stalemate, draw by repetition or by too little material), opens from a small book of known openings and then
 @ searches up to three moves ahead. It plays with a chess clock, can play against itself, and plays Chess960 too.
 @
-@ The pieces are the firmware's own chess glyphs. 7 289 steps, about 21 KB; it needs 31.8 KB of free memory to
+@ The pieces are the firmware's own chess glyphs. 7 292 steps, about 21 KB; it needs 31.8 KB of free memory to
 @ start. It needs a C47 / R47 firmware from 20 Dec 2026 on (VERS in a program, the chess glyphs). A Free42 / DM42
 @ version is in the repository (Source, below).
 @
@@ -56,7 +56,7 @@
 @
 @ ---- What it changes on your calculator ----
 @ Your stack and LASTx are given back at the end. Registers R00-R19 are not touched; R20-R99 are used and cleared
-@ at the end. While it runs it makes the matrices BB ML ST PT UN KN SB CR GH OB and the variables TK TW TB TOF
+@ at the end. While it runs it makes the matrices BB CML CST PT UN CKN SB CR GH OB and the variables TK TW TB TOF
 @ HF NW NB CHF; at the end it deletes them, except the saved game: the variable CHN with GH, TW, TB and TOF (they
 @ stay until the game is over or you start a new one). The variable TC stays while the time control is not 5+10. DATA/CHESS.d47 is only read. It works with short integers in UNSIGN mode and gives you
 @ back your own integer mode, then sets WSIZE 64, GRMOD 0 and GRFNT 20.
@@ -68,7 +68,7 @@
 @ VERS. The '@' lines and the comments after ';' in this file are not compiled: the .p47 contains only the steps.
 @
 @ ---- Technical notes (from the commented source) ----
-@ CHESS47 v0.13.2 - Chess 47: a chess engine for the C47 / R47 (and the DM42n with the C47 firmware)
+@ CHESS47 v0.13.3 - Chess 47: a chess engine for the C47 / R47 (and the DM42n with the C47 firmware)
 @ You play the white pieces against the C47 (+ hands your side to the C47: it plays the side to move).
 @ The rules: every legal move, castling (not out of, through or into check), en passant, promotion (always to a
 @ queen); check, checkmate and stalemate; draws by repetition and by material (no 50-move rule).
@@ -78,9 +78,9 @@
 @ table PT (white's values, row t + PT, column s - PC; black's are white's turned round: the macros :PTW: :PTX:).
 @ Small matrices, each its own (python/layout.py MATS): the firmware copies the whole indexed matrix at every
 @ element command (LOCT47 v0.2: RCLEL 550 us on 1 x 120, 5 000 on 14 x 120), so the board is BB
-@ (indexed by default), ML the move lists (rows 1-3: the root, the replies, the moves played), ST the state (1 x 20:
+@ (indexed by default), CML the move lists (rows 1-3: the root, the replies, the moves played), CST the state (1 x 20:
 @ the killer move, its piece and target, the king's and the castling rooks' first squares, the Chess960 number + 1,
-@ level 3's search), PT (7 x 78, row 1 the empty piece's zeros), UN the undo data (3 x 6, the row the ply), KN the
+@ level 3's search), PT (7 x 78, row 1 the empty piece's zeros), UN the undo data (3 x 6, the row the ply), CKN the
 @ knight masks, SB the square bits, CR the masks of the castling rights (1 x 120). Each STOIJ on one of them has its
 @ INDEX before it (INDEX sets I = J = 1). The search: 2 plies (level 2) or 1, alpha-beta cuts, the captures first, the killer move (the reply
 @ that refuted the last root move) tried first; python/chess47ref.py is the same algorithm in Python (the tests
@@ -114,7 +114,7 @@
 @ R23 SC, R24 R25 the white and black king's squares, R26 the level, R27 your side, R28 the cursor, R29 the
 @ square picked (0 none); R30-R39 the move generator (R30 the square, R31 its piece x its colour, R32 the colour,
 @ R33 the target, R34 the direction, R35 R36 the first and the end offset register, R37 the moves, R38 the row
-@ of ML, R39 1 with castling); R40-R49 make / unmake (R40 the move, R41 from, R42 to, R43 the piece, R44 the
+@ of CML, R39 1 with castling); R40-R49 make / unmake (R40 the move, R41 from, R42 to, R43 the piece, R44 the
 @ piece taken, R45 its colour, R46 the ply: the row of UN, R47 1 en passant / 2 castling / 3 Chess960's castling,
 @ R48 R49 work);
 @ R50-R56 attacked? (R50 the square, R51 the colour of the attackers, R52 the target, R53 the direction, R54 its
@@ -141,11 +141,11 @@ STO R.08
 @ again. Too little: a message, a key, BD GL OB deleted, your stack back, the end ("RAM is full" avoided) ----
 0
 STO "BB"
-STO "ML"
-STO "ST"
+STO "CML"
+STO "CST"
 STO "PT"
 STO "UN"
-STO "KN"
+STO "CKN"
 STO "SB"
 STO "CR"
 STO "OB"
@@ -214,11 +214,11 @@ IF 01
   WHILE 01
   ENDDO 01
   DELITM "BB"
-  DELITM "ML"
-  DELITM "ST"
+  DELITM "CML"
+  DELITM "CST"
   DELITM "PT"
   DELITM "UN"
-  DELITM "KN"
+  DELITM "CKN"
   DELITM "SB"
   DELITM "CR"
   DELITM "OB"
@@ -337,11 +337,11 @@ R-CLR
 0
 STO 99
 DELITM "BB"
-DELITM "ML"
-DELITM "ST"
+DELITM "CML"
+DELITM "CST"
 DELITM "PT"
 DELITM "UN"
-DELITM "KN"
+DELITM "CKN"
 DELITM "SB"
 DELITM "CR"
 DELITM "OB"
@@ -381,7 +381,7 @@ RTN
 @ 3 each move valued at once (LBL :QEVAL:, LBL :CEVAL:) until the cut R70 (the other modes set R70 = 0), the squares
 @ from the colour's own side (black: 99 down to 22; R99 the step +1 / -1: the order of the replies does not change
 @ the answer, and the pieces that can reply are reached first). Into
-@ the row R38 of ML: the captures from
+@ the row R38 of CML: the captures from
 @ column 1 (R37 of them, by the value taken: LBL :ADD:), the others from column 120 down (R72 of them); LBL :MLK:
 @ takes the k-th in that order.
 @ The squares 22-99 in order, counted down by DSE 31 (up: 78 to 1, the square 100 - R31; down: 99.021, the square
@@ -611,7 +611,7 @@ ENDIF 12
 RTN
 @
 @ ---- LBL :ADD: the move R30 -> R33 (the matrix index already on (1, R33): every caller has read the target)
-@ into the row R38 of ML. A quiet move (the target empty) at the column
+@ into the row R38 of CML. A quiet move (the target empty) at the column
 @ 121 - R72 (R72 + 1); a capture: the code (the value of the piece taken) x 100000 + the move, put in the captures
 @ (columns 1 - R37) after those that take as much or more (an insertion: the ones that take less move one
 @ column on): the captures by the piece taken, queen first, else in the order generated (MVV). At most 118 a ply.
@@ -652,7 +652,7 @@ IF 20
   RCL 38
   121
   RCL- 72
-  INDEX "ML"
+  INDEX "CML"
   STO J
   X<>Y
   STO I
@@ -713,7 +713,7 @@ DO 07
     RCL 49
     1
     -
-    INDEX "ML"
+    INDEX "CML"
     STO J
     X<>Y
     STO I
@@ -731,7 +731,7 @@ DO 07
     IF 27
       RCL 38
       RCL 49
-      INDEX "ML"
+      INDEX "CML"
       STO J
       X<>Y
       STO I
@@ -752,7 +752,7 @@ WHILE 07
 ENDDO 07
 RCL 38
 RCL 49
-INDEX "ML"
+INDEX "CML"
 STO J
 X<>Y
 STO I
@@ -763,7 +763,7 @@ STOEL
 STO+ 37
 RTN
 @
-@ ---- LBL :MLK: Z = a row of ML, Y = its captures, X = k: X = its k-th move (the captures, then the others
+@ ---- LBL :MLK: Z = a row of CML, Y = its captures, X = k: X = its k-th move (the captures, then the others
 @ from column 120 down; a capture's code without its value) ----
 LBL 03                          ; :MLK:
 X>Y?
@@ -775,7 +775,7 @@ ELSE 28
   X<>Y
   DROP
 ENDIF 28
-INDEX "ML"
+INDEX "CML"
 STO J
 X<>Y
 STO I
@@ -832,12 +832,12 @@ WHILE 08
 ENDDO 08
 RTN
 @
-@ ---- LBL :GCAST: castling from the king's home square (BD (ST, 4) for white, + 70 for black): short with the bit
-@ 1 - c of R22 (the rook BD (ST, 5)), long with the bit 2 - c (the rook BD (ST, 6)); R49 the back rank's a square ----
+@ ---- LBL :GCAST: castling from the king's home square (BD (CST, 4) for white, + 70 for black): short with the bit
+@ 1 - c of R22 (the rook BD (CST, 5)), long with the bit 2 - c (the rook BD (CST, 6)); R49 the back rank's a square ----
 LBL 06                          ; :GCAST:
-1                               ; row ST
+1                               ; row CST
 4
-INDEX "ST"
+INDEX "CST"
 STO J
 RCLEL
 35
@@ -892,9 +892,9 @@ STO 42
 STO 43
 DROP
 LBL 09                          ; :CROOK:
-1                               ; row ST
+1                               ; row CST
 X<>Y
-INDEX "ST"
+INDEX "CST"
 STO J
 RCLEL
 35
@@ -910,7 +910,7 @@ RTN
 @ ---- LBL :CAST: castling with the rook R41 (FIDE, Chess960 too): the rook there; every square between the king
 @ R30, the rook and their targets R42 R43 empty but those two (R44 R45 the first and last); the king's squares to
 @ its target not attacked (LBL :ATTC:, the rook lifted for the time of the test; R47 how many). The move: the king
-@ to its target (normal chess), or onto its rook (Chess960: BD (ST, 7) not 0), a quiet move (LBL :ADDC:) ----
+@ to its target (normal chess), or onto its rook (Chess960: BD (CST, 7) not 0), a quiet move (LBL :ADDC:) ----
 LBL 10                          ; :CAST:
 1
 RCL 41
@@ -1018,9 +1018,9 @@ STOEL
 RCL 47
 X≠0?
 RTN
-1                               ; row ST
+1                               ; row CST
 7
-INDEX "ST"
+INDEX "CST"
 STO J
 RCLEL
 X≠0?
@@ -1031,14 +1031,14 @@ ELSE 31
 ENDIF 31
 STO 33
 @
-@ ---- (was LBL :ADDC:) the quiet move R30 -> R33 into the row R38 of ML (as LBL :ADD:: castling, onto its own rook in
+@ ---- (was LBL :ADDC:) the quiet move R30 -> R33 into the row R38 of CML (as LBL :ADD:: castling, onto its own rook in
 @ Chess960, is not a capture) ----
 1
 STO+ 72
 RCL 38
 121
 RCL- 72
-INDEX "ML"
+INDEX "CML"
 STO J
 X<>Y
 STO I
@@ -1051,7 +1051,7 @@ STOEL
 RTN
 @
 @ ---- LBL :ATT: is R50 attacked by the colour R51? R55 = 1 / 0. A pawn of R51 at R50 - 9 c or - 11 c; a knight:
-@ the knight's squares of R50 (a 64-bit mask, row KN of BD) AND the knights of R51 (NW or NB, a 64-bit word: one
+@ the knight's squares of R50 (a 64-bit mask, row CKN of BD) AND the knights of R51 (NW or NB, a 64-bit word: one
 @ bit a square, kept by LBL :NUPD:) not 0; along each direction to the first piece: a queen (5 c), a bishop (3 c) on a diagonal
 @ (R88-R91) or a rook (4 c) on a line (R92-R95), or the king (6 c) when it is the first square ----
 LBL 11                          ; :ATT:
@@ -1081,9 +1081,9 @@ RCLEL
 RCL 51
 X=Y?
 RTN
-1                               ; row KN
+1                               ; row CKN
 RCL 50
-INDEX "KN"
+INDEX "CKN"
 STO J
 RCLEL
 SINT
@@ -1827,7 +1827,7 @@ RCL 41
 STO 49
 RTN
 @
-@ ---- the macro :BUDG: level 3's budget from the level R26 into ST (1, 18), tenths of a second: 600 x
+@ ---- the macro :BUDG: level 3's budget from the level R26 into CST (1, 18), tenths of a second: 600 x
 @ 3^(level - 3): level 3 60 s, 4 3 min, 5 9 min (levels 4 and 5: level 3 with more time; below 3 not used) ----
 @ ---- the macro :CRSQ: (was LBL :CRSQ:, inlined in MAKE) X = a square: a move from or to it keeps the castling rights
 @ of its mask (row CR of BD, LBL :CSQ:: 15, the kings' and rooks' first squares less their rights) (AND) ----
@@ -1958,18 +1958,18 @@ STO 20
 RTN
 @ ======== the search ========
 @ ---- LBL :THINK: the best move of the side to move at the level R26: R62 (0 none), its value R61 (below
-@ -10000: no legal move). The root moves (castling too) in the row 1 of ML, in its order (the captures by the
+@ -10000: no legal move). The root moves (castling too) in the row 1 of CML, in its order (the captures by the
 @ value taken, then the others); level 1: LBL :LEGAL1:; level 2: a mate (LBL :MATEQ:) or the replies, and
 @ a reply that mates (LBL :MATE2:, a second pass only when the move found allows one: about 1 move in 100) ----
 LBL 21                          ; :THINK:
-1                               ; row ST
+1                               ; row CST
 19
-INDEX "ST"
+INDEX "CST"
 STO J
 0
 STOEL
 INDEX "BB"
-@ the passes (BD (ST, 19)): 0 level 2's plain search; then its move tested (2, LBL :MATE2:): when a reply mates
+@ the passes (BD (CST, 19)): 0 level 2's plain search; then its move tested (2, LBL :MATE2:): when a reply mates
 @ after it, 1: the root moves again, MATE2 for each one that would be the best so far
 DO 16
   RCL 20
@@ -1991,9 +1991,9 @@ DO 16
   STO 64
   X=0?
   RTN
-  1                             ; row ST
+  1                             ; row CST
   1
-  INDEX "ST"
+  INDEX "CST"
   STO J
   0
   STOEL
@@ -2046,12 +2046,12 @@ DO 16
     X<Y?
   WHILE 17
   ENDDO 17
-@   after the first pass at level 2 ((ST, 19) 0) with a move: can a reply mate after it (MATE2 with 2: R65 = -9500)?
+@   after the first pass at level 2 ((CST, 19) 0) with a move: can a reply mate after it (MATE2 with 2: R65 = -9500)?
   0
   STO 65
-  1                             ; row ST
+  1                             ; row CST
   19
-  INDEX "ST"
+  INDEX "CST"
   STO J
   RCLEL
   INDEX "BB"
@@ -2074,17 +2074,17 @@ DO 16
     1
     STO 46
     XEQ 13                      ; -> :MAKE:
-    1                           ; row ST
+    1                           ; row CST
     19
-    INDEX "ST"
+    INDEX "CST"
     STO J
     2
     STOEL
     INDEX "BB"
     XEQ 33                      ; -> :MATE2:
-    1                           ; row ST
+    1                           ; row CST
     19
-    INDEX "ST"
+    INDEX "CST"
     STO J
     0
     STOEL
@@ -2099,9 +2099,9 @@ DO 16
   -9500
   X=Y?
 WHILE 16
-  1                             ; row ST
+  1                             ; row CST
   19
-  INDEX "ST"
+  INDEX "CST"
   STO J
   1
   STOEL
@@ -2109,10 +2109,10 @@ WHILE 16
 ENDDO 16
 RTN
 @
-@ ---- LBL :THINK3: level 3, after level 2 (R62 its move, R61 its value; both kept in BD (ST, 12) and (ST, 16)): the
+@ ---- LBL :THINK3: level 3, after level 2 (R62 its move, R61 its value; both kept in BD (CST, 12) and (CST, 16)): the
 @ root moves again, level 2's first (LBL :ROOT3: each: MAKE, MATEQ or REPLY3, UNMK, the best), until the time
 @ budget (LBL :TIME3:, 60 s from here, the C47's clock does not run) runs out: then the best of the root moves done,
-@ or level 2's move when not even the first is done. R29 (0 while the C47 searches; kept in (ST, 14)) is the best
+@ or level 2's move when not even the first is done. R29 (0 while the C47 searches; kept in (CST, 14)) is the best
 @ answer of level 3. As python/chess47ref.py search(3) when the time is enough ----
 LBL 22                          ; :THINK3:
 INDEX "BB"
@@ -2124,45 +2124,45 @@ RCL 61
 28000
 X≤Y?
 RTN
-1                               ; row ST
+1                               ; row CST
 12
-INDEX "ST"
+INDEX "CST"
 STO J
 RCL 62
 STOEL
-1                               ; row ST
+1                               ; row CST
 16
-INDEX "ST"
+INDEX "CST"
 STO J
 RCL 61
 STOEL
-1                               ; row ST
+1                               ; row CST
 14
-INDEX "ST"
+INDEX "CST"
 STO J
 RCL 29
 STOEL
-1                               ; row ST
+1                               ; row CST
 15
-INDEX "ST"
+INDEX "CST"
 STO J
 TICKS
 STOEL
-1                               ; row ST
+1                               ; row CST
 13
-INDEX "ST"
+INDEX "CST"
 STO J
 0
 STOEL
-1                               ; row ST
+1                               ; row CST
 8
-INDEX "ST"
+INDEX "CST"
 STO J
 0
 STOEL
-1                               ; row ST
+1                               ; row CST
 1
-INDEX "ST"
+INDEX "CST"
 STO J
 0
 STOEL
@@ -2189,9 +2189,9 @@ DO 18
   RCL 63
   X=0?
   IF 56
-    1                           ; row ST
+    1                           ; row CST
     12
-    INDEX "ST"
+    INDEX "CST"
     STO J
     RCLEL
     STO 40
@@ -2202,9 +2202,9 @@ DO 18
     RCL 63
     XEQ 03                      ; -> :MLK:
     STO 40
-    1                           ; row ST
+    1                           ; row CST
     12
-    INDEX "ST"
+    INDEX "CST"
     STO J
     RCLEL
     RCL 40
@@ -2236,33 +2236,33 @@ ENDDO 18
 RCL 62
 X=0?
 IF 58
-  1                             ; row ST
+  1                             ; row CST
   12
-  INDEX "ST"
+  INDEX "CST"
   STO J
   RCLEL
   STO 62
-  1                             ; row ST
+  1                             ; row CST
   16
-  INDEX "ST"
+  INDEX "CST"
   STO J
   RCLEL
   STO 61
 ENDIF 58
-1                               ; row ST
+1                               ; row CST
 14
-INDEX "ST"
+INDEX "CST"
 STO J
 RCLEL
 STO 29
 RTN
 @
-@ ---- LBL :TIME3: X = 1 when level 3's time is over (R47 the tenths since BD (ST, 15), not below the budget (ST, 18):
-@ 600, 60 s; the flag (ST, 13) keeps it) or a key was pressed (move now, the best root move so far) ----
+@ ---- LBL :TIME3: X = 1 when level 3's time is over (R47 the tenths since BD (CST, 15), not below the budget (CST, 18):
+@ 600, 60 s; the flag (CST, 13) keeps it) or a key was pressed (move now, the best root move so far) ----
 LBL 23                          ; :TIME3:
-1                               ; row ST
+1                               ; row CST
 13
-INDEX "ST"
+INDEX "CST"
 STO J
 RCLEL
 X≠0?
@@ -2276,17 +2276,17 @@ RCL 47
 1000000000
 ×
 STO 47
-1                               ; row ST
+1                               ; row CST
 15
-INDEX "ST"
+INDEX "CST"
 STO J
 TICKS
 RCLEL
 -
 STO+ 47
-1                               ; row ST
+1                               ; row CST
 18
-INDEX "ST"
+INDEX "CST"
 STO J
 RCLEL
 RCL 47
@@ -2295,9 +2295,9 @@ IF 59
   0
   RTN
 ENDIF 59
-1                               ; row ST
+1                               ; row CST
 13
-INDEX "ST"
+INDEX "CST"
 STO J
 1
 STOEL
@@ -2332,8 +2332,8 @@ IF 61
 ENDIF 61
 RTN
 @
-@ ---- LBL :REPLY3: the replies of the other side (no castling) in a list (row 3 of ML: R69 captures, R67 moves, R66
-@ the one valued), the killer first (LBL :KOK:; the flag (ST, 17) skips it in the list), each played and answered
+@ ---- LBL :REPLY3: the replies of the other side (no castling) in a list (row 3 of CML: R69 captures, R67 moves, R66
+@ the one valued), the killer first (LBL :KOK:; the flag (CST, 17) skips it in the list), each played and answered
 @ (LBL :R3ONE:); R65 the least, stopped when not above the best root move R61 (the cut) or when the time is over ----
 LBL 25                          ; :REPLY3:
 RCL 60
@@ -2359,9 +2359,9 @@ ENDIF 62
 STO 65
 0
 STO 66
-1                               ; row ST
+1                               ; row CST
 17
-INDEX "ST"
+INDEX "CST"
 STO J
 0
 STOEL
@@ -2369,9 +2369,9 @@ STOEL
 XEQ 43                          ; -> :KOK:
 X≠0?
 IF 63
-  1                             ; row ST
+  1                             ; row CST
   17
-  INDEX "ST"
+  INDEX "CST"
   STO J
   1
   STOEL
@@ -2390,17 +2390,17 @@ DO 19
   RCL 66
   XEQ 03                        ; -> :MLK:
   STO 40
-  1                             ; row ST
+  1                             ; row CST
   1
-  INDEX "ST"
+  INDEX "CST"
   STO J
   RCLEL
   RCL 40
   X=Y?
   IF 64
-    1                           ; row ST
+    1                           ; row CST
     17
-    INDEX "ST"
+    INDEX "CST"
     STO J
     RCLEL
   ELSE 64
@@ -2673,18 +2673,18 @@ STO 65
 1
 RTN
 @
-@ ---- LBL :MATE2: level 2 ((ST, 19) not 0: the second pass of LBL :THINK:, or its move tested), after REPLY,
+@ ---- LBL :MATE2: level 2 ((CST, 19) not 0: the second pass of LBL :THINK:, or its move tested), after REPLY,
 @ for a root move that would be the best so far (R65 > R61; not a mate of MATEQ, 29000; not a move that loses the
 @ king, -10000 or less): can a reply mate? REPLY values the replies
 @ without playing them, so a mate looked like a pawn won (1. e4 c6 2. Qh5 d5 3. e5 Nd7 4. e6 Nc5?? 5. Qxf7#). The
-@ replies (no castling) in the row 2 of ML (BD (ST, 20) = the one tested x 1000000 + captures x 1000 + all): one that
+@ replies (no castling) in the row 2 of CML (BD (CST, 20) = the one tested x 1000000 + captures x 1000 + all): one that
 @ may check (the lines from the king, then an attack test with the piece on its target) is played at ply 2: it checks the king of R60 (LBL :KATT:), it is legal (its own king not attacked) and R60
-@ has no legal move (LBL :ANYMV:): a mate, R65 = -9500 (above a move that loses the king, -10000 or less, never chosen; below any material; R71 = 1: R65 and (ST, 20) changed by arithmetic, the C47 allows
+@ has no legal move (LBL :ANYMV:): a mate, R65 = -9500 (above a move that loses the king, -10000 or less, never chosen; below any material; R71 = 1: R65 and (CST, 20) changed by arithmetic, the C47 allows
 @ 255 IF a program). R40 the root move again at the end (row 1, R63) ----
 LBL 33                          ; :MATE2:
-1                               ; row ST
+1                               ; row CST
 19
-INDEX "ST"
+INDEX "CST"
 STO J
 RCLEL
 INDEX "BB"
@@ -2715,26 +2715,26 @@ RCL 37
 RCL+ 37
 RCL+ 72
 STO 71
-1                               ; row ST
+1                               ; row CST
 20
-INDEX "ST"
+INDEX "CST"
 STO J
 RCL 71
 STOEL
 INDEX "BB"
 DO 20
-  1                             ; row ST
+  1                             ; row CST
   20
-  INDEX "ST"
+  INDEX "CST"
   STO J
   RCLEL
   INDEX "BB"
   1000000
   +
   STO 71
-  1                             ; row ST
+  1                             ; row CST
   20
-  INDEX "ST"
+  INDEX "CST"
   STO J
   RCL 71
   STOEL
@@ -2891,9 +2891,9 @@ WHILE 20
       +
       RCL× 71
       STO- 65
-      1                         ; row ST
+      1                         ; row CST
       20
-      INDEX "ST"
+      INDEX "CST"
       STO J
       RCLEL
       INDEX "BB"
@@ -2901,9 +2901,9 @@ WHILE 20
       RCL× 71
       +
       STO 71
-      1                         ; row ST
+      1                         ; row CST
       20
-      INDEX "ST"
+      INDEX "CST"
       STO J
       RCL 71
       STOEL
@@ -3023,9 +3023,9 @@ IF 85
 ENDIF 85
 RTN
 @
-@ ---- LBL :KSET: the reply R30 -> R33 (R40) cut the root move: it is the killer, BD (ST, 1), with its piece (ST, 2) and
-@ what sits on its target (ST, 3) (the empty piece's row has no column 1-17); LBL :AKSET: the answer that cut a
-@ reply (level 3), BD (ST, 8-10) (R48 the first column) ----
+@ ---- LBL :KSET: the reply R30 -> R33 (R40) cut the root move: it is the killer, BD (CST, 1), with its piece (CST, 2) and
+@ what sits on its target (CST, 3) (the empty piece's row has no column 1-17); LBL :AKSET: the answer that cut a
+@ reply (level 3), BD (CST, 8-10) (R48 the first column) ----
 LBL 38                          ; :AKSET:
 8
 GTO 40                          ; -> :KSET0:
@@ -3033,9 +3033,9 @@ LBL 39                          ; :KSET:
 1
 LBL 40                          ; :KSET0:
 STO 48
-1                               ; row ST
+1                               ; row CST
 X<>Y
-INDEX "ST"
+INDEX "CST"
 STO J
 RCL 30
 1000
@@ -3048,11 +3048,11 @@ INDEX "BB"
 STO J
 RCLEL
 STO 47
-1                               ; row ST
+1                               ; row CST
 RCL 48
 1
 +
-INDEX "ST"
+INDEX "CST"
 STO J
 RCL 47
 STOEL
@@ -3062,11 +3062,11 @@ INDEX "BB"
 STO J
 RCLEL
 STO 47
-1                               ; row ST
+1                               ; row CST
 RCL 48
 2
 +
-INDEX "ST"
+INDEX "CST"
 STO J
 RCL 47
 STOEL
@@ -3102,15 +3102,15 @@ ELSE 87
 ENDIF 87
 RTN
 @
-@ ---- LBL :KOK: X = the first column c of a killer in row ST of BD (1 or 8): X = 1 when it is still a move of this
+@ ---- LBL :KOK: X = the first column c of a killer in row CST of BD (1 or 8): X = 1 when it is still a move of this
 @ position, else 0: its piece on its square (column c + 1), its target as it was (c + 2), the squares between empty
 @ for a bishop, rook, queen or a pawn's two steps (R47 the step), never en passant (python/chess47ref.py
 @ killer_ok); R40 the move, R30 R33 from and to, R43 the piece, R44 what sits on the target ----
 LBL 43                          ; :KOK:
 STO 48
-1                               ; row ST
+1                               ; row CST
 X<>Y
-INDEX "ST"
+INDEX "CST"
 STO J
 RCLEL
 X=0?
@@ -3130,11 +3130,11 @@ INDEX "BB"
 STO J
 RCLEL
 STO 43
-1                               ; row ST
+1                               ; row CST
 RCL 48
 1
 +
-INDEX "ST"
+INDEX "CST"
 STO J
 RCLEL
 RCL 43
@@ -3149,11 +3149,11 @@ INDEX "BB"
 STO J
 RCLEL
 STO 44
-1                               ; row ST
+1                               ; row CST
 RCL 48
 2
 +
-INDEX "ST"
+INDEX "CST"
 STO J
 RCLEL
 RCL 44
@@ -3445,7 +3445,7 @@ RCL× 45
 STO× 71
 RTN
 @ ======== the game ========
-@ ---- LBL :ANYMV: does the side to move have a legal move? X = 1 / 0 (the moves in the row 3 of ML, each
+@ ---- LBL :ANYMV: does the side to move have a legal move? X = 1 / 0 (the moves in the row 3 of CML, each
 @ played at the ply 3 and taken back until one does not leave the king attacked; R66 R67 R69 R71) ----
 LBL 46                          ; :ANYMV:
 RCL 20
@@ -3615,9 +3615,9 @@ IF 111
   MOD
   STO 26
 @   (macro :BUDG:)
-  1                             ; row ST
+  1                             ; row CST
   18
-  INDEX "ST"
+  INDEX "CST"
   STO J
   3
   RCL 26
@@ -3719,11 +3719,11 @@ RTN
 @ status line; ÷ again: a random one (RAN#); another key: back. 0-959 (518 is normal chess): CHN with it, then
 @ INIT (the level and your side kept). R65 the digit of the key (the keypad: rows 5-7 7-9 4-6 1-3, 82 the 0) ----
 LBL 52                          ; :ASK960:
-@ in a Chess960 game (BD (ST, 7) not 0) ÷ goes back to normal chess: a new game, as 7 (LBL :NEWG:)
+@ in a Chess960 game (BD (CST, 7) not 0) ÷ goes back to normal chess: a new game, as 7 (LBL :NEWG:)
 INDEX "BB"
-1                               ; row ST
+1                               ; row CST
 7
-INDEX "ST"
+INDEX "CST"
 STO J
 DROP
 DROP
@@ -4080,9 +4080,9 @@ ELSE 132
     XEQ 21                      ; -> :THINK:
 @     levels 3-5: their time (the macro :BUDG:), not more than what is left to the deadline TBG (LBL :LIFE: moves TK)
 @     (macro :BUDG:)
-    1                           ; row ST
+    1                           ; row CST
     18
-    INDEX "ST"
+    INDEX "CST"
     STO J
     3
     RCL 26
@@ -4097,9 +4097,9 @@ ELSE 132
     TICKS
     -
     STO 49
-    1                           ; row ST
+    1                           ; row CST
     18
-    INDEX "ST"
+    INDEX "CST"
     STO J
     RCLEL
     RCL 49
@@ -5397,9 +5397,9 @@ ATEXT Z
 STO 48
 DROP
 INDEX "BB"
-1                               ; row ST
+1                               ; row CST
 7
-INDEX "ST"
+INDEX "CST"
 STO J
 RCLEL
 X≠0?
@@ -6751,7 +6751,7 @@ DROP
 ATEXT Z
 @ the matrices: an old one is freed first (0 STO). A stop (an error, EXIT) leaves them; made again over them
 @ they needed twice the memory: "Not enough memory for such a matrix", and no restart until CLVall
-@ CHD: the check number of CHESS.d47 when its tables (PT KN SB OB) were loaded, else 0 (deleted after LBL :PSTALL:)
+@ CHD: the check number of CHESS.d47 when its tables (PT CKN SB OB) were loaded, else 0 (deleted after LBL :PSTALL:)
 0
 STO "CHD"
 DROP
@@ -6760,21 +6760,26 @@ X=0?
 IF 232
   0
   STO "BB"
-  STO "ML"
-  STO "ST"
+  STO "CML"
+  STO "CST"
   STO "PT"
   STO "UN"
-  STO "KN"
+  STO "CKN"
   STO "SB"
   STO "CR"
   DROP
-@   the tables PT KN SB OB and CHD from DATA/CHESS.d47 (made by tools/build_chess47.py; in the firmware's PROGRAMS folder and the release zip): about
+@   the tables PT CKN SB OB and CHD from DATA/CHESS.d47 (made by tools/build_chess47.py; in the firmware's PROGRAMS folder and the release zip): about
 @   2.8 s less at the start. No file: the error ignored (IGN1ER), and they are made as before
   SF 'IGN1ER'
   "CHESS"
   IMPORTr
   CF 'IGN1ER'
   DROP
+@   an older CHESS.d47 brings the knights' table as KN, the name before CKN: deleted, as Almanac 47 uses that
+@   name too (no KN: the error ignored)
+  SF 'IGN1ER'
+  DELITM "KN"
+  CF 'IGN1ER'
 @   the matrices of the game, each its own (python/layout.py MATS): an element command copies the whole indexed
 @   matrix (the firmware), so small matrices are fast ones (LOCT47 v0.2: RCLEL 550 us on 1 x 120, 5 000 on 14 x 120)
   1                             ; row BBR
@@ -6782,15 +6787,15 @@ IF 232
   NEWMAT
   STO "BB"
   DROP
-  3                             ; row MLR
-  120                           ; row MLC
+  3                             ; row CMLR
+  120                           ; row CMLC
   NEWMAT
-  STO "ML"
+  STO "CML"
   DROP
-  1                             ; row STR
-  20                            ; row STC
+  1                             ; row CSTR
+  20                            ; row CSTC
   NEWMAT
-  STO "ST"
+  STO "CST"
   DROP
   3                             ; row UNR
   6                             ; row UNC
@@ -6802,16 +6807,16 @@ IF 232
   NEWMAT
   STO "CR"
   DROP
-@   no file, or one of another version (its CHD not this one's): PT KN SB new (freed first, as above), CHD 0
+@   no file, or one of another version (its CHD not this one's): PT CKN SB new (freed first, as above), CHD 0
   RCL "CHD"
 @   the check number of build/CHESS.d47 (written by the build)
-  4177302639
+  4188435876
   X≠Y?
   IF 233
     0
     STO "CHD"
     STO "PT"
-    STO "KN"
+    STO "CKN"
     STO "SB"
     DROP
     7                           ; row PTR
@@ -6819,10 +6824,10 @@ IF 232
     NEWMAT
     STO "PT"
     DROP
-    1                           ; row KNR
-    120                         ; row KNC
+    1                           ; row CKNR
+    120                         ; row CKNC
     NEWMAT
-    STO "KN"
+    STO "CKN"
     DROP
     1                           ; row SBR
     120                         ; row SBC
@@ -6833,21 +6838,21 @@ IF 232
   DROP
   DROP
 ELSE 232
-@   kept: the matrices written while playing made again (zeros): the move lists ML, the state ST, the undo data UN
+@   kept: the matrices written while playing made again (zeros): the move lists CML, the state CST, the undo data UN
   0
-  STO "ML"
-  STO "ST"
+  STO "CML"
+  STO "CST"
   STO "UN"
   DROP
-  3                             ; row MLR
-  120                           ; row MLC
+  3                             ; row CMLR
+  120                           ; row CMLC
   NEWMAT
-  STO "ML"
+  STO "CML"
   DROP
-  1                             ; row STR
-  20                            ; row STC
+  1                             ; row CSTR
+  20                            ; row CSTC
   NEWMAT
-  STO "ST"
+  STO "CST"
   DROP
   3                             ; row UNR
   6                             ; row UNC
@@ -6868,13 +6873,13 @@ IF 234
   DROP
 ENDIF 234
 INDEX "BB"
-@ the knights' masks KN and the book OB: from CHESS.d47 when CHD is not 0
+@ the knights' masks CKN and the book OB: from CHESS.d47 when CHD is not 0
 RCL "CHD"
 X=0?
 IF 235
   DROP
 @   the knights' masks of python/layout.py into row 21 of BD (written by the build)
-  INDEX "KN"
+  INDEX "CKN"
   1
   22
   STO J
@@ -7319,12 +7324,12 @@ IF 237
   MOD
   STO 26
 ENDIF 237
-@ Chess960: BD (ST, 7) = n + 1 (0: normal chess), the back ranks of the position n (LBL :BACK9:); the kings, the
+@ Chess960: BD (CST, 7) = n + 1 (0: normal chess), the back ranks of the position n (LBL :BACK9:); the kings, the
 @ castling rooks and the castling rights' masks (LBL :CSQ:)
 INDEX "BB"
-1                               ; row ST
+1                               ; row CST
 7
-INDEX "ST"
+INDEX "CST"
 STO J
 RCL "CHN"
 100000
@@ -7337,8 +7342,8 @@ STOEL
 X≠0?
 XEQ 95                          ; -> :BACK9:
 @
-@ ---- (was LBL :CSQ:) from white's back rank: the king's square (BD (ST, 4), R24; black's + 70, R25), the rook on its right
-@ (ST, 5: short castling) and on its left (ST, 6: long); the masks of the castling rights (row CR: 15, the white
+@ ---- (was LBL :CSQ:) from white's back rank: the king's square (BD (CST, 4), R24; black's + 70, R25), the rook on its right
+@ (CST, 5: short castling) and on its left (CST, 6: long); the masks of the castling rights (row CR: 15, the white
 @ king 1100#2, its rooks 1110#2 1101#2, black's 0011#2 1011#2 0111#2) for LBL :CRSQ: ----
 0
 STO 34
@@ -7355,9 +7360,9 @@ DO 48
   6
   X=Y?
   IF 238
-    1                           ; row ST
+    1                           ; row CST
     4
-    INDEX "ST"
+    INDEX "CST"
     STO J
     RCL 33
     STOEL
@@ -7375,9 +7380,9 @@ DO 48
     ELSE 240
       5
     ENDIF 240
-    1                           ; row ST
+    1                           ; row CST
     X<>Y
-    INDEX "ST"
+    INDEX "CST"
     STO J
     RCL 33
     STOEL
@@ -7403,9 +7408,9 @@ DO 49
   DSE 33
 WHILE 49
 ENDDO 49
-1                               ; row ST
+1                               ; row CST
 4
-INDEX "ST"
+INDEX "CST"
 STO J
 RCLEL
 STO 36
@@ -7413,15 +7418,15 @@ STO 24
 70
 +
 STO 25
-1                               ; row ST
+1                               ; row CST
 5
-INDEX "ST"
+INDEX "CST"
 STO J
 RCLEL
 STO 37
-1                               ; row ST
+1                               ; row CST
 6
-INDEX "ST"
+INDEX "CST"
 STO J
 RCLEL
 STO 38
@@ -7469,9 +7474,9 @@ STO J
 STOEL
 @ level 3's time budget, tenths of a second (from the level: the macro :BUDG:)
 @ (macro :BUDG:)
-1                               ; row ST
+1                               ; row CST
 18
-INDEX "ST"
+INDEX "CST"
 STO J
 3
 RCL 26

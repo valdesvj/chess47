@@ -333,15 +333,15 @@ if __name__ == '__main__':
 
 # The game's matrices (v0.8.0: BD split; the firmware copies the whole indexed matrix at every element command, so
 # small matrices are fast: LOCT47 v0.2, docs/DEVOPT.md). MATS: name -> (rows, columns). BB the board (the 10 x 12
-# mailbox, indexed by default), ML the move lists (rows 1-3: the root, the replies, the moves played), ST the state
+# mailbox, indexed by default), CML the move lists (rows 1-3: the root, the replies, the moves played), CST the state
 # (columns 1-20; v0.10.2: 19 20 level 2's mate test), PT white's values (row |p| + PT, the empty piece row 1 of zeros; column s - PC for the squares 22-99;
-# black's: white's turned round, CHESS47's macros :PTW: :PTX:), UN the undo data (row: the ply), KN the knights' masks,
+# black's: white's turned round, CHESS47's macros :PTW: :PTX:), UN the undo data (row: the ply), CKN the knights' masks,
 # SB the square bits, CR the masks of the castling rights (column: the square). The constants @NAME (BD, the rows and
 # offsets) and @XR @XC (the sizes) are filled in by tools/build_chess47.py.
-MATS = {'BB': (1, 120), 'ML': (3, 120), 'ST': (1, 20), 'PT': (7, 78), 'UN': (3, 6), 'KN': (1, 120), 'SB': (1, 120),
+MATS = {'BB': (1, 120), 'CML': (3, 120), 'CST': (1, 20), 'PT': (7, 78), 'UN': (3, 6), 'CKN': (1, 120), 'SB': (1, 120),
         'CR': (1, 120)}
-# v0.7.0: one matrix BD 14 x 120 (row 1 the board, 2-4 ML, 5 ST, 6-11 PT and UN, 12-14 KN SB CR).
-BD = {'ST': 1, 'PT': 1, 'UN': 0, 'KN': 1, 'SB': 1, 'CR': 1, 'PC': 21, 'PM': 39.5, 'PX': 79}
+# v0.7.0: one matrix BD 14 x 120 (row 1 the board, 2-4 CML, 5 CST, 6-11 PT and UN, 12-14 CKN SB CR).
+BD = {'CST': 1, 'PT': 1, 'UN': 0, 'CKN': 1, 'SB': 1, 'CR': 1, 'PC': 21, 'PM': 39.5, 'PX': 79}
 BD['UNP'] = BD['UN'] + 3                # the undo row of the played move (ply 3)
 # PM = 60.5 - PC: the column of PT for the square s and the colour c is PM + c (s - 60.5); PX = 121 - 2 PC: the other
 # colour's column for the same square is PX - (PM + c (s - 60.5))
@@ -350,11 +350,11 @@ GH_SIZE = 300                             # the game record GH (numbers: one row
 
 
 def knight_steps():
-    """The steps of the marker REM ==== KNIGHTS: the matrix KN, columns 22-99 in turn (STOSEQ, v0.8.1: 2 steps a
+    """The steps of the marker REM ==== KNIGHTS: the matrix CKN, columns 22-99 in turn (STOSEQ, v0.8.1: 2 steps a
     square, the border squares 0): the 64-bit mask of the squares a knight on s attacks (bit 8 (row - 2) + col - 1), as
-    a real (INDEX "KN" set here, "BB" again at the end); the program runs in UNSIGN, so bit 63 (h8) is a plain positive
+    a real (INDEX "CKN" set here, "BB" again at the end); the program runs in UNSIGN, so bit 63 (h8) is a plain positive
     value. (v0.8.0: 1 s STOIJ DROP DROP m STOEL DROP, 8 steps a square.)"""
-    out = ['INDEX "KN"', '1', '22', 'STO J']             # 1 in Y: STOIJ in the Free42 build
+    out = ['INDEX "CKN"', '1', '22', 'STO J']             # 1 in Y: STOIJ in the Free42 build
     for s in range(22, 100):
         r, f = (s - 1) // 10 - 2, (s - 1) % 10 - 1
         m = 0

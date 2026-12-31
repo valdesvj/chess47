@@ -3,12 +3,12 @@
 Chess against your C47 (or R47, or a DM42n with the C47 firmware): the board on the screen, the pieces moved with
 the number keys, all the rules of chess, a chess clock with the tournament time controls (or none), two players or
 the C47 against itself, and Chess960.
-Version 0.13.2, for the C47 and the R47. (The pictures are the C47 simulator's screens, made from the keys by `tools/manual47.py`.)
+Version 0.13.3, for the C47 and the R47. (The pictures are the C47 simulator's screens, made from the keys by `tools/manual47.py`.)
 
 ## What it needs
 
 A C47 or R47 (or a DM42n with the C47 firmware) with a firmware from 20 Dec 2026 on: the chess glyphs and `VERS` in a
-program. The program is 7 289 steps, about 21.3 KB; it needs 31.8 KB of free memory to start (27.0 KB with a saved
+program. The program is 7 292 steps, about 21.3 KB; it needs 31.8 KB of free memory to start (27.0 KB with a saved
 game). The pieces are the firmware's own chess glyphs (♔ ♕ ♖ ♗ ♘ ♙, ♚ ♛ ♜ ♝ ♞ ♟), and the move list writes them
 as figurines: 4... ♝e7. (Up to v0.12.2 there was a second, larger version with drawn pieces and the key ×.)
 

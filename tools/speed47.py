@@ -19,7 +19,7 @@ for f in fens:
     shots, c = S.run([], prog=prog)
     T.setpos(c, p)
     c.reg['26'] = D(3)
-    c.mats['ST'][0][17] = D(10 ** 9)
+    c.mats['CST'][0][17] = D(10 ** 9)
     est = time47.Estimator(c); c.count = est.hook
     c.run('TTH3', maxsteps=10 ** 10)
     q = copy.deepcopy(p); m, v, n = q.search(3)

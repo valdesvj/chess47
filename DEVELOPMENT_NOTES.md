@@ -531,3 +531,14 @@ would cost about 10 %. Packing pays where reads are rare (GH, OB), not in PT. Wh
   PROGRAMS folder next to CHESS47 (or the release zip, build/CHESS.d47), to copy into the calculator's DATA
   folder; the program still loads DATA/CHESS.d47. Comments and documents only: the steps are v0.13.0's.
 
+## Dec 31, 2026 - v0.13.3: the matrices CST, CML, CKN (branch chess47-names)
+
+- Found on a DM42n with Almanac 47 2.6.1 installed: CHESS47 stores and deletes the matrices ST and ML at its start and
+  end, and Almanac 47 keeps its star catalogue (NAVINIT's ST) and its Moon series (ML) there, so a game left the almanac
+  without them; KN is also a work variable of ALMA47. Renamed in the C47 source, python/layout.py (MATS, BD, the
+  constants @CST @CSTR ...), tools/build_chess47.py (D47) and the tests: CST, CML, CKN, which no program of c43's
+  res/PROGRAMS uses (checked with every .p47u there and ALMA47 / NAVINIT / MOON47).
+- CHESS.d47 is written again (CKN; CHD 4188435876): an old file is refused by the check number and the tables are
+  worked out. IMPORTr of an old file (v0.12.0 - v0.13.2) still brings its table as KN: deleted right after IMPORTr
+  (SF IGN1ER, DELITM "KN", CF IGN1ER; tests/test_d47.py case 3 found it). 7 292 steps (3 more).
+- C47 / R47 only: the Free42 build (tools/build_free42.py, tests/test_free42.py) is not rebuilt in this version.
