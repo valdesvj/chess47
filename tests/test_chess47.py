@@ -337,6 +337,12 @@ def clock_tests():
     check(not absign and c.reg.get('28') == 47,
           'no ABS before SIGN (the firmware: SIGN |0| is 1)%s; the arrows after - and 5: the cursor e2 -> e4 -> d4 -> '
           'f4 -> f3 (%s)' % ('' if not absign else ' BAD at lines %s' % absign, c.reg.get('28')))
+    # v0.12.2: ▲ ▼ move the cursor too, found with VERS (C47 51 61, R47 61 71); the other model's codes do nothing
+    for model, (up, down) in S.ARROWS.items():
+        other = [k for k in S.ARROWS['R47' if model == 'C47' else 'C47'] if k not in (up, down)]
+        shots, c = S.run([up, up, down, S.LEFT] + other, model=model)
+        check(c.reg.get('28') == 45, '%s: ▲ (%d) ▲ ▼ (%d) and 4 (and %s: nothing): the cursor e2 -> e4 -> e3 -> d3 (%s)'
+              % (model, up, down, other, c.reg.get('28')))
     # the C47's budget: Chess960 (no book), the C47 white (+); 3+2: 1800/30 + 20 = 8 s < 15 s: level 1 for the move;
     # 5+10: 3000/30 + 100 = 20 s: level 2; NO CLOCK: level 2
     n, secs = 123, {}

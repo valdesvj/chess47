@@ -39,13 +39,15 @@ version (its check number CHD is not the program's), they are worked out as befo
 moves), about 0.8 s less a move (1.7 s in the text build, with the next point), and in the text build the square under
 the cursor or picked is drawn from four column words worked out once, as a plain square: each cursor key about 0.35 s
 faster (estimated); the same screens.
+**v0.12.2: ▲ ▼ move the cursor** on the C47 and the R47: `VERS` tells the model (the R47 has ▲ ▼ one row lower); 8 2 4 6
+as before. `VERS` in a program needs a C47 / R47 firmware from 20 Dec 2026 on.
 
 | | |
 |---|---|
 | Free42 (DM42 / DM42n) | `build/free42/CHESS47.txt` (a Free42 listing; `CHESS47.raw` in the release), experimental: [docs/FREE42.md](docs/FREE42.md) |
 | File | `build/CHESS47.txt` (convert with rejig), commented: `build/forum/CHESS47.p47u`, source: `programs_rem/CHESS47.txt` |
-| Needs | C47 / R47 firmware with STRUCT, ATEXT, GRFNT, AGRAPH, the bitwise commands and the chess glyphs ♔-♟ (00.109.06.00a1.RC1 or later) |
-| Size | drawn (`build/draw/CHESS47.txt`, also `build/CHESS47.txt`): 8 331 steps, about 25.0 KB (.p47, estimated), the start needs 43 800 bytes free (39 000 with a saved game); text (`build/text/CHESS47.txt`, the pieces as the firmware's glyphs, no matrix GL, no key ×): 7 274 steps, about 21.3 KB, 31 800 bytes (27 000). While it runs: BB ML ST PT UN KN SB CR (about 1 420 numbers), GL (32 × 24, drawn only), GH (1 × 300), OB (14 × 2), the variables NW NB |
+| Needs | C47 / R47 firmware with STRUCT, ATEXT, GRFNT, AGRAPH, the bitwise commands and the chess glyphs ♔-♟ (00.109.06.00a1.RC1 or later), and since v0.12.2 `VERS` in a program (a firmware from 20 Dec 2026 on) |
+| Size | drawn (`build/draw/CHESS47.txt`, also `build/CHESS47.txt`): 8 345 steps, about 25.1 KB (.p47, estimated), the start needs 43 800 bytes free (39 000 with a saved game); text (`build/text/CHESS47.txt`, the pieces as the firmware's glyphs, no matrix GL, no key ×): 7 288 steps, about 21.3 KB, 31 800 bytes (27 000). While it runs: BB ML ST PT UN KN SB CR (about 1 420 numbers), GL (32 × 24, drawn only), GH (1 × 300), OB (14 × 2), the variables NW NB |
 | Data file (optional) | `build/CHESS.d47` (4.7 KB) into the calculator's `DATA` folder: the start about 2 s faster (v0.12.0); the C47 builds only |
 | At the end (0) | your stack and LASTx as before; R00-R19 untouched, R20-R99 cleared; the game kept for the next start (the variables CHN, GH, TW, TB, TOF); the other matrices, TK, HF (where the figurines of the move list stand) and the knight words NW NB deleted; CHF kept only when the glyphs are chosen, TC (the time control) only when it is not 5+10; WSIZE 64, your integer mode back, GRMOD 0, GRFNT 20 |
 
@@ -65,7 +67,7 @@ up to about 3 min in positions full of captures (estimated). Kim-1 MicroChess ©
 
 | Key | |
 |---|---|
-| **8 2 4 6** | the cursor up, down, left, right |
+| **8 2 4 6** | the cursor up, down, left, right; **▲ ▼** up and down too: the program asks `VERS` whether it runs on a C47 (▲ ▼ = keys 51 61) or an R47 (61 71, one row lower) |
 | **5** | pick a piece of yours (shown white on black, on light and dark squares), then **5** on the square to play it; 5 on the same square drops it |
 | **+** | swap sides: the C47 plays the side to move and you take the other; at the start: you play black (the board turns, black at the bottom) |
 | **9** | C47 vs C47: it plays both sides until checkmate or a draw; any key stops it and you take the side to move (0 ends) |
@@ -266,7 +268,8 @@ reads it (at WSIZE 8, `1 SINT NOT →REAL` is 254 in UNSIGN, -2 in 2COMPL, -1 in
 the local register R.09. The simulator now refuses SINT out of range as the C47 does.
 
 `AND`, `OR`, `NOT`, `XOR`, `BS?` ran on the calculator in Logic 47, `UNSIGN` / `2COMPL` on Victor's C47; `→REAL`,
-`1COMPL` and `SIGNMT` are still to be confirmed there. `0 STO+ "CHN"` (it creates the variable the first time) ran in
+`1COMPL` and `SIGNMT` are still to be confirmed there. New in v0.12.2, still to be confirmed on the C47 and the R47:
+`VERS` and `αPOS` (VERS run in the firmware's own simulator, t47c47 and t47r47, for Almanac 47 v2.6.0). `0 STO+ "CHN"` (it creates the variable the first time) ran in
 Almanac 47's MOON47. New in v0.10.0, still to be confirmed on the C47: `RCL+` / `RCL-` with a named variable (`RCL+ "TOF"`,
 `RCL- "TB"`; `RCL× "name"` ran in Almanac 47); `KEY? 99` right after the C47's move to drop a key pressed while it
 thought, and `KEY? 47` in LBL :TIME3: (move now) (the firmware's `lastKeyCode`, read from the source: to try by

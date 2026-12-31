@@ -3,7 +3,7 @@
 Chess against your C47 (or R47, or a DM42n with the C47 firmware): the board on the screen, the pieces moved with
 the number keys, all the rules of chess, a chess clock with the tournament time controls (or none), two players or
 the C47 against itself, and Chess960.
-Version 0.12.1. (The pictures are the C47 simulator's screens, made from the keys by `tools/manual47.py`.)
+Version 0.12.2. (The pictures are the C47 simulator's screens, made from the keys by `tools/manual47.py`.)
 
 ## Two versions
 
@@ -12,7 +12,7 @@ The release has CHESS47 twice; load the one you like (both are called CHESS47 an
 | | drawn pieces (`draw`) | glyphs only (`text`) |
 |---|---|---|
 | the pieces | drawn, or the firmware's chess glyphs with **×** | the firmware's chess glyphs (♔ ♕ ♖ ♗ ♘ ♙, ♚ ♛ ♜ ♝ ♞ ♟) |
-| the program | 8 331 steps, about 25.0 KB | 7 274 steps, about 21.3 KB |
+| the program | 8 345 steps, about 25.1 KB | 7 288 steps, about 21.3 KB |
 | free memory to start | 43.8 KB (39.0 KB with a saved game) | 31.8 KB (27.0 KB) |
 
 The glyphs version has no key **×** and no drawings: it is for a calculator that has less memory free. Both need the
@@ -46,7 +46,7 @@ the keys. The clock at the top left is each side's time left.
 
 ## Moving a piece
 
-Move the cursor with **8 2 4 6** (up, down, left, right, as you see the board) and press **5** on your piece: it is
+Move the cursor with **8 2 4 6** (up, down, left, right, as you see the board; **▲ ▼** also move it up and down) and press **5** on your piece: it is
 shown inverted (white on black). Move the cursor to its square and press **5** again. 5 on the same square puts the
 piece back. A move that is not legal is refused (ILLEGAL MOVE, or ILLEGAL: CHECK when it leaves your king attacked).
 
@@ -67,7 +67,7 @@ The moves are listed in standard algebraic notation, as in a book: `e4`, `Nf3`, 
 
 | Key | |
 |---|---|
-| **8 2 4 6** | the cursor up, down, left, right |
+| **8 2 4 6** | the cursor up, down, left, right; **▲ ▼** up and down too (C47 and R47) |
 | **5** | pick a piece, then play it (5 on the same square drops it) |
 | **+** | swap sides: the C47 takes the side to move and you the other. At the start: you play black (the board turns) |
 | **9** | C47 vs C47: it plays both sides to the end; any key stops it and you take the side to move |
