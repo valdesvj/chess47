@@ -524,3 +524,10 @@ would cost about 10 %. Packing pays where reads are rare (GH, OB), not in PT. Wh
 - test_forum: no refused word in any '@' line, no version label outside HISTORY_KEPT (both fail on the 0.13.0 file).
 - The steps are unchanged: build/CHESS47.txt, the .p47 and the CHD check number are the same as v0.13.0's.
 
+## Dec 31, 2026 - v0.13.2: where CHESS.d47 is (branch claude/chess47-d47help)
+
+- c43's maintainer asked for CHESS.d47 in res/PROGRAMS (the packages' PROGRAMS folder, known to every user), not
+  res/DATA (MR !2193, d2f636fed). The forum help, the MANUAL, the README and the source comment now say: in the
+  PROGRAMS folder next to CHESS47 (or the release zip, build/CHESS.d47), to copy into the calculator's DATA
+  folder; the program still loads DATA/CHESS.d47. Comments and documents only: the steps are v0.13.0's.
+
