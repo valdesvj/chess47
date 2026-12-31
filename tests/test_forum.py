@@ -18,6 +18,13 @@ def check(ok, what):
         FAIL.append(what)
 
 
+REFUSED = re.compile(r"\b(canon\w*|bless\w*|oracles?|dumps?|dumped|dumping|stand|stands|standing|carry|carries|carrying|carried"
+                     r"|pin|pins|pinned|pinning|rest|reads|tells|says|knows|thinks|believes|sees|wants|expects|lives|looks for"
+                     r"|hold|holds|holding|learns|decides|understands|lies|simply|just|of course|note that|actually|basically"
+                     r"|better still)\b", re.I)
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+from build_forum import HISTORY_KEPT
+
 for name in NAMES:
     print('==', name)
     lines = open(os.path.join(ROOT, 'build', 'forum', name + '.p47u'), encoding='utf-8').read().split('\n')
@@ -35,5 +42,11 @@ for name in NAMES:
         check(any(h.startswith('@ ---- %s ----' % part) for h in head), 'the narrative before the steps: %s' % part)
     inside = sum(1 for ln in lines[first:] if ln.startswith('@ '))
     check(inside > len(body) // 50, "%d comment lines ('@') among the %d steps" % (inside, len(body)))
+    # c43's AGENTS.md (8.1, 8.3): its refused words and machine verbs, in prose and comments; no version history
+    com = [ln for ln in lines if ln.startswith('@') and not ln.startswith('@ Tested:')]
+    bad = [ln for ln in com if REFUSED.search(ln)]
+    check(not bad, "no word AGENTS.md refuses in the comments%s" % (': ' + bad[0][:90] if bad else ''))
+    hist = [ln for ln in com if re.search(r'\bv\d+\.\d+', ln) and not any(k in ln for k in HISTORY_KEPT)]
+    check(not hist, "no version history in the comments%s" % (': ' + hist[0][:90] if hist else ''))
 print('ALL OK' if not FAIL else '%d FAILED' % len(FAIL))
 sys.exit(1 if FAIL else 0)

@@ -49,6 +49,9 @@ when its tests ran on it alone: **castling in Chess960 stopped the program** (si
 glyph overwrote R49, the rook's square still to draw: `RCLEL` out of range), and a game resumed with the cursor on
 an empty light square lost the cursor's frame at the start (v0.11.1: `ABS` then `SIGN` of a long integer 0 is 1 on the
 C47; now `SIGN ENTER ×`).
+**v0.13.1: comments only**, the same program (the same steps, the same .p47): the comments and the forum file's
+help follow the word rules of the firmware repository's AGENTS.md (no "thinks", "knows", "the rest of" ...), and the
+forum file (build/forum/CHESS47.p47u, the one for c43) leaves out the source's version notes; test_forum checks both.
 
 | | |
 |---|---|
