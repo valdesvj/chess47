@@ -1,4 +1,4 @@
-REM CHESS47 v0.12.2 - Chess 47: a chess engine for the C47 / R47 (and the DM42n with the C47 firmware)
+REM CHESS47 v0.13.0 - Chess 47: a chess engine for the C47 / R47 (and the DM42n with the C47 firmware)
 REM You play the white pieces against the C47 (+ hands your side to the C47: it plays the side to move).
 REM The rules: every legal move, castling (not out of, through or into check), en passant, promotion (always to a
 REM queen); check, checkmate and stalemate; draws by repetition and by material (no 50-move rule).
@@ -19,13 +19,15 @@ REM The 64-bit bitwise commands: the castling rights are a 4-bit word (1 white s
 REM 8 black long: AND clears a right, BS? tests one); the dark squares are worked out with AND, NOT and OR from the
 REM glyph words (dither AND NOT mask OR glyph), WSIZE 24 while drawing: a square is 24 rows, one AGRAPH word a column;
 REM the knights are two 64-bit words NW NB (WSIZE 64 the rest of the time): the attack test is one AND with a mask.
-REM Keys: 8 2 4 6 the cursor up, down, left, right (as seen on the screen); 5 picks a piece of yours, then 5 on the
+REM v0.13.0: one C47 / R47 program, the pieces as the firmware's chess glyphs (before: a drawn-pieces build too, with
+REM the key ×); the drawn pieces (the matrix GL, LBL :GLYPHS:, the key ×) are only in the Free42 build (REM ==== IF F42).
+REM Keys: 8 2 4 6 (and ▲ ▼) the cursor up, down, left, right (as seen on the screen); 5 picks a piece of yours, then 5 on the
 REM square to play it (5 on the same square drops it); + swaps sides (the C47 plays the side to move; black: the board
 REM turns); 9 C47 vs C47 until the end (a key: you take the side to move); 3 two players (the C47 only checks the
 REM moves and the end); 7 a new game of normal chess; ÷ a Chess960 game (its number, three digits, or ÷ again for a
 REM random one; castling: the king onto its own rook); 1 the level 2 -> 1 -> 0 -> 5 -> 4 -> 3 -> 2 (3-5: LBL :THINK3: with 60 s, 3 min, 9 min at most)
-REM (CRAZY: random legal moves, a crazy face by the title); × the pieces as letters of the firmware's font (K Q R B N P
-REM white, k q r b n p black: the variable CHF 1; LBL :DRAWSQ:) or drawn again: ready for a chess font in the firmware;
+REM (CRAZY: random legal moves, a crazy face by the title); Free42 only: × the pieces as letters (K Q R B N P white,
+REM k q r b n p black: the variable CHF 1; LBL :DRAWSQ:) or drawn again;
 REM 0 ends: the game is kept (CHN, GH, TW, TB, TOF) and goes on at the next start. The clock (v0.10.0): every side's,
 REM the C47's too (its thinking is its time), not during move 1 (v0.10.1). - before the first move: the time control TC (kept between games)
 REM 0 5+10, 1 3+2, 2 5+3, 3 10+5, 4 15+10, 5 90+30, 6 90/40+30 (90 minutes for 40 moves, then 30 more; 30 s a move),
@@ -73,9 +75,9 @@ STO "UN"
 STO "KN"
 STO "SB"
 STO "CR"
-REM ==== IF DRAW
+REM ==== IF F42
 STO "GL"
-REM ==== ENDIF
+REM ==== ENDIF F42
 STO "OB"
 STO+ "CHN"
 RCL "CHN"
@@ -149,9 +151,9 @@ IF
   DELITM "KN"
   DELITM "SB"
   DELITM "CR"
-  REM ==== IF DRAW
+  REM ==== IF F42
   DELITM "GL"
-  REM ==== ENDIF
+  REM ==== ENDIF F42
   DELITM "OB"
   20
   GRFNT
@@ -273,9 +275,9 @@ DELITM "UN"
 DELITM "KN"
 DELITM "SB"
 DELITM "CR"
-REM ==== IF DRAW
+REM ==== IF F42
 DELITM "GL"
-REM ==== ENDIF
+REM ==== ENDIF F42
 DELITM "OB"
 REM ==== IF F42
 REM ==== ELSE F42
@@ -284,10 +286,15 @@ REM ==== ENDIF F42
 DELITM "TK"
 DELITM "NW"
 DELITM "NB"
+REM ==== IF F42
 RCL "CHF"
 REM (a test skips the step after it when false: no IF needed)
 X=0?
 DELITM "CHF"
+REM ==== ELSE F42
+REM the C47 / R47 (v0.13.0): CHF is always 1 while it runs (the glyphs: no key ×), so it goes at the end too
+DELITM "CHF"
+REM ==== ENDIF F42
 RCL "TC"
 X=0?
 DELITM "TC"
@@ -3384,8 +3391,8 @@ IF
   XEQ :ASK960:
   RTN
 ENDIF
-REM × (65): the pieces as letters or drawn (CHF 1 or 0), the board again (the drawn build only)
-REM ==== IF DRAW
+REM × (65): the pieces as letters or drawn (CHF 1 or 0), the board again (the Free42 build only)
+REM ==== IF F42
 RCL 98
 65
 X=Y?
@@ -3397,7 +3404,7 @@ IF
   XEQ :BOARD:
   RTN
 ENDIF
-REM ==== ENDIF
+REM ==== ENDIF F42
 RCL 97
 X≠0?
 RTN
@@ -4093,6 +4100,8 @@ IF
   XEQ :ROOKS:
   RCL 48
   XEQ :DRAWSQ:
+  REM v0.13.0: again, DRAWSQ uses R48 R49 (the glyphs, the cursor's words): the rook's other square was lost
+  XEQ :ROOKS:
   RCL 49
   XEQ :DRAWSQ:
 ENDIF
@@ -4103,6 +4112,8 @@ IF
   XEQ :KT960:
   RCL 48
   XEQ :DRAWSQ:
+  REM v0.13.0: again, DRAWSQ uses R48 R49 (the glyphs, the cursor's words): the rook's other square was lost
+  XEQ :KT960:
   RCL 49
   XEQ :DRAWSQ:
 ENDIF
@@ -5170,37 +5181,15 @@ ATEXT Z
 24
 212
 ATEXT Z
-REM ==== IF DRAW
 REM ==== IF F42
+REM Free42: the key × (the letters or the drawings)
 "1 LEVEL ÷ 960 × ABC"
-4
-212
-ATEXT Z
 REM ==== ELSE F42
-REM the key × (the glyphs or the drawings): "× " and a knight's glyph (R48, 9822 ♞), drawn 4 rows up as the move
-REM list's figurines (the standard font's chess glyphs have no rows below the base line)
-""
-STO 48
-DROP
-9822
-x→α 48
-DROP
-"1 LEVEL ÷ 960 × "
-4
-212
-ATEXT Z
-X<>Y
-4
-+
-X<>Y
-ATEXT 48
-REM ==== ENDIF F42
-REM ==== ELSE
 "1 LEVEL ÷ 960"
+REM ==== ENDIF F42
 4
 212
 ATEXT Z
-REM ==== ENDIF
 REM the row 176: the Chess960 number (960 No n) and the time control (- CLOCK 15+10, - CLOCK OFF: the key -),
 REM its line cleared first (23 spaces: more would go on into the status line below, as ATEXT wraps past x 380)
 "                       "
@@ -5825,10 +5814,10 @@ DO
   8
   X≠Y?
   IF
-    REM ==== IF DRAW
+    REM ==== IF F42
     RCL 41
     XEQ :DRAWSQ:
-    REM ==== ELSE
+    REM ==== ELSE F42
     REM v0.11.1: at the start (R37 -1, set by LBL :INIT: after CLLCD) an empty light square is left as it is
     REM (blank) unless the cursor is on it: D = |piece| + ((s - 1) MOD 10 + IP((s - 1) / 10)) MOD 2 (0 light) +
     REM (1 - SIGN |s - R28|) (1 the cursor); the square is drawn when D is not 0. Otherwise (R37 >= 0) every square
@@ -5855,8 +5844,10 @@ DO
       +
       RCL 41
       RCL- 28
-      ABS
+      REM v0.13.0: SIGN ENTER × (0 or 1), not ABS SIGN: the firmware's ABS of a long integer 0 makes SIGN 1 (v0.10.1)
       SIGN
+      ENTER
+      ×
       1
       X<>Y
       -
@@ -5869,7 +5860,7 @@ DO
       RCL 41
       XEQ :DRAWSQ:
     ENDIF
-    REM ==== ENDIF
+    REM ==== ENDIF F42
   ENDIF
   1
   STO+ 41
@@ -5995,14 +5986,14 @@ RCL 28
 XEQ :DRAWSQ:
 RTN
 REM ---- the macro :SQW: (v0.8.1) a column word of the square being drawn (DRAWSQ: R33 = 24 ... 1, R36 its row):
-REM the drawn build reads it from GL (RCLSEQ: the next column of the row R36); the text build (no GL) computes it:
+REM the Free42 build reads it from GL (RCLSEQ: the next column of the row R36); the C47 / R47 (no GL) computes it:
 REM an empty light square 0, a dark one the dither 5592405 x (1 + R33 MOD 2) (11184810 = 2 x 5592405) x IP(R36 / 20)
 REM (R36 7 light, 20 dark: the letters' row) ----
 DEF :SQW:
-REM ==== IF DRAW
+REM ==== IF F42
 RCLSEQ
 SINT
-REM ==== ELSE
+REM ==== ELSE F42
 RCL 33
 2
 MOD
@@ -6016,7 +6007,7 @@ RCL 36
 IP
 ×
 SINT
-REM ==== ENDIF
+REM ==== ENDIF F42
 ENDDEF
 REM ---- LBL :DRAWSQ: X = a square: drawn (GRMOD 1: each column written as it is) from the row of GL of its piece
 REM (light: piece + 7, dark: piece + 20). The square picked (R29): the light square's row, inverted (NOT): seen on
@@ -6122,15 +6113,6 @@ GRMOD
 DROP
 XEQ "zSQ"
 REM ==== ELSE F42
-REM ==== IF DRAW
-INDEX "GL"
-RCL 36
-1
-STO J
-X<>Y
-STO I
-X<>Y
-REM ==== ENDIF
 1
 GRMOD
 DROP
@@ -6141,20 +6123,6 @@ RCL 32
 RCL+ 35
 X=0?
 IF
-  REM ==== IF DRAW
-  REM a plain square: its 24 columns from the row of GL (RCLSEQ), each an AGRAPH word (R33 counts down)
-  DO
-    USE :SQW:
-    STO 99
-    DROP
-    RCL 31
-    RCL 30
-    AGRAPH 99
-    STO 30
-    DSE 33
-  WHILE
-  ENDDO
-  REM ==== ELSE
   REM a plain square (v0.11.1): only two column words, worked out once: R99 = 5592405 and R48 = 11184810 (the dither,
   REM dark: IP(R36 / 20) = 1) or both 0 (light), the columns 1, 3, ... 23 and 2, 4, ... 24 as :SQW: gives them. Then
   REM the 24 AGRAPHs one after the other: AGRAPH adds 1 to X (the column) and leaves Y (the row); R30 = x + 24 after
@@ -6203,56 +6171,8 @@ IF
   STO 30
   DROP
   DROP
-  REM ==== ENDIF
 ELSE
-  REM ==== IF DRAW
-  REM the cursor or the piece picked: its 24 columns, inverted (NOT) for the piece picked, the frame ORed for the
-  REM cursor
-  DO
-    USE :SQW:
-    RCL 32
-    X≠0?
-    IF
-      DROP
-      RCL 33
-      12.5
-      -
-      ABS
-      10
-      X<Y?
-      IF
-        DROP
-        DROP
-        16777215
-      ELSE
-        DROP
-        DROP
-        12582915
-      ENDIF
-      SINT
-      OR
-    ELSE
-      DROP
-    ENDIF
-    RCL 35
-    X≠0?
-    IF
-      DROP
-      NOT
-    ELSE
-      DROP
-    ENDIF
-    STO 99
-    DROP
-    RCL 31
-    RCL 30
-    AGRAPH 99
-    STO 30
-    DSE 33
-  WHILE
-  ENDDO
-  REM ==== ELSE
-  REM the cursor or the piece picked (v0.12.1): four column words, worked out once, as the loop of the drawn build
+  REM the cursor or the piece picked (v0.12.1): four column words, worked out once, as the loop of the drawn build (before v0.13.0)
   REM gives them. The dither w1 = 5592405 (even columns, R99) and w2 = 11184810 (odd, R48) on a dark square (IP(R36 /
   REM 20) = 1), 0 on a light one; ORed with the cursor's frame F = 12582915 (2 rows at the top and bottom) in the
   REM middle columns, E = 16777215 (whole) in the columns 1 2 23 24, both 0 without the cursor (R32 0); inverted for
@@ -6357,7 +6277,6 @@ ELSE
   STO 30
   DROP
   DROP
-  REM ==== ENDIF
 ENDIF
 REM ==== ENDIF F42
 REM ==== IF F42
@@ -6600,14 +6519,14 @@ REM side + 2 (0 STO+ creates it when missing, as MOON47's TZ): R68 the plies to 
 0
 STO+ "CHN"
 REM CHF: 1 the pieces as letters (the key ×), 0 drawn; kept between games (deleted at the end when 0)
-REM ==== IF DRAW
+REM ==== IF F42
 STO+ "CHF"
-REM ==== ELSE
-REM (the text build, v0.8.1: the letters always: CHF 1; no matrix GL, no key ×)
+REM ==== ELSE F42
+REM (the C47 / R47: the firmware's chess glyphs always: CHF 1, deleted at the end; no matrix GL, no key ×)
 1
 STO "CHF"
 DROP
-REM ==== ENDIF
+REM ==== ENDIF F42
 RCL "CHN"
 100000
 MOD
@@ -6643,9 +6562,9 @@ IF
   STO "KN"
   STO "SB"
   STO "CR"
-  REM ==== IF DRAW
+  REM ==== IF F42
   STO "GL"
-  REM ==== ENDIF
+  REM ==== ENDIF F42
   DROP
   REM ==== IF F42
   REM ==== ELSE F42
@@ -6684,13 +6603,13 @@ IF
   NEWMAT
   STO "CR"
   DROP
-  REM ==== IF DRAW
+  REM ==== IF F42
   32
   24
   NEWMAT
   STO "GL"
   DROP
-  REM ==== ENDIF
+  REM ==== ENDIF F42
   REM no file, or one of another version (its CHD not this one's): PT KN SB new (freed first, as above), CHD 0
   RCL "CHD"
   REM ==== CHD
@@ -7113,9 +7032,9 @@ IF
   X=0?
   XEQ :PSTALL:
   DROP
-  REM ==== IF DRAW
+  REM ==== IF F42
   XEQ :GLYPHS:
-  REM ==== ENDIF
+  REM ==== ENDIF F42
 ENDIF
 DELITM "CHD"
 REM Kirk (CHN's position 1701, LBL :ASK960:): the C47's side c (R45: black, white when you play black, R27 -1) keeps its
@@ -7258,9 +7177,9 @@ ENDIF
 
 REM the screen: the board, the panel, the moves, the state
 CLLCD
-REM ==== IF DRAW
+REM ==== IF F42
 XEQ :BOARD:
-REM ==== ELSE
+REM ==== ELSE F42
 REM R37 -1: LBL :BOARD: leaves the empty light squares blank (the screen was just cleared); 0 again after, so a
 REM later BOARD (+: the board turned) draws every square
 -1
@@ -7270,7 +7189,7 @@ XEQ :BOARD:
 0
 STO 37
 DROP
-REM ==== ENDIF
+REM ==== ENDIF F42
 XEQ :PANEL:
 XEQ :HSHOW:
 XEQ :STATE:
@@ -7630,7 +7549,7 @@ X<>Y
 RCL 43
 STOEL
 RTN
-REM ==== IF DRAW
+REM ==== IF F42
 REM ---- LBL :GLYPHS: the matrix GL: rows 1-13 the light squares (piece + 7: the outline O of a white piece, the
 REM silhouette S of a black one, nothing on row 7), rows 14-26 the dark ones (piece + 20): the dither D AND NOT
 REM the mask M (rows 27-32) OR the glyph, computed with the bitwise commands (WSIZE 24) ----
@@ -7724,5 +7643,5 @@ WHILE
 ENDDO
 INDEX "BB"
 RTN
-REM ==== ENDIF
+REM ==== ENDIF F42
 END

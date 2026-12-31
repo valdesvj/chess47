@@ -1,8 +1,9 @@
 # CHESS47 for Free42 (DM42 / DM42n stock firmware): experimental
 
-The same program as the C47's drawn build, converted for Free42 3.3 with the DM42's 400 × 240 graphics
-(`3 STO "GrMod"`). The engine plays the same moves as on the C47, and the screens match the C47 simulator
-pixel for pixel, except the clock.
+The same program as the C47's, converted for Free42 3.3 with the DM42's 400 × 240 graphics (`3 STO "GrMod"`), with
+drawn pieces (or letters, the key ×) since the DM42 firmware has no chess glyphs. (v0.13.0: the C47 / R47 program has
+only the glyphs; the drawn pieces stay here, `REM ==== IF F42` in the source.) The engine plays the same moves as on
+the C47, and the screens match the C47 simulator pixel for pixel but the board (the glyphs there) and the clock.
 
 ![start](free42/1_start.png) ![e4](free42/2_e4.png)
 

@@ -113,8 +113,8 @@ def secs(steps):
 if __name__ == '__main__':
     import time
     os.makedirs(os.path.join(ROOT, 'docs'), exist_ok=True)
-    # the pictures in the firmware's glyphs (firmware 00.109.06.00a1.RC1 or later): the text build, its board and figurines
-    TEXT = os.path.join(ROOT, 'build', 'text', 'CHESS47.txt')
+    # the pictures in the firmware's glyphs (firmware 00.109.06.00a1.RC1 or later): the program's board and figurines
+    TEXT = PROG
     t = time.time()
     shots, c = run([], prog=TEXT)
     print('start: %d steps (%.1f s on the C47), %.1f s here' % (c.steps, secs(c.steps), time.time() - t))

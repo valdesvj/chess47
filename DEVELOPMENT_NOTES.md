@@ -485,3 +485,26 @@ would cost about 10 %. Packing pays where reads are rare (GH, OB), not in PT. Wh
   text 251), +14 steps. c47sim: VERS copied from Almanac 47's (self.model); chess47sim.run(model=). test_chess47: ▲ ▲ ▼
   4 on both models, the other model's code does nothing. VERS in a program needs a firmware from 20 Dec 2026 on;
   VERS and αPOS still to be run on a C47 / R47 by Victor.
+- v0.13.0 (Dec 31): one C47 / R47 program (Victor), the pieces as the firmware's chess glyphs: what was the text
+  build. The drawn build (GL, LBL :GLYPHS:, the key ×) is gone from the C47; its code stays for the Free42 build only
+  (the DM42 firmware has no chess glyphs). The source has one kind of marker: REM ==== IF DRAW / ELSE / ENDIF became
+  IF F42 / ELSE F42 / ENDIF F42, and the drawn code inside the C47-only parts (81 lines: the C47's drawn DRAWSQ
+  loops, GL's INDEX, the help line's "× ♞") went. tools/build_chess47.py: VARIANTS c47 (build/CHESS47.txt,
+  programs/, listings/, the forum file) and f42 (build/f42/); build/draw/ and build/text/ removed. The C47 program
+  is the old text build step for step but CHF: deleted at the end every time (the text build left CHF 1 on the
+  calculator). 7 289 steps (drawn 8 345: -1 056), the start 31 800 bytes free (43 800), IF 251 (4 free); the f42
+  source unchanged step for step. tools/build_free42.py: GL from python/layout.py (it ran the drawn build in the
+  simulator for it; the same 32 x 24 words). build/free42/ regenerated: it had missed v0.12.2's ▲ ▼ (only
+  build_chess47.py was run then). Tests: the boards against layout.mock_glyphs; test_free42 compares Free42's board
+  with layout.mock / mock_letters and the rest with the C47 program's screen. MANUAL: the C47 / R47 only (no
+  "Two versions", no Free42 section; 9_letters.png and 11_text.png removed).
+- v0.13.0, also: two bugs of the glyph program, found once test_chess47 ran on it (it ran on the drawn build only):
+  1. Chess960 castling stopped the program (RCLEL out of range): LBL :PLAYED: drew the rook's squares as RCL 48
+     XEQ :DRAWSQ: RCL 49 XEQ :DRAWSQ:, and DRAWSQ uses R48 R49 when it draws a glyph (the twin; v0.11.0) or the
+     cursor (v0.12.1's words). In Chess960 R48 is the king's target (a piece: R49 overwritten); in normal chess R48
+     is the rook's empty first square (untouched), so normal castling was fine. Also in the drawn build with ×
+     (v0.11.0-v0.12.2). Now :ROOKS: / :KT960: again before the second square (they read R41 R42 R45 only;
+     DRAWSQ writes R30-R36 R48 R49 R99 only). +2 steps.
+  2. LBL :BOARD: (v0.11.1, the glyph build only): 1 - SIGN |s - R28| (the cursor's empty light square drawn at
+     the start) was ABS then SIGN of a long integer: 1 for 0 on the C47 (v0.10.1's trap; test_chess47 refuses it),
+     so a game resumed with the cursor on an empty light square had no cursor frame. Now SIGN ENTER ×. +1 step.

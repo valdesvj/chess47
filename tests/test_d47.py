@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test_d47.py - CHESS.d47 (v0.12.0): the tables PT KN SB OB loaded at the start with IMPORTr, in the simulator
 (python/c47sim.py, IMPORTr as the firmware: tested against t47 in Almanac 47's tests/test_importr.py).
-  1. build/CHESS.d47 holds the tables the text and the drawn builds make without it, and CHD, their check number
+  1. build/CHESS.d47 holds the tables the program (build/CHESS47.txt) makes without it, and CHD, their check number
      (the program's own: the build writes both);
   2. with the file, the same games as without it, frame for frame, the same matrices and registers after them, and
      the start shorter; CHD deleted;
@@ -62,10 +62,10 @@ good = folder(TEXT)
 stale = folder(TEXT.replace('CHD\nReal\n%d' % f['CHD'], 'CHD\nReal\n%d' % (f['CHD'] + 1)).replace('\t106\t', '\t999\t', 1))
 old = os.path.join(ROOT, 'tests', 'data', 'CHESS_v0110.d47')
 
-for build in ('text', 'draw'):
-    prog = os.path.join(ROOT, 'build', build, 'CHESS47.txt')
+for build in ('C47 / R47',):                    # v0.13.0: one C47 program (before: the text and the drawn builds)
+    prog = os.path.join(ROOT, 'build', 'CHESS47.txt')
     lines = open(prog, encoding='utf-8').read().split('\n')
-    print('== the %s build' % build)
+    print('== the %s program' % build)
     _, c = S.run([], prog=prog)
     check(all(state(c)[0][k] == f[k] for k in B.D47), '1: CHESS.d47 holds the tables %s it makes without the file'
           % ' '.join(B.D47))

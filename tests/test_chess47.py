@@ -5,7 +5,7 @@ algorithm in Python) and python/layout.py (the reference picture).
   1. the build: programs/ and build/ are the output of tools/build_chess47.py for programs_rem/CHESS47.txt
   2. the reference: chess47ref's move generator gives the published perft counts (promotion to a queen only:
      the positions without under-promotion; with it, python-chess's counts without the under-promotions)
-  3. the start screen: the board pixel for pixel layout.mock with the cursor's frame on e2, the panel's texts
+  3. the start screen: the board pixel for pixel layout.mock_glyphs with the cursor's frame on e2, the panel's texts
   4. the move generator: for positions (FEN) the moves of :GEN: in the row 2 of BD (the captures from column 1 by the
      value taken, the others from column 120 down), in that order, as chess47ref.order(gen) (castling, en passant,
      promotion, checks, pins: the legal filter is the caller's)
@@ -138,29 +138,30 @@ def flipped(bd):
     return out
 
 
+def glyph(bd, picked=0, cursor=0):
+    """the board as the program draws it: the firmware's chess glyphs (layout.mock_glyphs; under the cursor on a dark
+    square the glyph has no halo), rows from the top"""
+    return {(x, 239 - y) for x, y in L.mock_glyphs(bd, picked, cursor)}
+
+
 def letters_tests():
-    print('== the pieces as the firmware\'s glyphs (the key ×, the variable CHF)')
-    X = 65
-    let = lambda bd, picked=0: {(x, 239 - y) for x, y in L.mock_glyphs(bd, picked)}
-    mock0 = {(x, 239 - y) for x, y in L.mock(R.Pos().bd)}
-    shots, c = S.run([X])
-    check(c.reg.get('CHF') == 1 and onboard(shots[-1]) == let(R.Pos().bd) | frame(4, 1),
-          '×: ♔-♙ white, ♚-♟ black, GRFNT 31, a halo on the dark squares, pixel for pixel layout.mock_glyphs')
-    shots, c = S.run([X, S.LEFT, S.PICK])
+    print('== the pieces as the firmware\'s glyphs (v0.13.0: always; the key × only in the Free42 build)')
+    shots, c = S.run([])
+    check(c.reg.get('CHF') == 1 and onboard(shots[-1]) == glyph(R.Pos().bd) | frame(4, 1),
+          'the start: ♔-♙ white, ♚-♟ black, GRFNT 31, a halo on the dark squares, pixel for pixel layout.mock_glyphs')
+    shots, c = S.run([S.LEFT, S.PICK])
     g = {(x, 239 - y) for x, y in L.glyph_at(R.Pos().bd[35], 3, 1)}       # GRMOD 3 flips its foot on the white frame back
-    check(onboard(shots[-1]) == (let(R.Pos().bd, 35) - frame(3, 1)) | (g & frame(3, 1)),
-          '× 4 5: d2 picked, its glyph white on black (the frame white too, the glyph\'s foot black on it)')
-    shots, c = S.run([X, S.PICK, S.UP, S.UP, S.PICK])
-    check(onboard(shots[-1]) == let(S.board(c)) | frame(4, 3) and S.board(c)[56] == 1 and c.reg.get('CHF') == 1,
-          '× e2-e4 and the C47\'s reply: the board in glyphs as the position')
-    shots, c = S.run([X, S.NEW])
-    check(c.reg.get('CHF') == 1 and onboard(shots[-1]) == let(R.Pos().bd) | frame(4, 1), '× 7: a new game, the glyphs kept')
-    shots, c = S.run([X, X])
-    check(c.reg.get('CHF') == 0 and onboard(shots[-1]) == mock0 | frame(4, 1), '× ×: the pieces drawn again, as the start')
-    shots, c = S.run([X, 82])
-    check(c.reg.get('CHF') == 1, '× 0: CHF kept at the end (the glyphs at the next start)')
+    check(onboard(shots[-1]) == (glyph(R.Pos().bd, 35) - frame(3, 1)) | (g & frame(3, 1)),
+          '4 5: d2 picked, its glyph white on black (the frame white too, the glyph\'s foot black on it)')
+    shots, c = S.run([S.PICK, S.UP, S.UP, S.PICK])
+    check(onboard(shots[-1]) == glyph(S.board(c)) | frame(4, 3) and S.board(c)[56] == 1,
+          'e2-e4 and the C47\'s reply: the board in glyphs as the position')
+    shots, c = S.run([S.NEW])
+    check(onboard(shots[-1]) == glyph(R.Pos().bd) | frame(4, 1), '7: a new game, in glyphs')
+    shots, c = S.run([65])
+    check(onboard(shots[-1]) == glyph(R.Pos().bd) | frame(4, 1) and c.reg.get('CHF') == 1, '×: nothing (no key × here)')
     shots, c = S.run([82])
-    check('CHF' not in c.reg, '0: CHF deleted at the end when the pieces are drawn')
+    check(c.ended and 'CHF' not in c.reg, '0: CHF deleted at the end (v0.13.0; before, the glyph build left CHF 1)')
 
 
 def memory_tests():
@@ -180,17 +181,14 @@ def memory_tests():
 
 def play_tests():
     print('== the cursor and the piece picked on a dark square, black, the C47 against itself, the game kept')
-    mock0 = {(x, 239 - y) for x, y in L.mock(R.Pos().bd)}
+    mock0 = glyph(R.Pos().bd)
     shots, c = S.run([S.LEFT])
-    check(onboard(shots[-1]) == mock0 | frame(3, 1), '4: the cursor on d2 (a dark square): a solid frame; e2 as before')
-    shots, c = S.run([S.LEFT, S.PICK])
-    light = {(x - L.SQ, y) for x, y in mock0 & square(4, 1)}         # the white pawn on a light square (e2), moved to d2
-    check(onboard(shots[-1]) == (mock0 - square(3, 1)) | (square(3, 1) - light - frame(3, 1)),
-          '5 on d2: the pawn picked shown inverted on a light square (white on black) with the frame in white')
+    check(onboard(shots[-1]) == glyph(R.Pos().bd, cursor=35) | frame(3, 1),
+          '4: the cursor on d2 (a dark square): a solid frame, the glyph without its halo; e2 as before')
     shots, c = S.run([S.HAND])
     p = R.Pos()
     p.make(int(S.gh(c)[0]), 3)
-    mockb = {(x, 239 - y) for x, y in L.mock(flipped(p.bd))}
+    mockb = glyph(flipped(p.bd), cursor=35)                          # e7 on the screen's d2 square (turned)
     check(c.reg.get('27') == -1 and int(c.reg.get('28')) == 86 and onboard(shots[-1]) == mockb | frame(3, 1),
           '+ at the start: you play black, the board turned (black at the bottom), the cursor on e7, after %s'
           % R.mname(int(S.gh(c)[0])))
@@ -215,7 +213,7 @@ def play_tests():
     hist = [x for x in (c2.reg.get(str(r)) for r in range(73, 80)) if isinstance(x, str)]
     check(S.board(c2)[22:100] == p.bd[22:100] and c2.reg.get('23') == p.sc and c2.reg.get('20') == 1
           and int(c2.reg['96']) == 2 and hist == ['1. e4', '1... ' + sans[1]]
-          and onboard(shots[-1]) == {(x, 239 - y) for x, y in L.mock(p.bd)} | frame(4, 1),
+          and onboard(shots[-1]) == glyph(p.bd) | frame(4, 1),
           'the next start: the game played again (the board, SC, white to move, move 2, the list, the screen): '
           '%d steps (%.1f s)' % (c2.at_steps[0], S.secs(c2.at_steps[0])))
     old = [[D(m) for m in got] + [D(0)] * (300 - len(got)), [D(0)] * 300]   # a record of v0.6.0: moves, keys in two rows
@@ -421,8 +419,7 @@ def main():
     shots, c = S.run([])
     pix = shots[-1]
     board = {(x, y) for x, y in pix if L.BX <= x < L.BX + 8 * L.SQ and L.BY <= 239 - y < L.BY + 8 * L.SQ}
-    mock = {(x, 239 - y) for x, y in L.mock(R.Pos().bd)}
-    check(board == mock | frame(4, 1), 'the board pixel for pixel layout.mock with the cursor\'s frame on e2')
+    check(board == glyph(R.Pos().bd) | frame(4, 1), 'the board pixel for pixel layout.mock_glyphs with the cursor\'s frame on e2')
     check(len(c.at_steps) == 1, 'the start: %d steps (%.1f s on the C47 at %.2f ms a step)'
           % (c.at_steps[0], S.secs(c.at_steps[0]), S.STEP_MS))
 
@@ -696,18 +693,17 @@ def kirk_tests():
 
 
 def variant_tests():
-    """v0.8.1: the two builds, build/draw/ (the pieces drawn, GL) and build/text/ (letters only, no GL, no key ×):
-    the same game, the start's memory."""
-    print('== the two builds: build/draw/ and build/text/')
+    """v0.13.0: one C47 / R47 program (the glyphs: no matrix GL, no key ×; before, build/draw/ and build/text/); the
+    drawn pieces only in the Free42 build's source build/f42/."""
+    print('== one C47 program (v0.13.0)')
     import build_chess47 as B
-    games = {}
-    for name in B.VARIANTS:
-        shots, c = S.run([S.HAND] * 4, prog=os.path.join(ROOT, 'build', name, 'CHESS47.txt'))
-        games[name] = S.gh(c)[:4]
-        check(('GL' in c.mats) == (name == 'draw') and int(c.reg.get('CHF', 0)) == (name == 'text'),
-              '%s: GL %s, CHF %s, the C47 played %s' % (name, 'made' if 'GL' in c.mats else 'none',
-                                                         c.reg.get('CHF'), ' '.join(R.mname(m) for m in games[name])))
-    check(games['draw'] == games['text'] and all(games['draw']), 'the same moves in both')
+    shots, c = S.run([S.HAND] * 4)
+    f42 = open(os.path.join(ROOT, 'build', 'f42', 'CHESS47.txt'), encoding='utf-8').read().split('\n')
+    check(B.VARIANTS == ('c47', 'f42') and 'GL' not in c.mats and all(S.gh(c)[:4])
+          and not os.path.exists(os.path.join(ROOT, 'build', 'draw')) and not os.path.exists(os.path.join(ROOT, 'build', 'text'))
+          and 'INDEX "GL"' in f42,
+          'build/CHESS47.txt: no GL, the C47 played %s; no build/draw/ or build/text/; GL only in build/f42/'
+          % ' '.join(R.mname(m) for m in S.gh(c)[:4]))
 
 
 def level3_tests(prog):

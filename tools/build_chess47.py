@@ -222,28 +222,20 @@ def macros(lines):
 NUMBER = 16                    # bytes a number of a real matrix (an estimate: real34, to be checked with MEM#)
 
 
-VARIANTS = ('draw', 'text')     # v0.8.1 (f42, v0.9.0, the Free42 build, is built apart): the drawn pieces (GL, the key ×) and the letters only (no GL): build/draw/
-                                # and build/text/; build/CHESS47.txt, programs/ and listings/ are the drawn one
+VARIANTS = ('c47', 'f42')       # v0.13.0: one C47 / R47 program (the pieces as the firmware's chess glyphs: build/CHESS47.txt,
+                                # programs/, listings/) and the Free42 build's source (build/f42/: the drawn pieces, GL, the key ×)
 
 
 def variant(lines, name):
-    """The source for a variant: the lines between REM ==== IF DRAW and REM ==== ELSE (or ENDIF) kept for 'draw' (and
-    'f42', the Free42 build: the drawn pieces), those between ELSE and ENDIF for 'text'; between REM ==== IF F42 and
-    REM ==== ELSE F42 (or ENDIF F42) only for 'f42' (Free42 steps: tools/build_free42.py), the ELSE F42 part for the
-    others. Not nested within their own kind; an IF F42 section may sit inside an IF DRAW one."""
-    out, mode, f42 = [], None, None
-    base = 'draw' if name == 'f42' else name
+    """The source for a variant: the lines between REM ==== IF F42 and REM ==== ELSE F42 (or ENDIF F42) only for 'f42'
+    (the Free42 build: the drawn pieces and its own steps, tools/build_free42.py), the ELSE F42 part only for 'c47'.
+    Not nested. (Before v0.13.0 REM ==== IF DRAW / ELSE / ENDIF chose the drawn or the text C47 build.)"""
+    out, f42 = [], None
     for ln in lines:
         st = ln.strip()
-        if st == 'REM ==== IF DRAW':
-            if mode is not None:
-                raise SystemExit('IF DRAW inside IF DRAW')
-            mode = 'draw'
-        elif st == 'REM ==== ELSE' and mode is not None:
-            mode = 'text'
-        elif st == 'REM ==== ENDIF' and mode is not None:
-            mode = None
-        elif st == 'REM ==== IF F42':
+        if st in ('REM ==== IF DRAW', 'REM ==== ELSE', 'REM ==== ENDIF'):
+            raise SystemExit('%s: no longer a marker (v0.13.0: IF F42 / ELSE F42 / ENDIF F42)' % st)
+        if st == 'REM ==== IF F42':
             if f42 is not None:
                 raise SystemExit('IF F42 inside IF F42')
             f42 = 'f42'
@@ -251,14 +243,14 @@ def variant(lines, name):
             f42 = 'c47'
         elif st == 'REM ==== ENDIF F42' and f42 is not None:
             f42 = None
-        elif (mode is None or mode == base) and (f42 is None or f42 == ('f42' if name == 'f42' else 'c47')):
+        elif f42 is None or f42 == name:
             out.append(ln)
-    if mode is not None or f42 is not None:
-        raise SystemExit('IF DRAW / IF F42 without ENDIF')
+    if f42 is not None:
+        raise SystemExit('IF F42 without ENDIF F42')
     return out
 
 
-VAR = {'name': 'draw', 'chd': None}  # the variant being built (constants: GL only in the drawn one); CHD (chd())
+VAR = {'name': 'c47', 'chd': None}  # the variant being built (constants: GL only in the Free42 one); CHD (chd())
 
 
 def constants():
@@ -271,7 +263,7 @@ def constants():
     for k, (r, n) in layout.MATS.items():
         c[k + 'R'], c[k + 'C'] = str(r), str(n)
     els = sum(r * n for r, n in layout.MATS.values())
-    need = (els + (layout.GL_SIZE if VAR['name'] in ('draw', 'f42') else 0) + book.ob_size()) * NUMBER + 3000
+    need = (els + (layout.GL_SIZE if VAR['name'] == 'f42' else 0) + book.ob_size()) * NUMBER + 3000
     c['MEM'] = str(-(-need // 1000) * 1000)
     c['GHM'] = str(layout.GH_SIZE * NUMBER)
     return c
@@ -300,9 +292,9 @@ def labels_text(lines, num):
     return '\n'.join(out) + '\n'
 
 
-def build(name='draw'):
-    """Build the variant name (VARIANTS): build/<name>/CHESS47.txt and its listing; the drawn one also programs/,
-    build/ and listings/ (as before v0.8.1)."""
+def build(name='c47'):
+    """Build the variant name (VARIANTS): 'c47' writes programs/, build/ and listings/; 'f42' build/f42/ (the steps,
+    the listing and the labels, for tools/build_free42.py)."""
     VAR['name'] = name
     src = os.path.join(ROOT, 'programs_rem', NAME + '.txt')
     lines = macros(fill(variant([ln.rstrip() for ln in open(src, encoding='utf-8')], name)))
@@ -323,16 +315,15 @@ def build(name='draw'):
                 numeric[n] if CONST_RE.match(steps[n]) else numeric[n].split(' ', 1)[1])
             listing.append('%4d  %s' % (n + 1, ind + steps[n] + extra))
             n += 1
-    vdir = os.path.join(ROOT, 'build', name)
-    os.makedirs(vdir, exist_ok=True)
-    with open(os.path.join(vdir, NAME + '.txt'), 'w', encoding='utf-8') as fh:
-        fh.write('\n'.join(numeric) + '\n')
-    with open(os.path.join(vdir, NAME + '_doc.txt'), 'w', encoding='utf-8') as fh:
-        fh.write('\n'.join(listing) + '\n')
-    if name == 'f42':                                         # its own local labels (the Free42 build's routines)
-        with open(os.path.join(vdir, NAME + '_labels.txt'), 'w', encoding='utf-8') as fh:
+    if name == 'f42':
+        vdir = os.path.join(ROOT, 'build', name)
+        os.makedirs(vdir, exist_ok=True)
+        with open(os.path.join(vdir, NAME + '.txt'), 'w', encoding='utf-8') as fh:
+            fh.write('\n'.join(numeric) + '\n')
+        with open(os.path.join(vdir, NAME + '_doc.txt'), 'w', encoding='utf-8') as fh:
+            fh.write('\n'.join(listing) + '\n')
+        with open(os.path.join(vdir, NAME + '_labels.txt'), 'w', encoding='utf-8') as fh:   # the Free42 build's routines
             fh.write(labels_text(lines, num))
-    if name != 'draw':
         return numeric
     for d in ('programs', 'build', 'listings'):
         os.makedirs(os.path.join(ROOT, d), exist_ok=True)
@@ -364,12 +355,12 @@ D47 = ('PT', 'KN', 'SB', 'OB')        # the tables of CHESS.d47: the same in eve
 def d47(path):
     """build/CHESS.d47, the tables PT KN SB OB for IMPORTr (DATA_FILE_REVISION 0, NAMED_VARIABLES; a matrix: Rema,
     'rows cols', its rows apart by tabs) and CHD, their check number (CRC-32 of the rows, + 1: never 0). The tables
-    are those the text build makes at its start in the simulator without the file (build/text/CHESS47.txt, built
+    are those the C47 program makes at its start in the simulator without the file (build/CHESS47.txt, built
     with CHD 1). Returns CHD."""
     import zlib
     sys.path.insert(0, os.path.join(ROOT, 'python'))
     import chess47sim
-    _, c = chess47sim.run([], prog=os.path.join(ROOT, 'build', 'text', NAME + '.txt'))
+    _, c = chess47sim.run([], prog=os.path.join(ROOT, 'build', NAME + '.txt'))
     body = []
     for nm in D47:
         m = c.mats[nm]
@@ -383,11 +374,11 @@ def d47(path):
 
 
 if __name__ == '__main__':
-    VAR['chd'] = 1                                            # the text build with CHD 1: it makes its tables
-    build('text')
+    VAR['chd'] = 1                                            # the program with CHD 1: it makes its tables
+    build('c47')
     VAR['chd'] = d47(os.path.join(ROOT, 'build', 'CHESS.d47'))
     print('build/CHESS.d47: the tables %s for IMPORTr, CHD %d' % (' '.join(D47), VAR['chd']))
-    for name in ('f42', 'text', 'draw'):                      # the drawn one last: VAR and the files as before
+    for name in ('f42', 'c47'):                               # the C47 one last: VAR as the tests read it
         st = build(name)
         k = constants()
         if name == 'f42':
