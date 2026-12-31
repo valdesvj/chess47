@@ -1,6 +1,6 @@
 @ Index:   Chess against the C47: legal moves, check, mate, draws, a 2-ply search, a book, a clock
 @ Author:  Victor Valdes
-@ Version: 0.12.1
+@ Version: 0.12.2
 @ Source:  https://github.com/valdesvj/chess47
 @ Tested:  C47 simulator only (python/c47sim.py): tests/test_chess47.py, the moves, the scores and the choices of
 @ Tested:  the search against python/chess47ref.py (the same algorithm), whose move generator gives the published
@@ -56,7 +56,7 @@
 @ ENDDO) of the C47 / R47 firmware, ATEXT and GRFNT, AGRAPH and the bitwise commands AND OR XOR NOT BS?.
 @
 @ ---- Technical notes (from the commented source) ----
-@ CHESS47 v0.12.1 - Chess 47: a chess engine for the C47 / R47 (and the DM42n with the C47 firmware)
+@ CHESS47 v0.12.2 - Chess 47: a chess engine for the C47 / R47 (and the DM42n with the C47 firmware)
 @ You play the white pieces against the C47 (+ hands your side to the C47: it plays the side to move).
 @ The rules: every legal move, castling (not out of, through or into check), en passant, promotion (always to a
 @ queen); check, checkmate and stalemate; draws by repetition and by material (no 50-move rule).
@@ -3640,18 +3640,35 @@ IF 113
   XEQ 53                        ; -> :PICK:
   RTN
 ENDIF 113
-@ the arrows: 8 (53) +10, 2 (73) -10, 4 (62) -1, 6 (64) +1 (R49); not onto the border (8)
+@ the arrows: 8 (53) and ▲ +10, 2 (73) and ▼ -10, 4 (62) -1, 6 (64) +1 (R49); not onto the border (8)
 @ (LBL :KEYIS: 1 for the key, else 0: no IF, the program has 255 at most)
+@ ▲ ▼ (v0.12.2): 51 61 on the C47, 61 71 on the R47 (one row lower): VERS gives "C47 ..." or "R47 ...", αPOS of
+@ "R47" in it 0 or -1, ▲ = 61 + 10 x that (R49; no register is free for it, and a subroutine cannot read the
+@ caller's locals); Free42: the DM42's ▲ ▼ come as 51 61 from zKM
+VERS
+STO 49
+"R47"
+αPOS 49
+10
+×
+61
++
+STO 49
+XEQ 68                          ; -> :KEYIS:
+RCL 49
+10
++
+XEQ 68                          ; -> :KEYIS:
+-
 53
 XEQ 68                          ; -> :KEYIS:
++
+73
+XEQ 68                          ; -> :KEYIS:
+-
 10
 ×
 STO 49
-73
-XEQ 68                          ; -> :KEYIS:
-10
-×
-STO- 49
 62
 XEQ 68                          ; -> :KEYIS:
 STO- 49

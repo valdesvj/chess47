@@ -16,6 +16,7 @@ PROG = os.environ.get('CHESS47_PROG') or os.path.join(ROOT, 'build', 'CHESS47.tx
 W, H = 400, 240
 LCD_BG, LCD_ON = (199, 205, 186), (34, 38, 30)
 UP, DOWN, LEFT, RIGHT, PICK, HAND, LEVEL, END, NEW, AUTO, CLOCK = 53, 73, 62, 64, 63, 85, 72, 82, 52, 54, 75
+ARROWS = {'C47': (51, 61), 'R47': (61, 71)}           # ▲ ▼: the R47 has them one row lower (v0.12.2)
 STEP_MS = 0.17                                   # ms a step on the C47 (Almanac 47's measure)
 
 
@@ -40,11 +41,13 @@ def typeahead(c):
     c.count = hook
 
 
-def run(ks, prog=PROG, stack=None, regs=None, maxsteps=10 ** 9, mats=None, mem=None, typed=None, datadir=None):
+def run(ks, prog=PROG, stack=None, regs=None, maxsteps=10 ** 9, mats=None, mem=None, typed=None, datadir=None, model='C47'):
     """ks: the keys (None: no key at that KEY?); regs, mats: variables kept from an earlier run (the saved game);
     mem: the free RAM MEM gives (bytes; default a lot); typed: keys pressed while the program runs (typeahead);
-    datadir: the calculator's DATA folder, where IMPORTr finds CHESS.d47 (None: no file)"""
+    datadir: the calculator's DATA folder, where IMPORTr finds CHESS.d47 (None: no file); model: 'C47' or 'R47'
+    (what VERS answers)"""
     c = c47sim.load([prog])
+    c.model = model
     c.datadir = datadir
     if mem is not None:
         c.mem = mem

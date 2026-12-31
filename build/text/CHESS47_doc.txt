@@ -1,4 +1,4 @@
-      ; CHESS47 v0.12.1 - Chess 47: a chess engine for the C47 / R47 (and the DM42n with the C47 firmware)
+      ; CHESS47 v0.12.2 - Chess 47: a chess engine for the C47 / R47 (and the DM42n with the C47 firmware)
       ; You play the white pieces against the C47 (+ hands your side to the C47: it plays the side to move).
       ; The rules: every legal move, castling (not out of, through or into check), en passant, promotion (always to a
       ; queen); check, checkmate and stalemate; draws by repetition and by material (no 50-move rule).
@@ -3520,1375 +3520,1392 @@
 3246    XEQ :PICK:    (53)
 3247    RTN
 3248  ENDIF    (112)
-      ; the arrows: 8 (53) +10, 2 (73) -10, 4 (62) -1, 6 (64) +1 (R49); not onto the border (8)
+      ; the arrows: 8 (53) and ▲ +10, 2 (73) and ▼ -10, 4 (62) -1, 6 (64) +1 (R49); not onto the border (8)
       ; (LBL :KEYIS: 1 for the key, else 0: no IF, the program has 255 at most)
-3249  53
-3250  XEQ :KEYIS:    (68)
-3251  10
-3252  ×
-3253  STO 49
-3254  73
-3255  XEQ :KEYIS:    (68)
-3256  10
-3257  ×
-3258  STO- 49
-3259  62
-3260  XEQ :KEYIS:    (68)
-3261  STO- 49
-3262  64
-3263  XEQ :KEYIS:    (68)
-3264  STO+ 49
-3265  RCL 49
-3266  X=0?
-3267  RTN
-3268  RCL 27
-3269  ABS
-3270  RCL- 27
-3271  1
-3272  X<>Y
-3273  -
-3274  ×
-3275  STO 49
-3276  1
-3277  RCL 28
-3278  RCL+ 49
-3279  INDEX "BB"
-3280  STO J
-3281  RCLEL
-3282  8
-3283  X=Y?
-3284  RTN
-3285  RCL 28
-3286  RCL 49
-3287  STO+ 28
-3288  DROP
-3289  XEQ :DRAWSQ:    (93)
-3290  XEQ :CURS:    (92)
-3291  RTN
+      ; ▲ ▼ (v0.12.2): 51 61 on the C47, 61 71 on the R47 (one row lower): VERS gives "C47 ..." or "R47 ...", αPOS of
+      ; "R47" in it 0 or -1, ▲ = 61 + 10 x that (R49; no register is free for it, and a subroutine cannot read the
+      ; caller's locals); Free42: the DM42's ▲ ▼ come as 51 61 from zKM
+3249  VERS
+3250  STO 49
+3251  "R47"
+3252  αPOS 49
+3253  10
+3254  ×
+3255  61
+3256  +
+3257  STO 49
+3258  XEQ :KEYIS:    (68)
+3259  RCL 49
+3260  10
+3261  +
+3262  XEQ :KEYIS:    (68)
+3263  -
+3264  53
+3265  XEQ :KEYIS:    (68)
+3266  +
+3267  73
+3268  XEQ :KEYIS:    (68)
+3269  -
+3270  10
+3271  ×
+3272  STO 49
+3273  62
+3274  XEQ :KEYIS:    (68)
+3275  STO- 49
+3276  64
+3277  XEQ :KEYIS:    (68)
+3278  STO+ 49
+3279  RCL 49
+3280  X=0?
+3281  RTN
+3282  RCL 27
+3283  ABS
+3284  RCL- 27
+3285  1
+3286  X<>Y
+3287  -
+3288  ×
+3289  STO 49
+3290  1
+3291  RCL 28
+3292  RCL+ 49
+3293  INDEX "BB"
+3294  STO J
+3295  RCLEL
+3296  8
+3297  X=Y?
+3298  RTN
+3299  RCL 28
+3300  RCL 49
+3301  STO+ 28
+3302  DROP
+3303  XEQ :DRAWSQ:    (93)
+3304  XEQ :CURS:    (92)
+3305  RTN
       ; ---- LBL :NEWG: 7: a new game (the level and your side kept: CHN without plies; the start again) ----
-3292  LBL :NEWG:    (51)
-3293  RCL 26
-3294  10
-3295  ×
-3296  RCL+ 27
-3297  2
-3298  +
-3299  STO "CHN"
-3300  1
-3301  STO 99
-3302  XEQ :INIT:    (94)
-3303  RTN
+3306  LBL :NEWG:    (51)
+3307  RCL 26
+3308  10
+3309  ×
+3310  RCL+ 27
+3311  2
+3312  +
+3313  STO "CHN"
+3314  1
+3315  STO 99
+3316  XEQ :INIT:    (94)
+3317  RTN
       ; ---- LBL :ASK960: ÷: a new Chess960 game (in a Chess960 game: normal chess again, as 7). Its number, three digits (066 for 66: R63, R64 how many), shown in the
       ; status line; ÷ again: a random one (RAN#); another key: back. 0-959 (518 is normal chess): CHN with it, then
       ; INIT (the level and your side kept). R65 the digit of the key (the keypad: rows 5-7 7-9 4-6 1-3, 82 the 0) ----
-3304  LBL :ASK960:    (52)
+3318  LBL :ASK960:    (52)
       ; in a Chess960 game (BD (ST, 7) not 0) ÷ goes back to normal chess: a new game, as 7 (LBL :NEWG:)
-3305  INDEX "BB"
-3306  @ST    (1)
-3307  7
-3308  INDEX "ST"
-3309  STO J
-3310  DROP
-3311  DROP
-3312  RCLEL
-3313  X≠0?
-3314  IF    (113)
-3315    XEQ :NEWG:    (51)
-3316    RTN
-3317  ENDIF    (113)
-3318  0
-3319  STO 63
-3320  0
-3321  STO 64
+3319  INDEX "BB"
+3320  @ST    (1)
+3321  7
+3322  INDEX "ST"
+3323  STO J
+3324  DROP
+3325  DROP
+3326  RCLEL
+3327  X≠0?
+3328  IF    (113)
+3329    XEQ :NEWG:    (51)
+3330    RTN
+3331  ENDIF    (113)
+3332  0
+3333  STO 63
+3334  0
+3335  STO 64
       ; the three digits of the number (R64 of them so far), each shown in the status line; ÷ gives a random one
-3322  DO    (24)
-3323    "960? "
-3324    STO 48
-3325    RCL 64
-3326    X≠0?
-3327    IF    (114)
-3328      RCL 63
-3329      αIP 48
-3330    ENDIF    (114)
-3331    "_  ÷ RANDOM"
-3332    x→α 48
-3333    RCL 48
-3334    XEQ :STATUS:    (80)
+3336  DO    (24)
+3337    "960? "
+3338    STO 48
+3339    RCL 64
+3340    X≠0?
+3341    IF    (114)
+3342      RCL 63
+3343      αIP 48
+3344    ENDIF    (114)
+3345    "_  ÷ RANDOM"
+3346    x→α 48
+3347    RCL 48
+3348    XEQ :STATUS:    (80)
         ; the wait for a key (KEY? 98: a key ends it)
-3335    DO    (25)
-3336      0
-3337      PAUSE 10
-3338      KEY? 98
-3339      1
-3340      X≠0?
-3341    WHILE    (25)
-3342    ENDDO    (25)
-3343    RCL 98
-3344    55
-3345    X=Y?
-3346    IF    (115)
-3347      RAN#
-3348      960
-3349      ×
-3350      IP
-3351      STO 63
-3352      3
-3353      STO 64
-3354    ELSE    (115)
-3355      -1
-3356      STO 65
-3357      RCL 98
-3358      82
-3359      X=Y?
-3360      IF    (116)
-3361        0
-3362        STO 65
-3363      ENDIF    (116)
-3364      RCL 98
-3365      10
-3366      MOD
-3367      STO 66
-3368      RCL 98
-3369      10
-3370      ÷
-3371      IP
-3372      STO 67
-3373      6
-3374      -
-3375      ABS
-3376      1
-3377      X≥Y?
-3378      IF    (117)
-3379        RCL 66
-3380        3
-3381        -
-3382        ABS
-3383        1
-3384        X≥Y?
-3385        IF    (118)
-3386          7
-3387          RCL- 67
-3388          3
-3389          ×
-3390          RCL+ 66
-3391          1
-3392          -
-3393          STO 65
-3394        ENDIF    (118)
-3395      ENDIF    (117)
-3396      RCL 65
-3397      X<0?
-3398      IF    (119)
-3399        XEQ :STATE:    (91)
-3400        RTN
-3401      ENDIF    (119)
-3402      RCL 63
-3403      10
-3404      ×
-3405      RCL+ 65
-3406      STO 63
-3407      1
-3408      STO+ 64
-3409    ENDIF    (115)
+3349    DO    (25)
+3350      0
+3351      PAUSE 10
+3352      KEY? 98
+3353      1
+3354      X≠0?
+3355    WHILE    (25)
+3356    ENDDO    (25)
+3357    RCL 98
+3358    55
+3359    X=Y?
+3360    IF    (115)
+3361      RAN#
+3362      960
+3363      ×
+3364      IP
+3365      STO 63
+3366      3
+3367      STO 64
+3368    ELSE    (115)
+3369      -1
+3370      STO 65
+3371      RCL 98
+3372      82
+3373      X=Y?
+3374      IF    (116)
+3375        0
+3376        STO 65
+3377      ENDIF    (116)
+3378      RCL 98
+3379      10
+3380      MOD
+3381      STO 66
+3382      RCL 98
+3383      10
+3384      ÷
+3385      IP
+3386      STO 67
+3387      6
+3388      -
+3389      ABS
+3390      1
+3391      X≥Y?
+3392      IF    (117)
+3393        RCL 66
+3394        3
+3395        -
+3396        ABS
+3397        1
+3398        X≥Y?
+3399        IF    (118)
+3400          7
+3401          RCL- 67
+3402          3
+3403          ×
+3404          RCL+ 66
+3405          1
+3406          -
+3407          STO 65
+3408        ENDIF    (118)
+3409      ENDIF    (117)
+3410      RCL 65
+3411      X<0?
+3412      IF    (119)
+3413        XEQ :STATE:    (91)
+3414        RTN
+3415      ENDIF    (119)
+3416      RCL 63
+3417      10
+3418      ×
+3419      RCL+ 65
+3420      STO 63
+3421      1
+3422      STO+ 64
+3423    ENDIF    (115)
         ; three digits; after 170 a fourth (1701, the Easter egg below): R66 1 = one more
-3410    0
-3411    STO 66
-3412    RCL 64
-3413    3
-3414    X>Y?
-3415    IF    (120)
-3416      1
-3417      STO 66
-3418    ENDIF    (120)
-3419    RCL 63
-3420    170
-3421    X=Y?
-3422    IF    (121)
-3423      RCL 64
-3424      3
-3425      X=Y?
-3426      IF    (122)
-3427        1
-3428        STO 66
-3429      ENDIF    (122)
-3430    ENDIF    (121)
-3431    RCL 66
-3432    X≠0?
-3433  WHILE    (24)
-3434  ENDDO    (24)
+3424    0
+3425    STO 66
+3426    RCL 64
+3427    3
+3428    X>Y?
+3429    IF    (120)
+3430      1
+3431      STO 66
+3432    ENDIF    (120)
+3433    RCL 63
+3434    170
+3435    X=Y?
+3436    IF    (121)
+3437      RCL 64
+3438      3
+3439      X=Y?
+3440      IF    (122)
+3441        1
+3442        STO 66
+3443      ENDIF    (122)
+3444    ENDIF    (121)
+3445    RCL 66
+3446    X≠0?
+3447  WHILE    (24)
+3448  ENDDO    (24)
       ; Easter egg, 1701 (NCC-1701): Kirk's Kobayashi Maru, the no-win scenario reprogrammed (the C47 forum, who beat
       ; CHESS47 "under the James T Kirk rules"), as chess47.pg5: a new game where the C47 keeps its king and pawns only
       ; (INIT: CHN with the position 1701, normal chess otherwise), the message; a mate is KIRK WINS (LBL :NOMOVE:)
-3435  RCL 63
-3436  1701
-3437  X=Y?
-3438  IF    (123)
-3439    1702
-3440    100000
-3441    ×
-3442    RCL 26
-3443    10
-3444    ×
-3445    +
-3446    RCL+ 27
-3447    2
-3448    +
-3449    STO "CHN"
-3450    1
-3451    STO 99
-3452    XEQ :INIT:    (94)
-3453    "KIRK RULES!"
-3454    XEQ :STATUS:    (80)
-3455    RTN
-3456  ENDIF    (123)
-3457  RCL 63
-3458  959
-3459  X<Y?
-3460  IF    (124)
-3461    "960: 000 TO 959"
-3462    XEQ :STATUS:    (80)
-3463    RTN
-3464  ENDIF    (124)
-3465  RCL 63
-3466  1
-3467  +
-3468  100000
-3469  ×
-3470  RCL 26
-3471  10
-3472  ×
-3473  +
-3474  RCL+ 27
-3475  2
-3476  +
-3477  STO "CHN"
-3478  1
-3479  STO 99
-3480  XEQ :INIT:    (94)
-3481  RTN
+3449  RCL 63
+3450  1701
+3451  X=Y?
+3452  IF    (123)
+3453    1702
+3454    100000
+3455    ×
+3456    RCL 26
+3457    10
+3458    ×
+3459    +
+3460    RCL+ 27
+3461    2
+3462    +
+3463    STO "CHN"
+3464    1
+3465    STO 99
+3466    XEQ :INIT:    (94)
+3467    "KIRK RULES!"
+3468    XEQ :STATUS:    (80)
+3469    RTN
+3470  ENDIF    (123)
+3471  RCL 63
+3472  959
+3473  X<Y?
+3474  IF    (124)
+3475    "960: 000 TO 959"
+3476    XEQ :STATUS:    (80)
+3477    RTN
+3478  ENDIF    (124)
+3479  RCL 63
+3480  1
+3481  +
+3482  100000
+3483  ×
+3484  RCL 26
+3485  10
+3486  ×
+3487  +
+3488  RCL+ 27
+3489  2
+3490  +
+3491  STO "CHN"
+3492  1
+3493  STO 99
+3494  XEQ :INIT:    (94)
+3495  RTN
       ; ---- LBL :PICK: 5: picks a piece of the side to move, drops it (the same square), or plays it to the cursor
       ; (a move of the list of ANYMV's generator that does not leave the king attacked) ----
-3482  LBL :PICK:    (53)
-3483  RCL 29
-3484  X≠0?
-3485  IF    (125)
-3486    RCL 28
-3487    RCL 29
-3488    X=Y?
-3489    IF    (126)
-3490      0
-3491      STO 29
-3492      XEQ :CURS:    (92)
-3493      RTN
-3494    ENDIF    (126)
-3495    XEQ :TRYMV:    (54)
-3496    RTN
-3497  ENDIF    (125)
-3498  1
-3499  RCL 28
-3500  INDEX "BB"
-3501  STO J
-3502  RCLEL
-3503  RCL× 20
-3504  3.5
-3505  -
-3506  ABS
-3507  2.5
-3508  X<Y?
-3509  RTN
-3510  RCL 28
-3511  STO 29
-3512  XEQ :CURS:    (92)
-3513  RTN
+3496  LBL :PICK:    (53)
+3497  RCL 29
+3498  X≠0?
+3499  IF    (125)
+3500    RCL 28
+3501    RCL 29
+3502    X=Y?
+3503    IF    (126)
+3504      0
+3505      STO 29
+3506      XEQ :CURS:    (92)
+3507      RTN
+3508    ENDIF    (126)
+3509    XEQ :TRYMV:    (54)
+3510    RTN
+3511  ENDIF    (125)
+3512  1
+3513  RCL 28
+3514  INDEX "BB"
+3515  STO J
+3516  RCLEL
+3517  RCL× 20
+3518  3.5
+3519  -
+3520  ABS
+3521  2.5
+3522  X<Y?
+3523  RTN
+3524  RCL 28
+3525  STO 29
+3526  XEQ :CURS:    (92)
+3527  RTN
       ; ---- LBL :TRYMV: the move R29 -> R28: in the generated list and legal, it is played (LBL :PLAYED:); else
       ; ILLEGAL MOVE ----
-3514  LBL :TRYMV:    (54)
-3515  RCL 29
-3516  1000
-3517  ×
-3518  RCL+ 28
-3519  STO 62
-3520  RCL 20
-3521  STO 32
-3522  3
-3523  STO 38
-3524  1
-3525  STO 39
+3528  LBL :TRYMV:    (54)
+3529  RCL 29
+3530  1000
+3531  ×
+3532  RCL+ 28
+3533  STO 62
+3534  RCL 20
+3535  STO 32
+3536  3
+3537  STO 38
+3538  1
+3539  STO 39
       ; v0.12.1: only the moves of the piece picked (LBL :GENSQ: on R29, as LBL :GEN: calls it: R37 R72 R70 0, R30 the
       ; square, R34 its piece x the colour), not all your moves: about 0.7 s less a move
-3526  0
-3527  STO 37
-3528  STO 72
-3529  STO 70
-3530  DROP
-3531  RCL 29
-3532  STO 30
-3533  1
-3534  X<>Y
-3535  INDEX "BB"
-3536  STO J
-3537  RCLEL
-3538  RCL× 32
-3539  STO 34
-3540  X>0?
-3541  XEQ :GENSQ:    (01)
-3542  RCL 37
-3543  STO 64
-3544  RCL+ 72
-3545  STO 66
-3546  0
-3547  STO 63
-3548  0
-3549  STO 65
+3540  0
+3541  STO 37
+3542  STO 72
+3543  STO 70
+3544  DROP
+3545  RCL 29
+3546  STO 30
+3547  1
+3548  X<>Y
+3549  INDEX "BB"
+3550  STO J
+3551  RCLEL
+3552  RCL× 32
+3553  STO 34
+3554  X>0?
+3555  XEQ :GENSQ:    (01)
+3556  RCL 37
+3557  STO 64
+3558  RCL+ 72
+3559  STO 66
+3560  0
+3561  STO 63
+3562  0
+3563  STO 65
       ; the generated moves (R63 from 1 to R66): is one of them R29 -> R28? (R65 = 1)
-3550  DO    (26)
-3551    RCL 66
-3552    RCL 63
-3553    X≥Y?
-3554    IF    (127)
-3555      0
-3556    ELSE    (127)
-3557      1
-3558      STO+ 63
-3559      3
-3560      RCL 64
-3561      RCL 63
-3562      XEQ :MLK:    (03)
-3563      RCL 62
-3564      X=Y?
-3565      IF    (128)
-3566        1
-3567        STO 65
-3568        0
-3569      ELSE    (128)
-3570        1
-3571      ENDIF    (128)
-3572    ENDIF    (127)
-3573    X≠0?
-3574  WHILE    (26)
-3575  ENDDO    (26)
-3576  RCL 65
-3577  X=0?
-3578  IF    (129)
-3579    "ILLEGAL MOVE"
-3580    XEQ :STATUS:    (80)
-3581    RTN
-3582  ENDIF    (129)
-3583  XEQ :CLOCK:    (65)
-3584  RCL 97
-3585  X≠0?
-3586  RTN
-3587  RCL 62
-3588  STO 40
-3589  3
-3590  STO 46
-3591  XEQ :MAKE:    (13)
-3592  XEQ :INCHK2:    (48)
-3593  X≠0?
-3594  IF    (130)
-3595    3
-3596    STO 46
-3597    XEQ :UNMK:    (20)
-3598    "ILLEGAL: CHECK"
-3599    XEQ :STATUS:    (80)
-3600    RTN
-3601  ENDIF    (130)
-3602  0
-3603  STO 29
-3604  XEQ :PLAYED:    (58)
-3605  TICKS
-3606  STO "TK"
-3607  RTN
+3564  DO    (26)
+3565    RCL 66
+3566    RCL 63
+3567    X≥Y?
+3568    IF    (127)
+3569      0
+3570    ELSE    (127)
+3571      1
+3572      STO+ 63
+3573      3
+3574      RCL 64
+3575      RCL 63
+3576      XEQ :MLK:    (03)
+3577      RCL 62
+3578      X=Y?
+3579      IF    (128)
+3580        1
+3581        STO 65
+3582        0
+3583      ELSE    (128)
+3584        1
+3585      ENDIF    (128)
+3586    ENDIF    (127)
+3587    X≠0?
+3588  WHILE    (26)
+3589  ENDDO    (26)
+3590  RCL 65
+3591  X=0?
+3592  IF    (129)
+3593    "ILLEGAL MOVE"
+3594    XEQ :STATUS:    (80)
+3595    RTN
+3596  ENDIF    (129)
+3597  XEQ :CLOCK:    (65)
+3598  RCL 97
+3599  X≠0?
+3600  RTN
+3601  RCL 62
+3602  STO 40
+3603  3
+3604  STO 46
+3605  XEQ :MAKE:    (13)
+3606  XEQ :INCHK2:    (48)
+3607  X≠0?
+3608  IF    (130)
+3609    3
+3610    STO 46
+3611    XEQ :UNMK:    (20)
+3612    "ILLEGAL: CHECK"
+3613    XEQ :STATUS:    (80)
+3614    RTN
+3615  ENDIF    (130)
+3616  0
+3617  STO 29
+3618  XEQ :PLAYED:    (58)
+3619  TICKS
+3620  STO "TK"
+3621  RTN
       ; ---- LBL :C47MV: the C47's move: THINKING, the search, the move played (or the end of the game) ----
-3608  LBL :C47MV:    (55)
-3609  RCL 97
-3610  X≠0?
-3611  IF    (131)
-3612    XEQ :HUMAN:    (50)
-3613    RTN
-3614  ENDIF    (131)
-3615  RCL 26
-3616  X=0?
-3617  IF    (132)
-3618    XEQ :CRAZY:    (56)
-3619  ELSE    (132)
-3620    "THINKING ..."
-3621    XEQ :STATUS:    (80)
-3622    XEQ :BOOK:    (60)
-3623    RCL 62
-3624    X=0?
-3625    IF    (133)
+3622  LBL :C47MV:    (55)
+3623  RCL 97
+3624  X≠0?
+3625  IF    (131)
+3626    XEQ :HUMAN:    (50)
+3627    RTN
+3628  ENDIF    (131)
+3629  RCL 26
+3630  X=0?
+3631  IF    (132)
+3632    XEQ :CRAZY:    (56)
+3633  ELSE    (132)
+3634    "THINKING ..."
+3635    XEQ :STATUS:    (80)
+3636    XEQ :BOOK:    (60)
+3637    RCL 62
+3638    X=0?
+3639    IF    (133)
           ; the budget of the move (LBL :TBUD:; 10^9 with the clock off): below 15 s the levels think at level 1 for this
           ; move (level 2's search cannot stop halfway: 10-30 s; v0.10.2's mate test made it about 45 % longer); the level kept in TLV meanwhile, the move's deadline
           ; (TICKS + the budget) in TBG
-3626      RCL 26
-3627      STO "TLV"
-3628      XEQ :TBUD:    (73)
-3629      TICKS
-3630      +
-3631      STO "TBG"
-3632      TICKS
-3633      -
-3634      150
-3635      X>Y?
-3636      IF    (134)
-3637        1
-3638        STO 26
-3639        "THINKING ... (LEVEL 1)"
-3640        XEQ :STATUS:    (80)
-3641      ENDIF    (134)
-3642      XEQ :THINK:    (21)
+3640      RCL 26
+3641      STO "TLV"
+3642      XEQ :TBUD:    (73)
+3643      TICKS
+3644      +
+3645      STO "TBG"
+3646      TICKS
+3647      -
+3648      150
+3649      X>Y?
+3650      IF    (134)
+3651        1
+3652        STO 26
+3653        "THINKING ... (LEVEL 1)"
+3654        XEQ :STATUS:    (80)
+3655      ENDIF    (134)
+3656      XEQ :THINK:    (21)
           ; levels 3-5: their time (the macro :BUDG:), not more than what is left to the deadline TBG (LBL :LIFE: moves TK)
           ; (macro :BUDG:)
-3643      @ST    (1)
-3644      18
-3645      INDEX "ST"
-3646      STO J
-3647      3
-3648      RCL 26
-3649      3
-3650      -
-3651      Y^X
-3652      600
-3653      ×
-3654      STOEL
-3655      INDEX "BB"
-3656      RCL "TBG"
-3657      TICKS
-3658      -
-3659      STO 49
-3660      @ST    (1)
-3661      18
-3662      INDEX "ST"
-3663      STO J
-3664      RCLEL
-3665      RCL 49
-3666      X<Y?
-3667      STOEL
-3668      INDEX "BB"
-3669      RCL 26
-3670      3
-3671      X≤Y?
-3672      XEQ :THINK3:    (22)
-3673      RCL "TLV"
-3674      STO 26
-3675      DELITM "TLV"
-3676      DELITM "TBG"
-3677    ENDIF    (133)
-3678  ENDIF    (132)
-3679  XEQ :CLOCK:    (65)
-3680  RCL 97
-3681  X≠0?
-3682  RTN
-3683  RCL 62
-3684  X=0?
-3685  IF    (135)
-3686    XEQ :NOMOVE:    (57)
-3687    RTN
-3688  ENDIF    (135)
-3689  -10000
-3690  RCL 61
-3691  X<Y?
-3692  IF    (136)
-3693    XEQ :NOMOVE:    (57)
-3694    RTN
-3695  ENDIF    (136)
-3696  RCL 62
-3697  STO 40
-3698  3
-3699  STO 46
-3700  XEQ :MAKE:    (13)
-3701  XEQ :PLAYED:    (58)
+3657      @ST    (1)
+3658      18
+3659      INDEX "ST"
+3660      STO J
+3661      3
+3662      RCL 26
+3663      3
+3664      -
+3665      Y^X
+3666      600
+3667      ×
+3668      STOEL
+3669      INDEX "BB"
+3670      RCL "TBG"
+3671      TICKS
+3672      -
+3673      STO 49
+3674      @ST    (1)
+3675      18
+3676      INDEX "ST"
+3677      STO J
+3678      RCLEL
+3679      RCL 49
+3680      X<Y?
+3681      STOEL
+3682      INDEX "BB"
+3683      RCL 26
+3684      3
+3685      X≤Y?
+3686      XEQ :THINK3:    (22)
+3687      RCL "TLV"
+3688      STO 26
+3689      DELITM "TLV"
+3690      DELITM "TBG"
+3691    ENDIF    (133)
+3692  ENDIF    (132)
+3693  XEQ :CLOCK:    (65)
+3694  RCL 97
+3695  X≠0?
+3696  RTN
+3697  RCL 62
+3698  X=0?
+3699  IF    (135)
+3700    XEQ :NOMOVE:    (57)
+3701    RTN
+3702  ENDIF    (135)
+3703  -10000
+3704  RCL 61
+3705  X<Y?
+3706  IF    (136)
+3707    XEQ :NOMOVE:    (57)
+3708    RTN
+3709  ENDIF    (136)
+3710  RCL 62
+3711  STO 40
+3712  3
+3713  STO 46
+3714  XEQ :MAKE:    (13)
+3715  XEQ :PLAYED:    (58)
       ; the time of drawing the move is nobody's (the clock from now); a key pressed while the C47 thought is
       ; dropped (KEY? 99), not taken as your first key (not in C47 vs C47: a key there takes the side to move); at levels
       ; 3-5 a key pressed while it thinks is taken by LBL :TIME3: (move now)
-3702  TICKS
-3703  STO "TK"
-3704  0
-3705  STO 99
-3706  RCL 27
-3707  X≠0?
-3708  KEY? 99
-3709  0
+3716  TICKS
+3717  STO "TK"
+3718  0
+3719  STO 99
+3720  RCL 27
+3721  X≠0?
+3722  KEY? 99
+3723  0
       ; of the keys dropped two are kept with a question: 0 asks END? 0 AGAIN (LBL :ENDQ:), - CLOCK OFF? (LBL :CLKEY:)
-3710  82
-3711  RCL 99
-3712  X=Y?
-3713  XEQ :ENDQ:    (69)
-3714  75
-3715  RCL 99
-3716  X=Y?
-3717  XEQ :CLKEY:    (67)
-3718  RTN
+3724  82
+3725  RCL 99
+3726  X=Y?
+3727  XEQ :ENDQ:    (69)
+3728  75
+3729  RCL 99
+3730  X=Y?
+3731  XEQ :CLKEY:    (67)
+3732  RTN
       ; ---- LBL :CRAZY: level 0: a random legal move of the side to move (R62, 0 none; R61 = 0): from a random
       ; place in its moves (RAN#) on, the first that does not leave the king attacked ----
-3719  LBL :CRAZY:    (56)
-3720  0
-3721  STO 62
-3722  0
-3723  STO 61
-3724  RCL 20
-3725  STO 32
-3726  3
-3727  STO 38
-3728  1
-3729  STO 39
-3730  XEQ :GEN:    (00)
-3731  RCL 37
-3732  STO 69
-3733  RCL+ 72
-3734  STO 67
-3735  X=0?
-3736  RTN
-3737  RAN#
-3738  RCL× 67
-3739  IP
-3740  STO 66
-3741  0
-3742  STO 63
+3733  LBL :CRAZY:    (56)
+3734  0
+3735  STO 62
+3736  0
+3737  STO 61
+3738  RCL 20
+3739  STO 32
+3740  3
+3741  STO 38
+3742  1
+3743  STO 39
+3744  XEQ :GEN:    (00)
+3745  RCL 37
+3746  STO 69
+3747  RCL+ 72
+3748  STO 67
+3749  X=0?
+3750  RTN
+3751  RAN#
+3752  RCL× 67
+3753  IP
+3754  STO 66
+3755  0
+3756  STO 63
       ; from the random place R66 on (around the list, MOD R67): the first move that does not leave the king attacked
-3743  DO    (27)
-3744    RCL 66
-3745    RCL+ 63
-3746    RCL 67
-3747    MOD
-3748    1
-3749    +
-3750    STO 64
-3751    3
-3752    RCL 69
-3753    RCL 64
-3754    XEQ :MLK:    (03)
-3755    STO 40
-3756    3
-3757    STO 46
-3758    XEQ :MAKE:    (13)
-3759    XEQ :INCHK2:    (48)
-3760    STO 65
-3761    3
-3762    STO 46
-3763    XEQ :UNMK:    (20)
-3764    RCL 65
-3765    X=0?
-3766    IF    (137)
-3767      RCL 40
-3768      STO 62
-3769    ENDIF    (137)
-3770    1
-3771    STO+ 63
-3772    RCL 67
-3773    RCL- 63
-3774    1
-3775    RCL 62
-3776    SIGN
-3777    -
-3778    ×
-3779    X>0?
-3780  WHILE    (27)
-3781  ENDDO    (27)
-3782  RTN
+3757  DO    (27)
+3758    RCL 66
+3759    RCL+ 63
+3760    RCL 67
+3761    MOD
+3762    1
+3763    +
+3764    STO 64
+3765    3
+3766    RCL 69
+3767    RCL 64
+3768    XEQ :MLK:    (03)
+3769    STO 40
+3770    3
+3771    STO 46
+3772    XEQ :MAKE:    (13)
+3773    XEQ :INCHK2:    (48)
+3774    STO 65
+3775    3
+3776    STO 46
+3777    XEQ :UNMK:    (20)
+3778    RCL 65
+3779    X=0?
+3780    IF    (137)
+3781      RCL 40
+3782      STO 62
+3783    ENDIF    (137)
+3784    1
+3785    STO+ 63
+3786    RCL 67
+3787    RCL- 63
+3788    1
+3789    RCL 62
+3790    SIGN
+3791    -
+3792    ×
+3793    X>0?
+3794  WHILE    (27)
+3795  ENDDO    (27)
+3796  RTN
       ; ---- LBL :NOMOVE: the side to move has no legal move: CHECKMATE or STALEMATE; the game is over ----
-3783  LBL :NOMOVE:    (57)
-3784  1
-3785  STO 97
-3786  XEQ :INCHK:    (47)
-3787  X≠0?
-3788  IF    (138)
+3797  LBL :NOMOVE:    (57)
+3798  1
+3799  STO 97
+3800  XEQ :INCHK:    (47)
+3801  X≠0?
+3802  IF    (138)
         ; in Kirk's game (CHN's position 1701) a mate is KIRK WINS, as chess47.pg5
-3789    RCL "CHN"
-3790    100000
-3791    ÷
-3792    IP
-3793    1702
-3794    X=Y?
-3795    IF    (139)
-3796      "KIRK WINS"
-3797    ELSE    (139)
-3798      "CHECKMATE"
-3799    ENDIF    (139)
-3800  ELSE    (138)
-3801    "STALEMATE"
-3802  ENDIF    (138)
-3803  XEQ :STATUS:    (80)
-3804  RTN
+3803    RCL "CHN"
+3804    100000
+3805    ÷
+3806    IP
+3807    1702
+3808    X=Y?
+3809    IF    (139)
+3810      "KIRK WINS"
+3811    ELSE    (139)
+3812      "CHECKMATE"
+3813    ENDIF    (139)
+3814  ELSE    (138)
+3815    "STALEMATE"
+3816  ENDIF    (138)
+3817  XEQ :STATUS:    (80)
+3818  RTN
       ; ---- LBL :PLAYED: the move of UN row 3 was played: into the game record (LBL :GHADD:: the move, the position's
       ; key, a draw by repetition or material), its squares drawn again, the move in the list, then the state: DRAW,
       ; CHECKMATE, STALEMATE, CHECK, or whose move it is ----
-3805  LBL :PLAYED:    (58)
+3819  LBL :PLAYED:    (58)
       ; the squares first: R47 is still MAKE's flag (1 en passant, 2 castling); LBL :HASH: (in GHADD) uses R47
-3806  RCL 41
-3807  XEQ :DRAWSQ:    (93)
-3808  RCL 42
-3809  XEQ :DRAWSQ:    (93)
-3810  RCL 47
-3811  1
-3812  X=Y?
-3813  IF    (140)
-3814    RCL 42
-3815    RCL 45
-3816    10
-3817    ×
-3818    -
-3819    XEQ :DRAWSQ:    (93)
-3820  ENDIF    (140)
-3821  RCL 47
-3822  2
-3823  X=Y?
-3824  IF    (141)
-3825    XEQ :ROOKS:    (19)
-3826    RCL 48
-3827    XEQ :DRAWSQ:    (93)
-3828    RCL 49
-3829    XEQ :DRAWSQ:    (93)
-3830  ENDIF    (141)
-3831  RCL 47
-3832  3
-3833  X=Y?
-3834  IF    (142)
-3835    XEQ :KT960:    (18)
-3836    RCL 48
-3837    XEQ :DRAWSQ:    (93)
-3838    RCL 49
-3839    XEQ :DRAWSQ:    (93)
-3840  ENDIF    (142)
-3841  XEQ :GHADD:    (63)
+3820  RCL 41
+3821  XEQ :DRAWSQ:    (93)
+3822  RCL 42
+3823  XEQ :DRAWSQ:    (93)
+3824  RCL 47
+3825  1
+3826  X=Y?
+3827  IF    (140)
+3828    RCL 42
+3829    RCL 45
+3830    10
+3831    ×
+3832    -
+3833    XEQ :DRAWSQ:    (93)
+3834  ENDIF    (140)
+3835  RCL 47
+3836  2
+3837  X=Y?
+3838  IF    (141)
+3839    XEQ :ROOKS:    (19)
+3840    RCL 48
+3841    XEQ :DRAWSQ:    (93)
+3842    RCL 49
+3843    XEQ :DRAWSQ:    (93)
+3844  ENDIF    (141)
+3845  RCL 47
+3846  3
+3847  X=Y?
+3848  IF    (142)
+3849    XEQ :KT960:    (18)
+3850    RCL 48
+3851    XEQ :DRAWSQ:    (93)
+3852    RCL 49
+3853    XEQ :DRAWSQ:    (93)
+3854  ENDIF    (142)
+3855  XEQ :GHADD:    (63)
       ; the clock (not when off: TOF 1): the control's seconds a move (LBL :TCF:, tenths) more for the side that moved
       ; (R45); 90/40+30 (TC 6): 30 minutes more after its move 40 (100 TC + R96 = 640: R96 is still the number of
       ; the move played)
-3842  RCL "TOF"
-3843  X=0?
-3844  IF    (143)
-3845    30301005030210
-3846    RCL "TC"
-3847    XEQ :TCF:    (71)
-3848    10
-3849    ×
-3850    STO 49
-3851    RCL "TC"
-3852    100
-3853    ×
-3854    RCL+ 96
-3855    640
-3856    X=Y?
-3857    IF    (144)
-3858      18000
-3859      STO+ 49
-3860    ENDIF    (144)
-3861    RCL 49
-3862    RCL 45
-3863    X>0?
-3864    IF    (145)
-3865      DROP
-3866      STO+ "TW"
-3867    ELSE    (145)
-3868      DROP
-3869      STO+ "TB"
-3870    ENDIF    (145)
-3871  ENDIF    (143)
+3856  RCL "TOF"
+3857  X=0?
+3858  IF    (143)
+3859    30301005030210
+3860    RCL "TC"
+3861    XEQ :TCF:    (71)
+3862    10
+3863    ×
+3864    STO 49
+3865    RCL "TC"
+3866    100
+3867    ×
+3868    RCL+ 96
+3869    640
+3870    X=Y?
+3871    IF    (144)
+3872      18000
+3873      STO+ 49
+3874    ENDIF    (144)
+3875    RCL 49
+3876    RCL 45
+3877    X>0?
+3878    IF    (145)
+3879      DROP
+3880      STO+ "TW"
+3881    ELSE    (145)
+3882      DROP
+3883      STO+ "TB"
+3884    ENDIF    (145)
+3885  ENDIF    (143)
       ; the move's text, then + (check) or # (mate) by LBL :ANYMV: (R63; it changes R65: the draw kept in R64)
-3872  XEQ :HTEXT:    (83)
-3873  RCL 65
-3874  STO 64
-3875  XEQ :ANYMV:    (46)
-3876  STO 63
-3877  XEQ :SUFFIX:    (59)
-3878  XEQ :HSHOW:    (82)
-3879  RCL 63
-3880  X=0?
-3881  IF    (146)
-3882    XEQ :NOMOVE:    (57)
-3883    RTN
-3884  ENDIF    (146)
-3885  RCL 64
-3886  X≠0?
-3887  IF    (147)
-3888    1
-3889    STO 97
-3890    RCL 64
-3891    1
-3892    X=Y?
-3893    IF    (148)
-3894      "DRAW: REPETITION"
-3895    ELSE    (148)
-3896      "DRAW: MATERIAL"
-3897    ENDIF    (148)
-3898    XEQ :STATUS:    (80)
-3899    RTN
-3900  ENDIF    (147)
-3901  XEQ :STATE:    (91)
-3902  RTN
+3886  XEQ :HTEXT:    (83)
+3887  RCL 65
+3888  STO 64
+3889  XEQ :ANYMV:    (46)
+3890  STO 63
+3891  XEQ :SUFFIX:    (59)
+3892  XEQ :HSHOW:    (82)
+3893  RCL 63
+3894  X=0?
+3895  IF    (146)
+3896    XEQ :NOMOVE:    (57)
+3897    RTN
+3898  ENDIF    (146)
+3899  RCL 64
+3900  X≠0?
+3901  IF    (147)
+3902    1
+3903    STO 97
+3904    RCL 64
+3905    1
+3906    X=Y?
+3907    IF    (148)
+3908      "DRAW: REPETITION"
+3909    ELSE    (148)
+3910      "DRAW: MATERIAL"
+3911    ENDIF    (148)
+3912    XEQ :STATUS:    (80)
+3913    RTN
+3914  ENDIF    (147)
+3915  XEQ :STATE:    (91)
+3916  RTN
       ; ---- LBL :SUFFIX: + appended to the move's text (R79) when the side to move is in check, # when it has no legal
       ; move either (R63 = 0) ----
-3903  LBL :SUFFIX:    (59)
-3904  XEQ :INCHK:    (47)
-3905  X=0?
-3906  RTN
-3907  RCL 63
-3908  X=0?
-3909  IF    (149)
-3910    "#"
-3911  ELSE    (149)
-3912    "+"
-3913  ENDIF    (149)
-3914  x→α 79
-3915  RTN
+3917  LBL :SUFFIX:    (59)
+3918  XEQ :INCHK:    (47)
+3919  X=0?
+3920  RTN
+3921  RCL 63
+3922  X=0?
+3923  IF    (149)
+3924    "#"
+3925  ELSE    (149)
+3926    "+"
+3927  ENDIF    (149)
+3928  x→α 79
+3929  RTN
       ; ---- LBL :BOOK: R62 = a move of the opening book that follows the game so far (n = R67 plies, under 10; one of
       ; the lines that fit, at random: RAN#), or 0; R61 = 0. LBL :BKM: X = the next move of the book row R63 (0: it does
       ; not fit) ----
-3916  LBL :BOOK:    (60)
-3917  0
-3918  STO 62
-3919  0
-3920  STO 61
+3930  LBL :BOOK:    (60)
+3931  0
+3932  STO 62
+3933  0
+3934  STO 61
       ; no book in a Chess960 game or Kirk's (CHN's position not 0)
-3921  RCL "CHN"
-3922  100000
-3923  ÷
-3924  IP
-3925  X≠0?
-3926  RTN
-3927  RCL 96
-3928  2
-3929  ×
-3930  1
-3931  -
-3932  1
-3933  RCL+ 20
-3934  2
-3935  ÷
-3936  -
-3937  STO 67
-3938  10
-3939  X≤Y?
+3935  RCL "CHN"
+3936  100000
+3937  ÷
+3938  IP
+3939  X≠0?
 3940  RTN
-3941  0
-3942  STO 65
-3943  1
-3944  STO 63
+3941  RCL 96
+3942  2
+3943  ×
+3944  1
+3945  -
+3946  1
+3947  RCL+ 20
+3948  2
+3949  ÷
+3950  -
+3951  STO 67
+3952  10
+3953  X≤Y?
+3954  RTN
+3955  0
+3956  STO 65
+3957  1
+3958  STO 63
       ; each row R63 of the book: does it follow the game so far? (LBL :BKM:; R65 counts them)
-3945  DO    (28)
-3946    XEQ :BKM:    (61)
-3947    X≠0?
-3948    IF    (150)
-3949      1
-3950      STO+ 65
-3951    ENDIF    (150)
-3952    1
-3953    STO+ 63
+3959  DO    (28)
+3960    XEQ :BKM:    (61)
+3961    X≠0?
+3962    IF    (150)
+3963      1
+3964      STO+ 65
+3965    ENDIF    (150)
+3966    1
+3967    STO+ 63
         ; the rows of OB (written by the build)
-3954    14
-3955    RCL 63
-3956    X≤Y?
-3957  WHILE    (28)
-3958  ENDDO    (28)
-3959  RCL 65
-3960  X=0?
-3961  RTN
-3962  RAN#
-3963  RCL× 65
-3964  IP
-3965  1
-3966  +
-3967  STO 66
-3968  1
-3969  STO 63
+3968    14
+3969    RCL 63
+3970    X≤Y?
+3971  WHILE    (28)
+3972  ENDDO    (28)
+3973  RCL 65
+3974  X=0?
+3975  RTN
+3976  RAN#
+3977  RCL× 65
+3978  IP
+3979  1
+3980  +
+3981  STO 66
+3982  1
+3983  STO 63
       ; again over the rows, to the R66-th that fits (chosen at random): its next move into R62
-3970  DO    (29)
-3971    XEQ :BKM:    (61)
-3972    X≠0?
-3973    IF    (151)
-3974      -1
-3975      STO+ 66
-3976      RCL 66
-3977      X=0?
-3978      IF    (152)
-3979        XEQ :BKM:    (61)
-3980        STO 62
-3981      ENDIF    (152)
-3982    ENDIF    (151)
-3983    1
-3984    STO+ 63
-3985    RCL 62
-3986    X=0?
-3987  WHILE    (29)
-3988  ENDDO    (29)
-3989  RTN
-3990  LBL :BKM:    (61)
-3991  1
-3992  STO 64
+3984  DO    (29)
+3985    XEQ :BKM:    (61)
+3986    X≠0?
+3987    IF    (151)
+3988      -1
+3989      STO+ 66
+3990      RCL 66
+3991      X=0?
+3992      IF    (152)
+3993        XEQ :BKM:    (61)
+3994        STO 62
+3995      ENDIF    (152)
+3996    ENDIF    (151)
+3997    1
+3998    STO+ 63
+3999    RCL 62
+4000    X=0?
+4001  WHILE    (29)
+4002  ENDDO    (29)
+4003  RTN
+4004  LBL :BKM:    (61)
+4005  1
+4006  STO 64
       ; the game's plies (R64 from 1 to R67) against the row R63 of the book: all the same, or X = 0
-3993  DO    (30)
-3994    RCL 67
-3995    RCL 64
-3996    X≤Y?
-3997    IF    (153)
-3998      XEQ :OBNX:    (62)
-3999      STO 49
-4000      INDEX "GH"
-4001      1
-4002      RCL 64
-4003      STO J
-4004      RCLEL
-4005      100000
-4006      MOD
-4007      INDEX "BB"
-4008      RCL 49
-4009      X=Y?
-4010      IF    (154)
-4011        1
-4012        STO+ 64
-4013        1
-4014      ELSE    (154)
-4015        0
-4016        STO 64
-4017        0
-4018      ENDIF    (154)
-4019    ELSE    (153)
-4020      0
-4021    ENDIF    (153)
-4022    X≠0?
-4023  WHILE    (30)
-4024  ENDDO    (30)
-4025  RCL 64
-4026  X=0?
-4027  RTN
-4028  XEQ :OBNX:    (62)
-4029  INDEX "BB"
-4030  RTN
+4007  DO    (30)
+4008    RCL 67
+4009    RCL 64
+4010    X≤Y?
+4011    IF    (153)
+4012      XEQ :OBNX:    (62)
+4013      STO 49
+4014      INDEX "GH"
+4015      1
+4016      RCL 64
+4017      STO J
+4018      RCLEL
+4019      100000
+4020      MOD
+4021      INDEX "BB"
+4022      RCL 49
+4023      X=Y?
+4024      IF    (154)
+4025        1
+4026        STO+ 64
+4027        1
+4028      ELSE    (154)
+4029        0
+4030        STO 64
+4031        0
+4032      ENDIF    (154)
+4033    ELSE    (153)
+4034      0
+4035    ENDIF    (153)
+4036    X≠0?
+4037  WHILE    (30)
+4038  ENDDO    (30)
+4039  RCL 64
+4040  X=0?
+4041  RTN
+4042  XEQ :OBNX:    (62)
+4043  INDEX "BB"
+4044  RTN
       ; ---- LBL :OBNX: X = the ply R64 of the book row R63 (read in turn from 1: five to a number of OB, the first in
       ; the lowest five digits): at the plies 1 and 6 the number OB (R63, IP((R64 + 4) / 5)) into R48, then each ply
       ; takes R48 MOD 100000 and R48 = IP(R48 / 100000) ----
-4031  LBL :OBNX:    (62)
-4032  RCL 64
-4033  1
-4034  -
-4035  5
-4036  MOD
-4037  X=0?
-4038  IF    (155)
-4039    INDEX "OB"
-4040    RCL 63
-4041    RCL 64
-4042    4
-4043    +
-4044    5
-4045    ÷
-4046    IP
-4047    STO J
-4048    X<>Y
-4049    STO I
-4050    X<>Y
-4051    RCLEL
-4052    STO 48
-4053    INDEX "BB"
-4054  ENDIF    (155)
-4055  RCL 48
-4056  100000
-4057  MOD
-4058  RCL 48
-4059  100000
-4060  ÷
-4061  IP
-4062  STO 48
-4063  DROP
-4064  RTN
+4045  LBL :OBNX:    (62)
+4046  RCL 64
+4047  1
+4048  -
+4049  5
+4050  MOD
+4051  X=0?
+4052  IF    (155)
+4053    INDEX "OB"
+4054    RCL 63
+4055    RCL 64
+4056    4
+4057    +
+4058    5
+4059    ÷
+4060    IP
+4061    STO J
+4062    X<>Y
+4063    STO I
+4064    X<>Y
+4065    RCLEL
+4066    STO 48
+4067    INDEX "BB"
+4068  ENDIF    (155)
+4069  RCL 48
+4070  100000
+4071  MOD
+4072  RCL 48
+4073  100000
+4074  ÷
+4075  IP
+4076  STO 48
+4077  DROP
+4078  RTN
       ; ---- LBL :GHADD: the move R40 (by the colour R45) into the game record GH (one row): ply p = 2 R96 - (1 + R45) / 2,
       ; the key of the position after it (LBL :HASH:, 32 bits) and the move in one number at (1, p): key x 100000 + move
       ; (the move: MOD 100000; the start's key at (1, 300), the ply 0: column (q + 299) MOD 300 + 1 for the ply q,
       ; 300 for 0); R65 = 1 when the same key is there twice
       ; before with the same side to move (the third time: a draw by repetition), 2 when no side can mate (kings only,
       ; or one bishop or knight), else 0 (300 plies at most: no record past them) ----
-4065  LBL :GHADD:    (63)
-4066  0
-4067  STO 65
-4068  RCL 96
-4069  2
-4070  ×
-4071  1
-4072  RCL+ 45
-4073  2
-4074  ÷
-4075  -
-4076  STO 63
-4077  XEQ :HASH:    (64)
-4078  STO 64
-4079  RCL 47
-4080  1
-4081  X≥Y?
-4082  IF    (156)
-4083    RCL 46
-4084    X=0?
-4085    IF    (157)
-4086      2
-4087      STO 65
-4088    ENDIF    (157)
-4089  ENDIF    (156)
-4090  299
-4091  RCL 63
-4092  X>Y?
-4093  RTN
-4094  INDEX "GH"
-4095  1
-4096  RCL 63
-4097  STO J
-4098  RCL 64
-4099  100000
-4100  ×
-4101  RCL+ 40
-4102  STOEL
-4103  0
-4104  STO 66
+4079  LBL :GHADD:    (63)
+4080  0
+4081  STO 65
+4082  RCL 96
+4083  2
+4084  ×
+4085  1
+4086  RCL+ 45
+4087  2
+4088  ÷
+4089  -
+4090  STO 63
+4091  XEQ :HASH:    (64)
+4092  STO 64
+4093  RCL 47
+4094  1
+4095  X≥Y?
+4096  IF    (156)
+4097    RCL 46
+4098    X=0?
+4099    IF    (157)
+4100      2
+4101      STO 65
+4102    ENDIF    (157)
+4103  ENDIF    (156)
+4104  299
 4105  RCL 63
-4106  2
-4107  -
-4108  STO 67
+4106  X>Y?
+4107  RTN
+4108  INDEX "GH"
+4109  1
+4110  RCL 63
+4111  STO J
+4112  RCL 64
+4113  100000
+4114  ×
+4115  RCL+ 40
+4116  STOEL
+4117  0
+4118  STO 66
+4119  RCL 63
+4120  2
+4121  -
+4122  STO 67
       ; back through the record, two plies at a time (the same side to move: the plies q = p - 2, p - 4, ... 0): R66
       ; counts the keys equal to this one
-4109  DO    (31)
-4110    RCL 67
-4111    X<0?
-4112    IF    (158)
-4113      0
-4114    ELSE    (158)
-4115      1
-4116      RCL 67
-4117      299
-4118      +
-4119      300
-4120      MOD
-4121      1
-4122      +
-4123      STO J
-4124      RCLEL
-4125      100000
-4126      ÷
-4127      IP
-4128      RCL 64
-4129      X=Y?
-4130      IF    (159)
-4131        1
-4132        STO+ 66
-4133      ENDIF    (159)
-4134      -2
-4135      STO+ 67
-4136      1
-4137    ENDIF    (158)
-4138    X≠0?
-4139  WHILE    (31)
-4140  ENDDO    (31)
-4141  INDEX "BB"
-4142  RCL 66
-4143  2
-4144  X≤Y?
-4145  IF    (160)
-4146    1
-4147    STO 65
-4148  ENDIF    (160)
-4149  RTN
+4123  DO    (31)
+4124    RCL 67
+4125    X<0?
+4126    IF    (158)
+4127      0
+4128    ELSE    (158)
+4129      1
+4130      RCL 67
+4131      299
+4132      +
+4133      300
+4134      MOD
+4135      1
+4136      +
+4137      STO J
+4138      RCLEL
+4139      100000
+4140      ÷
+4141      IP
+4142      RCL 64
+4143      X=Y?
+4144      IF    (159)
+4145        1
+4146        STO+ 66
+4147      ENDIF    (159)
+4148      -2
+4149      STO+ 67
+4150      1
+4151    ENDIF    (158)
+4152    X≠0?
+4153  WHILE    (31)
+4154  ENDDO    (31)
+4155  INDEX "BB"
+4156  RCL 66
+4157  2
+4158  X≤Y?
+4159  IF    (160)
+4160    1
+4161    STO 65
+4162  ENDIF    (160)
+4163  RTN
       ; ---- LBL :HASH: X = the key of the position (a Zobrist-like key with the 64-bit bitwise XOR, WSIZE 32): for each
       ; piece p on s the 32-bit word ((p + 7) 97 + s) 2654435761 MOD 2^32, XORed together, and 3141592653 when black is to
       ; move; given back as a real (→REAL) to be stored in the real matrix GH. R47 the pieces that are not kings, R46 the
       ; pawns, rooks and queens among them ----
-4150  LBL :HASH:    (64)
-4151  WSIZE 32
-4152  0
-4153  SINT
-4154  STO 49
-4155  0
-4156  STO 47
-4157  0
-4158  STO 46
-4159  22
-4160  STO 30
+4164  LBL :HASH:    (64)
+4165  WSIZE 32
+4166  0
+4167  SINT
+4168  STO 49
+4169  0
+4170  STO 47
+4171  0
+4172  STO 46
+4173  22
+4174  STO 30
       ; the squares 22-99 (R30): each piece's word XORed into the key; R47 counts the pieces that are not kings
-4161  INDEX "BB"
-4162  DO    (32)
-4163    1
-4164    RCL 30
-4165    STO J
-4166    RCLEL
-4167    STO 31
-4168    ABS
-4169    3.5
-4170    -
-4171    ABS
-4172    2.5
-4173    X≥Y?
-4174    IF    (161)
-4175      RCL 31
-4176      7
-4177      +
-4178      97
-4179      ×
-4180      RCL+ 30
-4181      2654435761
-4182      ×
-4183      4294967296
-4184      MOD
-4185      SINT
-4186      RCL 49
-4187      XOR
-4188      STO 49
+4175  INDEX "BB"
+4176  DO    (32)
+4177    1
+4178    RCL 30
+4179    STO J
+4180    RCLEL
+4181    STO 31
+4182    ABS
+4183    3.5
+4184    -
+4185    ABS
+4186    2.5
+4187    X≥Y?
+4188    IF    (161)
 4189      RCL 31
-4190      ABS
-4191      6
-4192      X≠Y?
-4193      IF    (162)
-4194        1
-4195        STO+ 47
-4196        RCL 31
-4197        ABS
-4198        2.5
-4199        -
-4200        ABS
-4201        0.5
-4202        X<Y?
-4203        IF    (163)
-4204          1
-4205          STO+ 46
-4206        ENDIF    (163)
-4207      ENDIF    (162)
-4208    ENDIF    (161)
-4209    1
-4210    STO+ 30
-4211    99
-4212    RCL 30
-4213    X≤Y?
-4214  WHILE    (32)
-4215  ENDDO    (32)
-4216  RCL 20
-4217  X<0?
-4218  IF    (164)
-4219    3141592653
-4220    SINT
-4221    RCL 49
-4222    XOR
-4223    STO 49
-4224  ENDIF    (164)
-4225  RCL 49
-4226  →REAL
-4227  WSIZE 64
-4228  RTN
+4190      7
+4191      +
+4192      97
+4193      ×
+4194      RCL+ 30
+4195      2654435761
+4196      ×
+4197      4294967296
+4198      MOD
+4199      SINT
+4200      RCL 49
+4201      XOR
+4202      STO 49
+4203      RCL 31
+4204      ABS
+4205      6
+4206      X≠Y?
+4207      IF    (162)
+4208        1
+4209        STO+ 47
+4210        RCL 31
+4211        ABS
+4212        2.5
+4213        -
+4214        ABS
+4215        0.5
+4216        X<Y?
+4217        IF    (163)
+4218          1
+4219          STO+ 46
+4220        ENDIF    (163)
+4221      ENDIF    (162)
+4222    ENDIF    (161)
+4223    1
+4224    STO+ 30
+4225    99
+4226    RCL 30
+4227    X≤Y?
+4228  WHILE    (32)
+4229  ENDDO    (32)
+4230  RCL 20
+4231  X<0?
+4232  IF    (164)
+4233    3141592653
+4234    SINT
+4235    RCL 49
+4236    XOR
+4237    STO 49
+4238  ENDIF    (164)
+4239  RCL 49
+4240  →REAL
+4241  WSIZE 64
+4242  RTN
       ; ---- LBL :CLOCK: the time since the last call (TICKS, tenths of a second) off the time left of the side to move
       ; (TW white, TB black: the control's time at the start (LBL :TCRST:), more for each move: LBL :PLAYED:; nothing
       ; when the game is over); none left: WHITE / BLACK LOST ON TIME, the game over (R97). With the clock off (TOF 1)
       ; the time is added instead (each side's time used). The clocks drawn at the top left: X = 1. LBL :CLOCK1: the same
       ; with R47 1: no time-out (LBL :LIFE:, inside the search: TMAT would change R30-R39; C47MV's CLOCK sees it after) ----
-4229  LBL :CLOCK:    (65)
-4230  0
-4231  STO 47
-4232  XEQ :CLOCK1:    (66)
-4233  RTN
-4234  LBL :CLOCK1:    (66)
-4235  TICKS
-4236  RCL "TK"
-4237  X<>Y
-4238  STO "TK"
-4239  X<>Y
-4240  -
+4243  LBL :CLOCK:    (65)
+4244  0
+4245  STO 47
+4246  XEQ :CLOCK1:    (66)
+4247  RTN
+4248  LBL :CLOCK1:    (66)
+4249  TICKS
+4250  RCL "TK"
+4251  X<>Y
+4252  STO "TK"
+4253  X<>Y
+4254  -
       ; past midnight (Free42's TICKS is the time of day): MOD a day of tenths
-4241  864000
-4242  MOD
+4255  864000
+4256  MOD
       ; nothing when the game is over (R97 1)
-4243  1
-4244  RCL- 97
-4245  ×
+4257  1
+4258  RCL- 97
+4259  ×
       ; v0.10.1: nothing during move 1 (R96 1: both first moves are free, a person's or the C47's): x (1 - IP(1 / R96))
-4246  RCL 96
-4247  1
-4248  X<>Y
-4249  ÷
-4250  IP
-4251  1
-4252  X<>Y
-4253  -
-4254  ×
+4260  RCL 96
+4261  1
+4262  X<>Y
+4263  ÷
+4264  IP
+4265  1
+4266  X<>Y
+4267  -
+4268  ×
       ; off the time left (TOF 0), or added to the time used (TOF 1: the clock off)
-4255  RCL "TOF"
-4256  2
-4257  ×
-4258  1
-4259  -
-4260  ×
-4261  RCL 20
-4262  X>0?
-4263  IF    (165)
-4264    DROP
-4265    STO+ "TW"
-4266  ELSE    (165)
-4267    DROP
-4268    STO+ "TB"
-4269  ENDIF    (165)
+4269  RCL "TOF"
+4270  2
+4271  ×
+4272  1
+4273  -
+4274  ×
+4275  RCL 20
+4276  X>0?
+4277  IF    (165)
+4278    DROP
+4279    STO+ "TW"
+4280  ELSE    (165)
+4281    DROP
+4282    STO+ "TB"
+4283  ENDIF    (165)
       ; the time left of the side to move run out (0 or less) while the game is on, the clock on: it loses on time
-4270  RCL 97
-4271  RCL+ "TOF"
-4272  RCL+ 47
-4273  X=0?
-4274  IF    (166)
-4275    XEQ :TLEFT:    (74)
-4276    X≤0?
-4277    IF    (167)
-4278      1
-4279      STO 97
+4284  RCL 97
+4285  RCL+ "TOF"
+4286  RCL+ 47
+4287  X=0?
+4288  IF    (166)
+4289    XEQ :TLEFT:    (74)
+4290    X≤0?
+4291    IF    (167)
+4292      1
+4293      STO 97
           ; the time run out shown as 0 (a negative time set to 0: a test skips the STO when false)
-4280      RCL "TW"
-4281      0
-4282      X>Y?
-4283      STO "TW"
-4284      RCL "TB"
-4285      0
-4286      X>Y?
-4287      STO "TB"
+4294      RCL "TW"
+4295      0
+4296      X>Y?
+4297      STO "TW"
+4298      RCL "TB"
+4299      0
+4300      X>Y?
+4301      STO "TB"
           ; FIDE 6.9: a draw when the opponent cannot mate by any series of legal moves (LBL :TMAT:), else a loss
-4288      RCL 20
-4289      CHS
-4290      XEQ :TMAT:    (75)
-4291      X≠0?
-4292      IF    (168)
-4293        "DRAW: TIME, NO MATE"
-4294      ELSE    (168)
-4295        RCL 20
-4296        X>0?
-4297        IF    (169)
-4298          "WHITE LOST ON TIME"
-4299        ELSE    (169)
-4300          "BLACK LOST ON TIME"
-4301        ENDIF    (169)
-4302      ENDIF    (168)
-4303      XEQ :STATUS:    (80)
-4304    ENDIF    (167)
-4305  ENDIF    (166)
-4306  ""
-4307  STO 48
-4308  "W "
-4309  x→α 48
-4310  RCL "TW"
-4311  XEQ :MMSS:    (76)
-4312  "  B "
-4313  x→α 48
-4314  RCL "TB"
-4315  XEQ :MMSS:    (76)
+4302      RCL 20
+4303      CHS
+4304      XEQ :TMAT:    (75)
+4305      X≠0?
+4306      IF    (168)
+4307        "DRAW: TIME, NO MATE"
+4308      ELSE    (168)
+4309        RCL 20
+4310        X>0?
+4311        IF    (169)
+4312          "WHITE LOST ON TIME"
+4313        ELSE    (169)
+4314          "BLACK LOST ON TIME"
+4315        ENDIF    (169)
+4316      ENDIF    (168)
+4317      XEQ :STATUS:    (80)
+4318    ENDIF    (167)
+4319  ENDIF    (166)
+4320  ""
+4321  STO 48
+4322  "W "
+4323  x→α 48
+4324  RCL "TW"
+4325  XEQ :MMSS:    (76)
+4326  "  B "
+4327  x→α 48
+4328  RCL "TB"
+4329  XEQ :MMSS:    (76)
       ; 4 spaces after it: GRMOD 1 clears what a longer time left (1:00:00 to 59:59: 2 characters); one ATEXT
-4316  "    "
-4317  x→α 48
-4318  1
-4319  GRMOD
-4320  DROP
-4321  21
-4322  GRFNT
-4323  DROP
-4324  RCL 48
-4325  218
-4326  12
-4327  ATEXT Z
-4328  0
-4329  GRMOD
-4330  1
-4331  RTN
+4330  "    "
+4331  x→α 48
+4332  1
+4333  GRMOD
+4334  DROP
+4335  21
+4336  GRFNT
+4337  DROP
+4338  RCL 48
+4339  218
+4340  12
+4341  ATEXT Z
+4342  0
+4343  GRMOD
+4344  1
+4345  RTN
       ; ---- LBL :CLKEY: the key - (75). Before the first move (move 1, white to move): the next time control TC (0-7,
       ; 7 NO CLOCK), both clocks set again (LBL :TCRST:), the panel. During the game, the clock on: CLOCK OFF? - AGAIN in
       ; the status line, a key typed before it dropped (KEY? 99), the clock running while it waits; - turns the clock off
       ; (TOF 1) for the rest of the game, the clocks counting each side's time up from 0; any other key only says no
       ; (R98 0: the key 0 does not end the program here) ----
-4332  LBL :CLKEY:    (67)
+4346  LBL :CLKEY:    (67)
       ; before the first move: 2 R96 - R20 = 1 (move 1, white to move)
-4333  RCL 96
-4334  2
-4335  ×
-4336  RCL- 20
-4337  1
-4338  X=Y?
-4339  IF    (170)
-4340    RCL "TC"
-4341    1
-4342    +
-4343    8
-4344    MOD
-4345    STO "TC"
-4346    XEQ :TCRST:    (72)
-4347    XEQ :PANEL:    (81)
-4348    TICKS
-4349    STO "TK"
-4350    XEQ :CLOCK:    (65)
-4351    RTN
-4352  ENDIF    (170)
-4353  RCL "TOF"
-4354  X≠0?
-4355  RTN
-4356  "CLOCK OFF? - AGAIN"
-4357  XEQ :STATUS:    (80)
-4358  KEY? 99
-4359  0
-4360  DO    (33)
-4361    0
-4362    PAUSE 10
-4363    KEY? 98
+4347  RCL 96
+4348  2
+4349  ×
+4350  RCL- 20
+4351  1
+4352  X=Y?
+4353  IF    (170)
+4354    RCL "TC"
+4355    1
+4356    +
+4357    8
+4358    MOD
+4359    STO "TC"
+4360    XEQ :TCRST:    (72)
+4361    XEQ :PANEL:    (81)
+4362    TICKS
+4363    STO "TK"
 4364    XEQ :CLOCK:    (65)
-4365    X≠0?
-4366  WHILE    (33)
-4367  ENDDO    (33)
-4368  RCL 98
-4369  STO 49
-4370  0
-4371  STO 98
-4372  RCL 97
-4373  X≠0?
-4374  RTN
-4375  RCL 49
-4376  75
-4377  X=Y?
-4378  IF    (171)
-4379    1
-4380    STO "TOF"
-4381    0
-4382    STO "TW"
-4383    STO "TB"
-4384    TICKS
-4385    STO "TK"
-4386    XEQ :PANEL:    (81)
-4387    XEQ :CLOCK:    (65)
-4388  ENDIF    (171)
-4389  XEQ :STATE:    (91)
-4390  RTN
+4365    RTN
+4366  ENDIF    (170)
+4367  RCL "TOF"
+4368  X≠0?
+4369  RTN
+4370  "CLOCK OFF? - AGAIN"
+4371  XEQ :STATUS:    (80)
+4372  KEY? 99
+4373  0
+4374  DO    (33)
+4375    0
+4376    PAUSE 10
+4377    KEY? 98
+4378    XEQ :CLOCK:    (65)
+4379    X≠0?
+4380  WHILE    (33)
+4381  ENDDO    (33)
+4382  RCL 98
+4383  STO 49
+4384  0
+4385  STO 98
+4386  RCL 97
+4387  X≠0?
+4388  RTN
+4389  RCL 49
+4390  75
+4391  X=Y?
+4392  IF    (171)
+4393    1
+4394    STO "TOF"
+4395    0
+4396    STO "TW"
+4397    STO "TB"
+4398    TICKS
+4399    STO "TK"
+4400    XEQ :PANEL:    (81)
+4401    XEQ :CLOCK:    (65)
+4402  ENDIF    (171)
+4403  XEQ :STATE:    (91)
+4404  RTN
       ; ---- LBL :KEYIS: X = a key code: X = 1 when it is the key R98, else 0 (1 - SIGN(R98 - X)^2). No ABS before SIGN:
       ; the firmware's ABS of a long integer 0 (KEY? and the digits are long integers) only tags it positive
       ; (magnitude.c magnitudeLonI), and SIGN reads the tag: 1, so v0.10.0's 1 - SIGN |R98 - X| was 0 for every key
       ; (the arrows did nothing) ----
-4391  LBL :KEYIS:    (68)
-4392  RCL 98
-4393  X<>Y
-4394  -
-4395  SIGN
-4396  ENTER
-4397  ×
-4398  1
-4399  X<>Y
-4400  -
-4401  RTN
+4405  LBL :KEYIS:    (68)
+4406  RCL 98
+4407  X<>Y
+4408  -
+4409  SIGN
+4410  ENTER
+4411  ×
+4412  1
+4413  X<>Y
+4414  -
+4415  RTN
       ; ---- LBL :ENDQ: 0 was pressed while the C47 thought: END? 0 AGAIN in the status line, the clock running (your
       ; time); 0 again: R98 82 (the program ends, the game kept); any other key: R98 0, only no; the state again ----
-4402  LBL :ENDQ:    (69)
-4403  "END? 0 AGAIN"
-4404  XEQ :STATUS:    (80)
-4405  DO    (34)
-4406    0
-4407    PAUSE 10
-4408    KEY? 98
-4409    XEQ :CLOCK:    (65)
-4410    X≠0?
-4411  WHILE    (34)
-4412  ENDDO    (34)
-4413  82
-4414  XEQ :KEYIS:    (68)
-4415  82
-4416  ×
-4417  STO 98
-4418  RCL+ 97
-4419  X=0?
-4420  XEQ :STATE:    (91)
-4421  RTN
+4416  LBL :ENDQ:    (69)
+4417  "END? 0 AGAIN"
+4418  XEQ :STATUS:    (80)
+4419  DO    (34)
+4420    0
+4421    PAUSE 10
+4422    KEY? 98
+4423    XEQ :CLOCK:    (65)
+4424    X≠0?
+4425  WHILE    (34)
+4426  ENDDO    (34)
+4427  82
+4428  XEQ :KEYIS:    (68)
+4429  82
+4430  ×
+4431  STO 98
+4432  RCL+ 97
+4433  X=0?
+4434  XEQ :STATE:    (91)
+4435  RTN
       ; ---- LBL :LIFE: signs of life while the C47 thinks (between root moves: R48 R49 R99 free): THINKING (the level
       ; searched) the root move / the root moves (R63 / R64) in the status line, and its clock (LBL :CLOCK:, its time
       ; counted to now); nothing once the game is over (a time-out shown) ----
-4422  LBL :LIFE:    (70)
-4423  RCL 97
-4424  X≠0?
-4425  RTN
-4426  "THINKING ("
-4427  STO 48
-4428  RCL 26
-4429  αIP 48
-4430  ") "
-4431  x→α 48
-4432  RCL 63
-4433  αIP 48
-4434  "/"
-4435  x→α 48
-4436  RCL 64
-4437  αIP 48
-4438  RCL 48
-4439  XEQ :STATUS:    (80)
-4440  1
-4441  STO 47
-4442  XEQ :CLOCK1:    (66)
-4443  RTN
+4436  LBL :LIFE:    (70)
+4437  RCL 97
+4438  X≠0?
+4439  RTN
+4440  "THINKING ("
+4441  STO 48
+4442  RCL 26
+4443  αIP 48
+4444  ") "
+4445  x→α 48
+4446  RCL 63
+4447  αIP 48
+4448  "/"
+4449  x→α 48
+4450  RCL 64
+4451  αIP 48
+4452  RCL 48
+4453  XEQ :STATUS:    (80)
+4454  1
+4455  STO 47
+4456  XEQ :CLOCK1:    (66)
+4457  RTN
       ; ---- LBL :TCF: X = the time control TC, Y = a table of 8 two-digit fields (TC 0 the last two digits): X = its
       ; field (IP(Y / 100^X) MOD 100). The tables: 90901510050305 the minutes, 30301005030210 the seconds a move ----
-4444  LBL :TCF:    (71)
-4445  100
-4446  X<>Y
-4447  Y^X
-4448  ÷
-4449  IP
-4450  100
-4451  MOD
-4452  RTN
+4458  LBL :TCF:    (71)
+4459  100
+4460  X<>Y
+4461  Y^X
+4462  ÷
+4463  IP
+4464  100
+4465  MOD
+4466  RTN
       ; ---- LBL :TCRST: both clocks at the control's time (TW TB, tenths: the minutes x 600; NO CLOCK 0), TOF 1 for NO
       ; CLOCK (TC 7) ----
-4453  LBL :TCRST:    (72)
-4454  90901510050305
-4455  RCL "TC"
-4456  XEQ :TCF:    (71)
-4457  600
-4458  ×
-4459  STO "TW"
-4460  STO "TB"
-4461  RCL "TC"
-4462  7
-4463  ÷
-4464  IP
-4465  STO "TOF"
-4466  RTN
+4467  LBL :TCRST:    (72)
+4468  90901510050305
+4469  RCL "TC"
+4470  XEQ :TCF:    (71)
+4471  600
+4472  ×
+4473  STO "TW"
+4474  STO "TB"
+4475  RCL "TC"
+4476  7
+4477  ÷
+4478  IP
+4479  STO "TOF"
+4480  RTN
       ; ---- LBL :TBUD: X = the C47's budget for this move, tenths of a second: the time left of the side to move (R99,
       ; as at the start of the move: LBL :TLEFT:) over the moves to go (R49: 30; 90/40+30 before its move 40: 43 - the
       ; move number R96) + the seconds a move, not more than a quarter of the time left; the clock off (TOF 1): 10^9 ----
-4467  LBL :TBUD:    (73)
-4468  XEQ :TLEFT:    (74)
-4469  STO 99
-4470  30
-4471  STO 49
-4472  RCL "TC"
-4473  6
-4474  X=Y?
-4475  IF    (172)
-4476    3
-4477    43
-4478    RCL- 96
-4479    X≥Y?
-4480    STO 49
-4481  ENDIF    (172)
-4482  RCL 99
-4483  RCL 49
-4484  ÷
+4481  LBL :TBUD:    (73)
+4482  XEQ :TLEFT:    (74)
+4483  STO 99
+4484  30
 4485  STO 49
-4486  30301005030210
-4487  RCL "TC"
-4488  XEQ :TCF:    (71)
-4489  10
-4490  ×
-4491  STO+ 49
-4492  RCL 99
-4493  4
-4494  ÷
-4495  RCL 49
-4496  X>Y?
-4497  X<>Y
-4498  IP
-4499  RCL "TOF"
-4500  1000000000
-4501  ×
-4502  +
-4503  RTN
+4486  RCL "TC"
+4487  6
+4488  X=Y?
+4489  IF    (172)
+4490    3
+4491    43
+4492    RCL- 96
+4493    X≥Y?
+4494    STO 49
+4495  ENDIF    (172)
+4496  RCL 99
+4497  RCL 49
+4498  ÷
+4499  STO 49
+4500  30301005030210
+4501  RCL "TC"
+4502  XEQ :TCF:    (71)
+4503  10
+4504  ×
+4505  STO+ 49
+4506  RCL 99
+4507  4
+4508  ÷
+4509  RCL 49
+4510  X>Y?
+4511  X<>Y
+4512  IP
+4513  RCL "TOF"
+4514  1000000000
+4515  ×
+4516  +
+4517  RTN
       ; ---- LBL :TLEFT: X = the time of the side to move R20: TW or TB ((TW - TB) R20 + TW + TB) / 2 ----
-4504  LBL :TLEFT:    (74)
-4505  RCL "TW"
-4506  RCL- "TB"
-4507  RCL× 20
-4508  RCL+ "TW"
-4509  RCL+ "TB"
-4510  2
-4511  ÷
-4512  RTN
+4518  LBL :TLEFT:    (74)
+4519  RCL "TW"
+4520  RCL- "TB"
+4521  RCL× 20
+4522  RCL+ "TW"
+4523  RCL+ "TB"
+4524  2
+4525  ÷
+4526  RTN
       ; ---- LBL :TMAT: X = a colour w (the opponent of the side whose time ran out): X = 1 when w cannot mate by any
       ; series of legal moves (the time-out is a draw), else 0. As python-chess's has_insufficient_material(w): a pawn,
       ; rook or queen of w: it can; a knight: not when it is w's only piece and the other side has nothing but its king
@@ -4896,888 +4913,888 @@
       ; the bishops on the board stand on one colour and there is no pawn or knight; a bare king: never. The board is
       ; scanned once: R32 w's pawns rooks queens, R33 its knights, R34 its bishops, R35 the other side's pawns knights
       ; bishops rooks, R36 R37 the bishops on each square colour, R38 the pawns and knights; R30 the square, R39 the piece ----
-4513  LBL :TMAT:    (75)
-4514  STO 31
-4515  0
-4516  STO 32
-4517  STO 33
-4518  STO 34
-4519  STO 35
-4520  STO 36
-4521  STO 37
-4522  STO 38
-4523  INDEX "BB"
-4524  22
-4525  STO 30
+4527  LBL :TMAT:    (75)
+4528  STO 31
+4529  0
+4530  STO 32
+4531  STO 33
+4532  STO 34
+4533  STO 35
+4534  STO 36
+4535  STO 37
+4536  STO 38
+4537  INDEX "BB"
+4538  22
+4539  STO 30
       ; the squares 22-99 (R30): each piece counted for the side that may still mate or the other
-4526  INDEX "BB"
-4527  DO    (35)
-4528    1
-4529    RCL 30
-4530    STO J
-4531    RCLEL
-4532    STO 39
-4533    ABS
-4534    3
-4535    -
-4536    ABS
-4537    2
-4538    X≥Y?
-4539    IF    (173)
-4540      RCL 39
-4541      RCL× 31
-4542      X>0?
-4543      IF    (174)
-4544        RCL 39
-4545        ABS
-4546        2
-4547        X=Y?
-4548        IF    (175)
-4549          1
-4550          STO+ 33
-4551        ELSE    (175)
-4552          DROP
-4553          3
-4554          X=Y?
-4555          IF    (176)
-4556            1
-4557            STO+ 34
-4558          ELSE    (176)
-4559            1
-4560            STO+ 32
-4561          ENDIF    (176)
-4562        ENDIF    (175)
-4563      ELSE    (174)
-4564        RCL 39
-4565        ABS
-4566        5
-4567        X≠Y?
-4568        IF    (177)
-4569          1
-4570          STO+ 35
-4571        ENDIF    (177)
-4572      ENDIF    (174)
-4573      RCL 39
-4574      ABS
-4575      2.5
-4576      X>Y?
-4577      IF    (178)
-4578        1
-4579        STO+ 38
-4580      ENDIF    (178)
-4581      RCL 39
-4582      ABS
-4583      3
-4584      X=Y?
-4585      IF    (179)
-4586        RCL 30
-4587        1
-4588        -
-4589        10
-4590        ÷
-4591        IP
-4592        RCL 30
-4593        1
-4594        -
-4595        10
-4596        MOD
-4597        +
-4598        2
-4599        MOD
-4600        STO+ 36
+4540  INDEX "BB"
+4541  DO    (35)
+4542    1
+4543    RCL 30
+4544    STO J
+4545    RCLEL
+4546    STO 39
+4547    ABS
+4548    3
+4549    -
+4550    ABS
+4551    2
+4552    X≥Y?
+4553    IF    (173)
+4554      RCL 39
+4555      RCL× 31
+4556      X>0?
+4557      IF    (174)
+4558        RCL 39
+4559        ABS
+4560        2
+4561        X=Y?
+4562        IF    (175)
+4563          1
+4564          STO+ 33
+4565        ELSE    (175)
+4566          DROP
+4567          3
+4568          X=Y?
+4569          IF    (176)
+4570            1
+4571            STO+ 34
+4572          ELSE    (176)
+4573            1
+4574            STO+ 32
+4575          ENDIF    (176)
+4576        ENDIF    (175)
+4577      ELSE    (174)
+4578        RCL 39
+4579        ABS
+4580        5
+4581        X≠Y?
+4582        IF    (177)
+4583          1
+4584          STO+ 35
+4585        ENDIF    (177)
+4586      ENDIF    (174)
+4587      RCL 39
+4588      ABS
+4589      2.5
+4590      X>Y?
+4591      IF    (178)
+4592        1
+4593        STO+ 38
+4594      ENDIF    (178)
+4595      RCL 39
+4596      ABS
+4597      3
+4598      X=Y?
+4599      IF    (179)
+4600        RCL 30
 4601        1
-4602        X<>Y
-4603        -
-4604        STO+ 37
-4605      ENDIF    (179)
-4606    ENDIF    (173)
-4607    1
-4608    STO+ 30
-4609    99
-4610    RCL 30
-4611    X≤Y?
-4612  WHILE    (35)
-4613  ENDDO    (35)
-4614  RCL 32
-4615  X≠0?
-4616  IF    (180)
-4617    0
-4618    RTN
-4619  ENDIF    (180)
-4620  RCL 33
-4621  X≠0?
-4622  IF    (181)
-4623    RCL 33
-4624    RCL+ 34
-4625    1
-4626    X=Y?
-4627    IF    (182)
-4628      RCL 35
-4629      X=0?
-4630      IF    (183)
-4631        1
-4632        RTN
-4633      ENDIF    (183)
-4634    ENDIF    (182)
-4635    0
-4636    RTN
-4637  ENDIF    (181)
-4638  RCL 34
-4639  X≠0?
-4640  IF    (184)
-4641    RCL 38
-4642    X≠0?
-4643    IF    (185)
-4644      0
-4645      RTN
-4646    ENDIF    (185)
-4647    RCL 36
-4648    RCL× 37
-4649    X≠0?
-4650    IF    (186)
-4651      0
-4652      RTN
-4653    ENDIF    (186)
-4654  ENDIF    (184)
-4655  1
-4656  RTN
+4602        -
+4603        10
+4604        ÷
+4605        IP
+4606        RCL 30
+4607        1
+4608        -
+4609        10
+4610        MOD
+4611        +
+4612        2
+4613        MOD
+4614        STO+ 36
+4615        1
+4616        X<>Y
+4617        -
+4618        STO+ 37
+4619      ENDIF    (179)
+4620    ENDIF    (173)
+4621    1
+4622    STO+ 30
+4623    99
+4624    RCL 30
+4625    X≤Y?
+4626  WHILE    (35)
+4627  ENDDO    (35)
+4628  RCL 32
+4629  X≠0?
+4630  IF    (180)
+4631    0
+4632    RTN
+4633  ENDIF    (180)
+4634  RCL 33
+4635  X≠0?
+4636  IF    (181)
+4637    RCL 33
+4638    RCL+ 34
+4639    1
+4640    X=Y?
+4641    IF    (182)
+4642      RCL 35
+4643      X=0?
+4644      IF    (183)
+4645        1
+4646        RTN
+4647      ENDIF    (183)
+4648    ENDIF    (182)
+4649    0
+4650    RTN
+4651  ENDIF    (181)
+4652  RCL 34
+4653  X≠0?
+4654  IF    (184)
+4655    RCL 38
+4656    X≠0?
+4657    IF    (185)
+4658      0
+4659      RTN
+4660    ENDIF    (185)
+4661    RCL 36
+4662    RCL× 37
+4663    X≠0?
+4664    IF    (186)
+4665      0
+4666      RTN
+4667    ENDIF    (186)
+4668  ENDIF    (184)
+4669  1
+4670  RTN
       ; ---- LBL :MMSS: X = tenths of a second: m:ss appended to R48, h:mm:ss from an hour on ----
-4657  LBL :MMSS:    (76)
-4658  STO 49
-4659  36000
-4660  X≤Y?
-4661  IF    (187)
-4662    ÷
-4663    IP
-4664    αIP 48
-4665    ":"
-4666    x→α 48
-4667    RCL 49
-4668    600
-4669    ÷
-4670    IP
-4671    60
-4672    MOD
-4673    XEQ :TWO:    (77)
-4674  ELSE    (187)
-4675    DROP
-4676    600
-4677    ÷
-4678    IP
-4679    αIP 48
-4680  ENDIF    (187)
-4681  ":"
-4682  x→α 48
-4683  RCL 49
-4684  10
-4685  ÷
-4686  IP
-4687  60
-4688  MOD
-4689  XEQ :TWO:    (77)
-4690  RTN
-      ; ---- LBL :TWO: X = 0-59: its two digits appended to R48 (the tens, the units; R99 work) ----
-4691  LBL :TWO:    (77)
-4692  STO 99
-4693  10
-4694  ÷
-4695  IP
-4696  αIP 48
-4697  RCL 99
+4671  LBL :MMSS:    (76)
+4672  STO 49
+4673  36000
+4674  X≤Y?
+4675  IF    (187)
+4676    ÷
+4677    IP
+4678    αIP 48
+4679    ":"
+4680    x→α 48
+4681    RCL 49
+4682    600
+4683    ÷
+4684    IP
+4685    60
+4686    MOD
+4687    XEQ :TWO:    (77)
+4688  ELSE    (187)
+4689    DROP
+4690    600
+4691    ÷
+4692    IP
+4693    αIP 48
+4694  ENDIF    (187)
+4695  ":"
+4696  x→α 48
+4697  RCL 49
 4698  10
-4699  MOD
-4700  αIP 48
-4701  RTN
+4699  ÷
+4700  IP
+4701  60
+4702  MOD
+4703  XEQ :TWO:    (77)
+4704  RTN
+      ; ---- LBL :TWO: X = 0-59: its two digits appended to R48 (the tens, the units; R99 work) ----
+4705  LBL :TWO:    (77)
+4706  STO 99
+4707  10
+4708  ÷
+4709  IP
+4710  αIP 48
+4711  RCL 99
+4712  10
+4713  MOD
+4714  αIP 48
+4715  RTN
       ; ======== the screen ========
       ; ---- LBL :TOMOVE: whose move it is in the status line ----
-4702  LBL :TOMOVE:    (78)
-4703  RCL 27
-4704  2
-4705  X=Y?
-4706  IF    (188)
-4707    RCL 20
-4708    X>0?
-4709    IF    (189)
-4710      "WHITE TO MOVE"
-4711    ELSE    (189)
-4712      "BLACK TO MOVE"
-4713    ENDIF    (189)
-4714  ELSE    (188)
-4715    RCL 20
-4716    RCL 27
-4717    X=Y?
-4718    IF    (190)
-4719      "YOUR MOVE"
-4720    ELSE    (190)
-4721      "C47 TO MOVE"
-4722    ENDIF    (190)
-4723  ENDIF    (188)
-4724  XEQ :STATUS:    (80)
-4725  RTN
+4716  LBL :TOMOVE:    (78)
+4717  RCL 27
+4718  2
+4719  X=Y?
+4720  IF    (188)
+4721    RCL 20
+4722    X>0?
+4723    IF    (189)
+4724      "WHITE TO MOVE"
+4725    ELSE    (189)
+4726      "BLACK TO MOVE"
+4727    ENDIF    (189)
+4728  ELSE    (188)
+4729    RCL 20
+4730    RCL 27
+4731    X=Y?
+4732    IF    (190)
+4733      "YOUR MOVE"
+4734    ELSE    (190)
+4735      "C47 TO MOVE"
+4736    ENDIF    (190)
+4737  ENDIF    (188)
+4738  XEQ :STATUS:    (80)
+4739  RTN
       ; ---- LBL :HUMQ: X = a colour: X = 1 when a person plays it (your side R27, or both: R27 = 2), else 0 ----
-4726  LBL :HUMQ:    (79)
-4727  RCL 27
-4728  X=Y?
-4729  IF    (191)
-4730    1
-4731    RTN
-4732  ENDIF    (191)
-4733  2
-4734  X=Y?
-4735  IF    (192)
-4736    1
-4737    RTN
-4738  ENDIF    (192)
-4739  0
-4740  RTN
+4740  LBL :HUMQ:    (79)
+4741  RCL 27
+4742  X=Y?
+4743  IF    (191)
+4744    1
+4745    RTN
+4746  ENDIF    (191)
+4747  2
+4748  X=Y?
+4749  IF    (192)
+4750    1
+4751    RTN
+4752  ENDIF    (192)
+4753  0
+4754  RTN
       ; ---- LBL :STATUS: X = a text: the status line (x 212, row 156, GRFNT 21, its line cleared: 23 spaces, 184 pixels) ----
-4741  LBL :STATUS:    (80)
-4742  STO 48
-4743  21
-4744  GRFNT
-4745  DROP
-4746  1
-4747  GRMOD
-4748  DROP
-4749  "                       "
-4750  156
-4751  212
-4752  ATEXT Z
-4753  RCL 48
-4754  156
-4755  212
-4756  ATEXT Z
-4757  0
-4758  GRMOD
-4759  RTN
-      ; ---- LBL :PANEL: the title, your side, the level, the keys (x 212), all in GRFNT 21 (v0.6.0: the big font) ----
-4760  LBL :PANEL:    (81)
-4761  1
-4762  GRMOD
-4763  DROP
-4764  21
-4765  GRFNT
-4766  DROP
-4767  "CHESS 47"
-4768  218
+4755  LBL :STATUS:    (80)
+4756  STO 48
+4757  21
+4758  GRFNT
+4759  DROP
+4760  1
+4761  GRMOD
+4762  DROP
+4763  "                       "
+4764  156
+4765  212
+4766  ATEXT Z
+4767  RCL 48
+4768  156
 4769  212
 4770  ATEXT Z
-4771  "                           "
-4772  196
-4773  212
-4774  ATEXT Z
-4775  "YOU: "
-4776  STO 48
-4777  RCL 27
-4778  X>0?
-4779  IF    (193)
-4780    "WHITE"
-4781  ELSE    (193)
-4782    "BLACK"
-4783  ENDIF    (193)
-4784  x→α 48
-4785  RCL 27
-4786  X=0?
-4787  IF    (194)
-4788    "C47 VS C47"
-4789    STO 48
-4790  ENDIF    (194)
+4771  0
+4772  GRMOD
+4773  RTN
+      ; ---- LBL :PANEL: the title, your side, the level, the keys (x 212), all in GRFNT 21 (v0.6.0: the big font) ----
+4774  LBL :PANEL:    (81)
+4775  1
+4776  GRMOD
+4777  DROP
+4778  21
+4779  GRFNT
+4780  DROP
+4781  "CHESS 47"
+4782  218
+4783  212
+4784  ATEXT Z
+4785  "                           "
+4786  196
+4787  212
+4788  ATEXT Z
+4789  "YOU: "
+4790  STO 48
 4791  RCL 27
-4792  2
-4793  X=Y?
-4794  IF    (195)
-4795    "2 PLAYERS"
-4796    STO 48
-4797  ENDIF    (195)
-4798  RCL 26
-4799  X=0?
-4800  IF    (196)
-4801    "  CRAZY"
-4802    x→α 48
-4803  ELSE    (196)
-4804    "  LEVEL "
-4805    x→α 48
-4806    RCL 26
-4807    αIP 48
-4808  ENDIF    (196)
-4809  RCL 48
-4810  196
-4811  212
-4812  ATEXT Z
-4813  "8 2 4 6 MOVE 5 PLAY"
-4814  64
-4815  212
-4816  ATEXT Z
-4817  "+ SIDES  3 2 PLAYERS"
-4818  44
-4819  212
-4820  ATEXT Z
-4821  "9 C47-C47 7 NEW 0 END"
-4822  24
-4823  212
-4824  ATEXT Z
-4825  "1 LEVEL ÷ 960"
-4826  4
-4827  212
-4828  ATEXT Z
+4792  X>0?
+4793  IF    (193)
+4794    "WHITE"
+4795  ELSE    (193)
+4796    "BLACK"
+4797  ENDIF    (193)
+4798  x→α 48
+4799  RCL 27
+4800  X=0?
+4801  IF    (194)
+4802    "C47 VS C47"
+4803    STO 48
+4804  ENDIF    (194)
+4805  RCL 27
+4806  2
+4807  X=Y?
+4808  IF    (195)
+4809    "2 PLAYERS"
+4810    STO 48
+4811  ENDIF    (195)
+4812  RCL 26
+4813  X=0?
+4814  IF    (196)
+4815    "  CRAZY"
+4816    x→α 48
+4817  ELSE    (196)
+4818    "  LEVEL "
+4819    x→α 48
+4820    RCL 26
+4821    αIP 48
+4822  ENDIF    (196)
+4823  RCL 48
+4824  196
+4825  212
+4826  ATEXT Z
+4827  "8 2 4 6 MOVE 5 PLAY"
+4828  64
+4829  212
+4830  ATEXT Z
+4831  "+ SIDES  3 2 PLAYERS"
+4832  44
+4833  212
+4834  ATEXT Z
+4835  "9 C47-C47 7 NEW 0 END"
+4836  24
+4837  212
+4838  ATEXT Z
+4839  "1 LEVEL ÷ 960"
+4840  4
+4841  212
+4842  ATEXT Z
       ; the row 176: the Chess960 number (960 No n) and the time control (- CLOCK 15+10, - CLOCK OFF: the key -),
       ; its line cleared first (23 spaces: more would go on into the status line below, as ATEXT wraps past x 380)
-4829  "                       "
-4830  176
-4831  212
-4832  ATEXT Z
-4833  ""
-4834  STO 48
-4835  DROP
-4836  INDEX "BB"
-4837  @ST    (1)
-4838  7
-4839  INDEX "ST"
-4840  STO J
-4841  RCLEL
-4842  X≠0?
-4843  IF    (197)
-4844    "960 No "
-4845    x→α 48
-4846    DROP
-4847    1
-4848    -
-4849    αIP 48
-4850    "  - "
-4851  ELSE    (197)
-4852    "- CLOCK "
-4853  ENDIF    (197)
-4854  x→α 48
-4855  RCL "TOF"
+4843  "                       "
+4844  176
+4845  212
+4846  ATEXT Z
+4847  ""
+4848  STO 48
+4849  DROP
+4850  INDEX "BB"
+4851  @ST    (1)
+4852  7
+4853  INDEX "ST"
+4854  STO J
+4855  RCLEL
 4856  X≠0?
-4857  IF    (198)
-4858    "OFF"
+4857  IF    (197)
+4858    "960 No "
 4859    x→α 48
-4860  ELSE    (198)
-4861    90901510050305
-4862    RCL "TC"
-4863    XEQ :TCF:    (71)
-4864    αIP 48
-4865    RCL "TC"
-4866    6
-4867    X=Y?
-4868    IF    (199)
-4869      "/40"
-4870      x→α 48
-4871    ENDIF    (199)
-4872    "+"
+4860    DROP
+4861    1
+4862    -
+4863    αIP 48
+4864    "  - "
+4865  ELSE    (197)
+4866    "- CLOCK "
+4867  ENDIF    (197)
+4868  x→α 48
+4869  RCL "TOF"
+4870  X≠0?
+4871  IF    (198)
+4872    "OFF"
 4873    x→α 48
-4874    30301005030210
-4875    RCL "TC"
-4876    XEQ :TCF:    (71)
-4877    αIP 48
-4878  ENDIF    (198)
-4879  RCL 48
-4880  176
-4881  212
-4882  ATEXT Z
+4874  ELSE    (198)
+4875    90901510050305
+4876    RCL "TC"
+4877    XEQ :TCF:    (71)
+4878    αIP 48
+4879    RCL "TC"
+4880    6
+4881    X=Y?
+4882    IF    (199)
+4883      "/40"
+4884      x→α 48
+4885    ENDIF    (199)
+4886    "+"
+4887    x→α 48
+4888    30301005030210
+4889    RCL "TC"
+4890    XEQ :TCF:    (71)
+4891    αIP 48
+4892  ENDIF    (198)
+4893  RCL 48
+4894  176
+4895  212
+4896  ATEXT Z
       ; ---- (was LBL :FACE:) the CRAZY level's face next to the title (x 330, rows 214-237), or its place cleared (24 columns
       ; of 0, GRMOD 1) at the levels 1 and 2 ----
-4883  WSIZE 24
-4884  1
-4885  GRMOD
-4886  DROP
-4887  330
-4888  STO 30
-4889  214
-4890  STO 31
-4891  RCL 26
-4892  X=0?
-4893  IF    (200)
+4897  WSIZE 24
+4898  1
+4899  GRMOD
+4900  DROP
+4901  330
+4902  STO 30
+4903  214
+4904  STO 31
+4905  RCL 26
+4906  X=0?
+4907  IF    (200)
         ; the face of python/layout.py, one column a word (written by the build)
-4894    16320
-4895    SINT
-4896    STO 99
-4897    DROP
-4898    RCL 31
-4899    RCL 30
-4900    AGRAPH 99
-4901    STO 30
-4902    49200
-4903    SINT
-4904    STO 99
-4905    DROP
-4906    RCL 31
-4907    RCL 30
-4908    AGRAPH 99
-4909    STO 30
-4910    65544
-4911    SINT
-4912    STO 99
-4913    DROP
-4914    RCL 31
-4915    RCL 30
-4916    AGRAPH 99
-4917    STO 30
-4918    131076
-4919    SINT
-4920    STO 99
-4921    DROP
-4922    RCL 31
-4923    RCL 30
-4924    AGRAPH 99
-4925    STO 30
-4926    292994
-4927    SINT
-4928    STO 99
-4929    DROP
-4930    RCL 31
-4931    RCL 30
-4932    AGRAPH 99
-4933    STO 30
-4934    296130
-4935    SINT
-4936    STO 99
-4937    DROP
-4938    RCL 31
-4939    RCL 30
-4940    AGRAPH 99
-4941    STO 30
-4942    570529
-4943    SINT
-4944    STO 99
-4945    DROP
-4946    RCL 31
-4947    RCL 30
-4948    AGRAPH 99
-4949    STO 30
-4950    562321
-4951    SINT
-4952    STO 99
-4953    DROP
-4954    RCL 31
-4955    RCL 30
-4956    AGRAPH 99
-4957    STO 30
-4958    554129
-4959    SINT
-4960    STO 99
-4961    DROP
-4962    RCL 31
-4963    RCL 30
-4964    AGRAPH 99
-4965    STO 30
-4966    524465
-4967    SINT
-4968    STO 99
-4969    DROP
-4970    RCL 31
-4971    RCL 30
-4972    AGRAPH 99
-4973    STO 30
-4974    524457
-4975    SINT
-4976    STO 99
-4977    DROP
-4978    RCL 31
-4979    RCL 30
-4980    AGRAPH 99
-4981    STO 30
-4982    555145
-4983    SINT
-4984    STO 99
-4985    DROP
-4986    RCL 31
-4987    RCL 30
-4988    AGRAPH 99
-4989    STO 30
-4990    558225
-4991    SINT
-4992    STO 99
-4993    DROP
-4994    RCL 31
-4995    RCL 30
-4996    AGRAPH 99
-4997    STO 30
-4998    570545
-4999    SINT
-5000    STO 99
-5001    DROP
-5002    RCL 31
-5003    RCL 30
-5004    AGRAPH 99
-5005    STO 30
-5006    300226
-5007    SINT
-5008    STO 99
-5009    DROP
-5010    RCL 31
-5011    RCL 30
-5012    AGRAPH 99
-5013    STO 30
-5014    291970
-5015    SINT
-5016    STO 99
-5017    DROP
-5018    RCL 31
-5019    RCL 30
-5020    AGRAPH 99
-5021    STO 30
-5022    131076
-5023    SINT
-5024    STO 99
-5025    DROP
-5026    RCL 31
-5027    RCL 30
-5028    AGRAPH 99
-5029    STO 30
-5030    65544
-5031    SINT
-5032    STO 99
-5033    DROP
-5034    RCL 31
-5035    RCL 30
-5036    AGRAPH 99
-5037    STO 30
-5038    49200
-5039    SINT
-5040    STO 99
-5041    DROP
-5042    RCL 31
-5043    RCL 30
-5044    AGRAPH 99
-5045    STO 30
-5046    16320
-5047    SINT
-5048    STO 99
-5049    DROP
-5050    RCL 31
-5051    RCL 30
-5052    AGRAPH 99
-5053    STO 30
-5054  ELSE    (200)
-5055    0
-5056    SINT
-5057    STO 99
-5058    DROP
-5059    20
-5060    STO 33
+4908    16320
+4909    SINT
+4910    STO 99
+4911    DROP
+4912    RCL 31
+4913    RCL 30
+4914    AGRAPH 99
+4915    STO 30
+4916    49200
+4917    SINT
+4918    STO 99
+4919    DROP
+4920    RCL 31
+4921    RCL 30
+4922    AGRAPH 99
+4923    STO 30
+4924    65544
+4925    SINT
+4926    STO 99
+4927    DROP
+4928    RCL 31
+4929    RCL 30
+4930    AGRAPH 99
+4931    STO 30
+4932    131076
+4933    SINT
+4934    STO 99
+4935    DROP
+4936    RCL 31
+4937    RCL 30
+4938    AGRAPH 99
+4939    STO 30
+4940    292994
+4941    SINT
+4942    STO 99
+4943    DROP
+4944    RCL 31
+4945    RCL 30
+4946    AGRAPH 99
+4947    STO 30
+4948    296130
+4949    SINT
+4950    STO 99
+4951    DROP
+4952    RCL 31
+4953    RCL 30
+4954    AGRAPH 99
+4955    STO 30
+4956    570529
+4957    SINT
+4958    STO 99
+4959    DROP
+4960    RCL 31
+4961    RCL 30
+4962    AGRAPH 99
+4963    STO 30
+4964    562321
+4965    SINT
+4966    STO 99
+4967    DROP
+4968    RCL 31
+4969    RCL 30
+4970    AGRAPH 99
+4971    STO 30
+4972    554129
+4973    SINT
+4974    STO 99
+4975    DROP
+4976    RCL 31
+4977    RCL 30
+4978    AGRAPH 99
+4979    STO 30
+4980    524465
+4981    SINT
+4982    STO 99
+4983    DROP
+4984    RCL 31
+4985    RCL 30
+4986    AGRAPH 99
+4987    STO 30
+4988    524457
+4989    SINT
+4990    STO 99
+4991    DROP
+4992    RCL 31
+4993    RCL 30
+4994    AGRAPH 99
+4995    STO 30
+4996    555145
+4997    SINT
+4998    STO 99
+4999    DROP
+5000    RCL 31
+5001    RCL 30
+5002    AGRAPH 99
+5003    STO 30
+5004    558225
+5005    SINT
+5006    STO 99
+5007    DROP
+5008    RCL 31
+5009    RCL 30
+5010    AGRAPH 99
+5011    STO 30
+5012    570545
+5013    SINT
+5014    STO 99
+5015    DROP
+5016    RCL 31
+5017    RCL 30
+5018    AGRAPH 99
+5019    STO 30
+5020    300226
+5021    SINT
+5022    STO 99
+5023    DROP
+5024    RCL 31
+5025    RCL 30
+5026    AGRAPH 99
+5027    STO 30
+5028    291970
+5029    SINT
+5030    STO 99
+5031    DROP
+5032    RCL 31
+5033    RCL 30
+5034    AGRAPH 99
+5035    STO 30
+5036    131076
+5037    SINT
+5038    STO 99
+5039    DROP
+5040    RCL 31
+5041    RCL 30
+5042    AGRAPH 99
+5043    STO 30
+5044    65544
+5045    SINT
+5046    STO 99
+5047    DROP
+5048    RCL 31
+5049    RCL 30
+5050    AGRAPH 99
+5051    STO 30
+5052    49200
+5053    SINT
+5054    STO 99
+5055    DROP
+5056    RCL 31
+5057    RCL 30
+5058    AGRAPH 99
+5059    STO 30
+5060    16320
+5061    SINT
+5062    STO 99
+5063    DROP
+5064    RCL 31
+5065    RCL 30
+5066    AGRAPH 99
+5067    STO 30
+5068  ELSE    (200)
+5069    0
+5070    SINT
+5071    STO 99
+5072    DROP
+5073    20
+5074    STO 33
         ; the 20 columns of the face cleared (AGRAPH of a 0 word, R33 counts down)
-5061    DO    (36)
-5062      RCL 31
-5063      RCL 30
-5064      AGRAPH 99
-5065      STO 30
-5066      DSE 33
-5067    WHILE    (36)
-5068    ENDDO    (36)
-5069  ENDIF    (200)
-5070  0
-5071  GRMOD
-5072  WSIZE 64
-5073  0
-5074  GRMOD
-5075  RTN
+5075    DO    (36)
+5076      RCL 31
+5077      RCL 30
+5078      AGRAPH 99
+5079      STO 30
+5080      DSE 33
+5081    WHILE    (36)
+5082    ENDDO    (36)
+5083  ENDIF    (200)
+5084  0
+5085  GRMOD
+5086  WSIZE 64
+5087  0
+5088  GRMOD
+5089  RTN
       ; ---- LBL :HSHOW: the last three moves of the list R73-R79 (R77-R79) shown in GRFNT 20 (Free42: 21) at x 212, rows 128 down (20 rows a line, as the panel since v0.6.0): "12. e4" for
       ; white, "12... Nxe5+" for black (LBL :HTEXT: writes them) ----
-5076  LBL :HSHOW:    (82)
-5077  1
-5078  GRMOD
-5079  DROP
+5090  LBL :HSHOW:    (82)
+5091  1
+5092  GRMOD
+5093  DROP
       ; GRFNT 20: 21 runs a figurine into the next letter
-5080  20
-5081  GRFNT
-5082  DROP
-5083  77
-5084  STO 48
-5085  128
-5086  STO 49
+5094  20
+5095  GRFNT
+5096  DROP
+5097  77
+5098  STO 48
+5099  128
+5100  STO 49
       ; the three lines R77-R79 (R48 the register, R49 the row), each cleared, then its text when there is one
-5087  DO    (37)
-5088    "               "
-5089    RCL 49
-5090    212
-5091    ATEXT Z
-5092    RCL IND 48
-5093    STRI?
-5094    IF    (201)
-5095      RCL IND 48
-5096      RCL 49
-5097      212
-5098      ATEXT Z
+5101  DO    (37)
+5102    "               "
+5103    RCL 49
+5104    212
+5105    ATEXT Z
+5106    RCL IND 48
+5107    STRI?
+5108    IF    (201)
+5109      RCL IND 48
+5110      RCL 49
+5111      212
+5112      ATEXT Z
           ; its figurine (HF's field 79 - R48: x x 100 + character - 9811; 0 none) cleared (GRMOD 2) and drawn 4 rows up
           ; (GRMOD 0); R99 the field, then the figurine as a text; R33 its x (R30-R36 are free here, as for LBL :DRAWSQ:)
-5099      RCL "HF"
-5100      1E5
-5101      79
-5102      RCL- 48
-5103      Y^X
-5104      ÷
-5105      IP
-5106      1E5
-5107      MOD
-5108      X≠0?
-5109      IF    (202)
-5110        STO 99
-5111        100
-5112        ÷
-5113        IP
-5114        212
-5115        +
-5116        STO 33
-5117        DROP
-5118        RCL 99
-5119        100
-5120        MOD
-5121        9811
-5122        +
-5123        ""
+5113      RCL "HF"
+5114      1E5
+5115      79
+5116      RCL- 48
+5117      Y^X
+5118      ÷
+5119      IP
+5120      1E5
+5121      MOD
+5122      X≠0?
+5123      IF    (202)
 5124        STO 99
-5125        DROP
-5126        x→α 99
-5127        DROP
-5128        2
-5129        GRMOD
-5130        DROP
-5131        RCL 49
-5132        RCL 33
-5133        ATEXT 99
-5134        DROP
-5135        DROP
-5136        0
-5137        GRMOD
-5138        DROP
-5139        RCL 49
-5140        4
-5141        +
-5142        RCL 33
-5143        ATEXT 99
+5125        100
+5126        ÷
+5127        IP
+5128        212
+5129        +
+5130        STO 33
+5131        DROP
+5132        RCL 99
+5133        100
+5134        MOD
+5135        9811
+5136        +
+5137        ""
+5138        STO 99
+5139        DROP
+5140        x→α 99
+5141        DROP
+5142        2
+5143        GRMOD
 5144        DROP
-5145        DROP
-5146        1
-5147        GRMOD
+5145        RCL 49
+5146        RCL 33
+5147        ATEXT 99
 5148        DROP
-5149      ENDIF    (202)
-5150    ENDIF    (201)
-5151    -20
-5152    STO+ 49
-5153    1
-5154    STO+ 48
-5155    79
-5156    RCL 48
-5157    X≤Y?
-5158  WHILE    (37)
-5159  ENDDO    (37)
-5160  0
-5161  GRMOD
-5162  RTN
+5149        DROP
+5150        0
+5151        GRMOD
+5152        DROP
+5153        RCL 49
+5154        4
+5155        +
+5156        RCL 33
+5157        ATEXT 99
+5158        DROP
+5159        DROP
+5160        1
+5161        GRMOD
+5162        DROP
+5163      ENDIF    (202)
+5164    ENDIF    (201)
+5165    -20
+5166    STO+ 49
+5167    1
+5168    STO+ 48
+5169    79
+5170    RCL 48
+5171    X≤Y?
+5172  WHILE    (37)
+5173  ENDDO    (37)
+5174  0
+5175  GRMOD
+5176  RTN
       ; ---- LBL :HTEXT: the move of UN row 3 (R41 -> R42, by R45) as text into the list R73-R79 (the oldest out), in
       ; standard algebraic notation; the move number R96 + 1 after black's ----
-5163  LBL :HTEXT:    (83)
-5164  RCL 74
-5165  STO 73
-5166  RCL 75
-5167  STO 74
-5168  RCL 76
-5169  STO 75
-5170  RCL 77
-5171  STO 76
-5172  RCL 78
-5173  STO 77
-5174  RCL 79
-5175  STO 78
-5176  ""
-5177  STO 79
+5177  LBL :HTEXT:    (83)
+5178  RCL 74
+5179  STO 73
+5180  RCL 75
+5181  STO 74
+5182  RCL 76
+5183  STO 75
+5184  RCL 77
+5185  STO 76
+5186  RCL 78
+5187  STO 77
+5188  RCL 79
+5189  STO 78
+5190  ""
+5191  STO 79
       ; HF: a field of 5 digits a line, R79's the lowest: the oldest (R76's) out, the new one 0 (LBL :HFIG: fills it)
-5178  RCL "HF"
-5179  1E10
-5180  MOD
-5181  1E5
-5182  ×
-5183  STO "HF"
-5184  DROP
-5185  RCL 96
-5186  αIP 79
-5187  RCL 45
-5188  X>0?
-5189  IF    (203)
-5190    ". "
-5191    x→α 79
-5192  ELSE    (203)
-5193    "... "
-5194    x→α 79
-5195    1
-5196    STO+ 96
-5197  ENDIF    (203)
+5192  RCL "HF"
+5193  1E10
+5194  MOD
+5195  1E5
+5196  ×
+5197  STO "HF"
+5198  DROP
+5199  RCL 96
+5200  αIP 79
+5201  RCL 45
+5202  X>0?
+5203  IF    (203)
+5204    ". "
+5205    x→α 79
+5206  ELSE    (203)
+5207    "... "
+5208    x→α 79
+5209    1
+5210    STO+ 96
+5211  ENDIF    (203)
       ; the move in standard algebraic notation (FIDE): from the undo row of ply 3 (row 20 of BD): R43 the piece that
       ; moved, R44 not 0 for a capture (the piece taken, or 1 en passant), the flag 2 castling; R47 its kind
-5198  INDEX "BB"
-5199  @UNP    (3)
-5200  2
-5201  INDEX "UN"
-5202  STO J
-5203  X<>Y
-5204  STO I
-5205  X<>Y
-5206  RCLEL
-5207  STO 43
-5208  @UNP    (3)
-5209  3
-5210  INDEX "UN"
-5211  STO J
-5212  X<>Y
-5213  STO I
-5214  X<>Y
-5215  RCLEL
-5216  STO 44
-5217  @UNP    (3)
-5218  6
-5219  INDEX "UN"
-5220  STO J
-5221  X<>Y
-5222  STO I
-5223  X<>Y
-5224  RCLEL
-5225  STO 47
-5226  1
-5227  X=Y?
-5228  STO 44
-5229  RCL 47
-5230  2
-5231  X≤Y?
-5232  IF    (204)
-5233    "O-O"
-5234    x→α 79
-5235    RCL 41
-5236    RCL 42
-5237    X<Y?
-5238    IF    (205)
-5239      "-O"
-5240      x→α 79
-5241    ENDIF    (205)
-5242    RTN
-5243  ENDIF    (204)
-5244  RCL 43
-5245  ABS
-5246  STO 47
-5247  1
-5248  X=Y?
-5249  IF    (206)
+5212  INDEX "BB"
+5213  @UNP    (3)
+5214  2
+5215  INDEX "UN"
+5216  STO J
+5217  X<>Y
+5218  STO I
+5219  X<>Y
+5220  RCLEL
+5221  STO 43
+5222  @UNP    (3)
+5223  3
+5224  INDEX "UN"
+5225  STO J
+5226  X<>Y
+5227  STO I
+5228  X<>Y
+5229  RCLEL
+5230  STO 44
+5231  @UNP    (3)
+5232  6
+5233  INDEX "UN"
+5234  STO J
+5235  X<>Y
+5236  STO I
+5237  X<>Y
+5238  RCLEL
+5239  STO 47
+5240  1
+5241  X=Y?
+5242  STO 44
+5243  RCL 47
+5244  2
+5245  X≤Y?
+5246  IF    (204)
+5247    "O-O"
+5248    x→α 79
+5249    RCL 41
+5250    RCL 42
+5251    X<Y?
+5252    IF    (205)
+5253      "-O"
+5254      x→α 79
+5255    ENDIF    (205)
+5256    RTN
+5257  ENDIF    (204)
+5258  RCL 43
+5259  ABS
+5260  STO 47
+5261  1
+5262  X=Y?
+5263  IF    (206)
         ; a pawn: its file and x for a capture, the target, =Q on the last row
-5250    RCL 44
-5251    X≠0?
-5252    IF    (207)
-5253      RCL 41
-5254      XEQ :SQF:    (88)
-5255      "x"
-5256      x→α 79
-5257    ENDIF    (207)
-5258    RCL 42
-5259    XEQ :SQNAME:    (86)
-5260    1
-5261    RCL 42
-5262    INDEX "BB"
-5263    STO J
-5264    RCLEL
-5265    ABS
-5266    5
-5267    X=Y?
-5268    IF    (208)
-          ; = and the queen's figurine: 9816 - 3 sign(R45), ♕ or ♛
-5269      "="
+5264    RCL 44
+5265    X≠0?
+5266    IF    (207)
+5267      RCL 41
+5268      XEQ :SQF:    (88)
+5269      "x"
 5270      x→α 79
-5271      9816
-5272      RCL 45
-5273      SIGN
-5274      3
-5275      ×
-5276      -
-          ; (macro :HFIG:)
-5277      STO 48
-5278      20
-5279      GRFNT
-5280      DROP
-5281      3
-5282      GRMOD
-5283      DROP
-5284      RCL 79
-5285      120
-5286      0
-5287      ATEXT Z
-5288      100
+5271    ENDIF    (207)
+5272    RCL 42
+5273    XEQ :SQNAME:    (86)
+5274    1
+5275    RCL 42
+5276    INDEX "BB"
+5277    STO J
+5278    RCLEL
+5279    ABS
+5280    5
+5281    X=Y?
+5282    IF    (208)
+          ; = and the queen's figurine: 9816 - 3 sign(R45), ♕ or ♛
+5283      "="
+5284      x→α 79
+5285      9816
+5286      RCL 45
+5287      SIGN
+5288      3
 5289      ×
-5290      RCL+ 48
-5291      9811
-5292      -
-5293      STO+ "HF"
+5290      -
+          ; (macro :HFIG:)
+5291      STO 48
+5292      20
+5293      GRFNT
 5294      DROP
-5295      DROP
-5296      DROP
-5297      RCL 79
-5298      120
-5299      0
-5300      ATEXT Z
-5301      DROP
-5302      DROP
-5303      DROP
-5304      0
-5305      GRMOD
-5306      DROP
-5307      RCL 48
-5308      x→α 79
-5309    ENDIF    (208)
-5310    RTN
-5311  ENDIF    (206)
+5295      3
+5296      GRMOD
+5297      DROP
+5298      RCL 79
+5299      120
+5300      0
+5301      ATEXT Z
+5302      100
+5303      ×
+5304      RCL+ 48
+5305      9811
+5306      -
+5307      STO+ "HF"
+5308      DROP
+5309      DROP
+5310      DROP
+5311      RCL 79
+5312      120
+5313      0
+5314      ATEXT Z
+5315      DROP
+5316      DROP
+5317      DROP
+5318      0
+5319      GRMOD
+5320      DROP
+5321      RCL 48
+5322      x→α 79
+5323    ENDIF    (208)
+5324    RTN
+5325  ENDIF    (206)
       ; a piece: its figurine (the C47: the character 9821 - piece - 3 sign(R45), ♘-♔ white, ♞-♚ black; Free42: its
       ; letter), the square it left as far as needed (LBL :SANDIS:; not for the king), x, the target
-5312  9821
-5313  RCL- 47
-5314  RCL 45
-5315  SIGN
-5316  3
-5317  ×
-5318  -
-      ; (macro :HFIG:)
-5319  STO 48
-5320  20
-5321  GRFNT
-5322  DROP
-5323  3
-5324  GRMOD
-5325  DROP
-5326  RCL 79
-5327  120
-5328  0
-5329  ATEXT Z
-5330  100
+5326  9821
+5327  RCL- 47
+5328  RCL 45
+5329  SIGN
+5330  3
 5331  ×
-5332  RCL+ 48
-5333  9811
-5334  -
-5335  STO+ "HF"
+5332  -
+      ; (macro :HFIG:)
+5333  STO 48
+5334  20
+5335  GRFNT
 5336  DROP
-5337  DROP
-5338  DROP
-5339  RCL 79
-5340  120
-5341  0
-5342  ATEXT Z
-5343  DROP
-5344  DROP
-5345  DROP
-5346  0
-5347  GRMOD
-5348  DROP
-5349  RCL 48
-5350  x→α 79
-5351  RCL 47
-5352  6
-5353  X≠Y?
-5354  XEQ :SANDIS:    (84)
-5355  RCL 44
-5356  X≠0?
-5357  IF    (209)
-5358    "x"
-5359    x→α 79
-5360  ENDIF    (209)
-5361  RCL 42
-5362  XEQ :SQNAME:    (86)
-5363  RTN
+5337  3
+5338  GRMOD
+5339  DROP
+5340  RCL 79
+5341  120
+5342  0
+5343  ATEXT Z
+5344  100
+5345  ×
+5346  RCL+ 48
+5347  9811
+5348  -
+5349  STO+ "HF"
+5350  DROP
+5351  DROP
+5352  DROP
+5353  RCL 79
+5354  120
+5355  0
+5356  ATEXT Z
+5357  DROP
+5358  DROP
+5359  DROP
+5360  0
+5361  GRMOD
+5362  DROP
+5363  RCL 48
+5364  x→α 79
+5365  RCL 47
+5366  6
+5367  X≠Y?
+5368  XEQ :SANDIS:    (84)
+5369  RCL 44
+5370  X≠0?
+5371  IF    (209)
+5372    "x"
+5373    x→α 79
+5374  ENDIF    (209)
+5375  RCL 42
+5376  XEQ :SQNAME:    (86)
+5377  RTN
       ; ---- the macro :HFIG: X = a figurine's character (9812-9823): appended to R79, and its place kept in HF (field 0 =
       ; x x 100 + character - 9811). x: the width of R79 before it in GRFNT 20 (ATEXT twice in GRMOD 3 at x 0, row 120:
       ; the two cancel; ATEXT leaves the end x). LBL :HSHOW: draws the figurine there again 4 rows up: the standard
@@ -5786,367 +5803,367 @@
       ; of R41, R35 on its rank; then the file of R41 (none on its file), its rank (none on its rank) or both. Found
       ; from R42 along the piece's directions (R31 to R32 - 1 of R80-R95, as LBL :GSTEP: and LBL :GSLIDE:): the first
       ; piece on each (a knight: one step), R41 counted as taken (the piece was there before the move) ----
-5364  LBL :SANDIS:    (84)
-5365  0
-5366  STO 33
-5367  STO 34
-5368  STO 35
-5369  88
-5370  STO 31
-5371  96
-5372  STO 32
-5373  RCL 47
-5374  2
-5375  X=Y?
-5376  IF    (210)
-5377    80
-5378    STO 31
-5379    88
-5380    STO 32
-5381  ENDIF    (210)
-5382  RCL 47
-5383  4
-5384  X=Y?
-5385  IF    (211)
-5386    92
-5387    STO 31
-5388  ENDIF    (211)
-5389  RCL 47
-5390  3
-5391  X=Y?
-5392  IF    (212)
-5393    92
+5378  LBL :SANDIS:    (84)
+5379  0
+5380  STO 33
+5381  STO 34
+5382  STO 35
+5383  88
+5384  STO 31
+5385  96
+5386  STO 32
+5387  RCL 47
+5388  2
+5389  X=Y?
+5390  IF    (210)
+5391    80
+5392    STO 31
+5393    88
 5394    STO 32
-5395  ENDIF    (212)
+5395  ENDIF    (210)
+5396  RCL 47
+5397  4
+5398  X=Y?
+5399  IF    (211)
+5400    92
+5401    STO 31
+5402  ENDIF    (211)
+5403  RCL 47
+5404  3
+5405  X=Y?
+5406  IF    (212)
+5407    92
+5408    STO 32
+5409  ENDIF    (212)
       ; each direction or offset R31 of the moving piece's kind (to R32 - 1)
-5396  DO    (38)
-5397    RCL IND 31
-5398    STO 38
-5399    RCL 42
-5400    STO 39
+5410  DO    (38)
+5411    RCL IND 31
+5412    STO 38
+5413    RCL 42
+5414    STO 39
         ; from the target R42 along it (R39): an empty square goes on (not for a knight), a piece like R43 is counted
         ; (LBL :SANC:), anything else stops
-5401    DO    (39)
-5402      RCL 38
-5403      STO+ 39
-5404      RCL 41
-5405      RCL 39
-5406      X=Y?
-5407      IF    (213)
-5408        0
-5409      ELSE    (213)
-5410        1
-5411        RCL 39
-5412        INDEX "BB"
-5413        STO J
-5414        RCLEL
-5415        X=0?
-5416        IF    (214)
-5417          RCL 47
-5418          2
-5419          -
-5420        ELSE    (214)
-5421          RCL 43
-5422          X=Y?
-5423          XEQ :SANC:    (85)
-5424          0
-5425        ENDIF    (214)
-5426      ENDIF    (213)
-5427      X≠0?
-5428    WHILE    (39)
-5429    ENDDO    (39)
-5430    1
-5431    STO+ 31
-5432    RCL 32
-5433    RCL 31
-5434    X<Y?
-5435  WHILE    (38)
-5436  ENDDO    (38)
-5437  RCL 33
-5438  X=0?
-5439  RTN
-5440  RCL 34
-5441  X=0?
-5442  IF    (215)
-5443    RCL 41
-5444    XEQ :SQF:    (88)
-5445    RTN
-5446  ENDIF    (215)
-5447  RCL 35
-5448  X=0?
-5449  IF    (216)
-5450    RCL 41
-5451    XEQ :SQR:    (87)
-5452    RTN
-5453  ENDIF    (216)
-5454  RCL 41
-5455  XEQ :SQNAME:    (86)
-5456  RTN
+5415    DO    (39)
+5416      RCL 38
+5417      STO+ 39
+5418      RCL 41
+5419      RCL 39
+5420      X=Y?
+5421      IF    (213)
+5422        0
+5423      ELSE    (213)
+5424        1
+5425        RCL 39
+5426        INDEX "BB"
+5427        STO J
+5428        RCLEL
+5429        X=0?
+5430        IF    (214)
+5431          RCL 47
+5432          2
+5433          -
+5434        ELSE    (214)
+5435          RCL 43
+5436          X=Y?
+5437          XEQ :SANC:    (85)
+5438          0
+5439        ENDIF    (214)
+5440      ENDIF    (213)
+5441      X≠0?
+5442    WHILE    (39)
+5443    ENDDO    (39)
+5444    1
+5445    STO+ 31
+5446    RCL 32
+5447    RCL 31
+5448    X<Y?
+5449  WHILE    (38)
+5450  ENDDO    (38)
+5451  RCL 33
+5452  X=0?
+5453  RTN
+5454  RCL 34
+5455  X=0?
+5456  IF    (215)
+5457    RCL 41
+5458    XEQ :SQF:    (88)
+5459    RTN
+5460  ENDIF    (215)
+5461  RCL 35
+5462  X=0?
+5463  IF    (216)
+5464    RCL 41
+5465    XEQ :SQR:    (87)
+5466    RTN
+5467  ENDIF    (216)
+5468  RCL 41
+5469  XEQ :SQNAME:    (86)
+5470  RTN
       ; ---- LBL :SANC: the piece on R39 could go to R42: legal when its king is not attacked after it (R41 holding the
       ; piece again and R39 empty for the time of the test); then counted (R33) and its file and rank (R34, R35) ----
-5457  LBL :SANC:    (85)
-5458  1
-5459  RCL 41
-5460  INDEX "BB"
-5461  STO J
-5462  RCL 43
-5463  STOEL
-5464  1
-5465  RCL 39
-5466  INDEX "BB"
-5467  STO J
-5468  0
-5469  STOEL
-5470  RCL 45
-5471  CHS
-5472  XEQ :KATT:    (49)
-5473  STO 30
-5474  1
-5475  RCL 41
-5476  INDEX "BB"
-5477  STO J
-5478  0
-5479  STOEL
-5480  1
-5481  RCL 39
-5482  INDEX "BB"
-5483  STO J
-5484  RCL 43
-5485  STOEL
-5486  RCL 30
-5487  X≠0?
-5488  RTN
-5489  1
-5490  STO+ 33
-5491  RCL 39
-5492  10
-5493  MOD
-5494  RCL 41
-5495  10
-5496  MOD
-5497  X=Y?
-5498  IF    (217)
-5499    1
-5500    STO+ 34
-5501  ENDIF    (217)
-5502  RCL 39
-5503  10
-5504  ÷
-5505  IP
-5506  RCL 41
-5507  10
-5508  ÷
-5509  IP
-5510  X=Y?
-5511  IF    (218)
-5512    1
-5513    STO+ 35
-5514  ENDIF    (218)
-5515  RTN
+5471  LBL :SANC:    (85)
+5472  1
+5473  RCL 41
+5474  INDEX "BB"
+5475  STO J
+5476  RCL 43
+5477  STOEL
+5478  1
+5479  RCL 39
+5480  INDEX "BB"
+5481  STO J
+5482  0
+5483  STOEL
+5484  RCL 45
+5485  CHS
+5486  XEQ :KATT:    (49)
+5487  STO 30
+5488  1
+5489  RCL 41
+5490  INDEX "BB"
+5491  STO J
+5492  0
+5493  STOEL
+5494  1
+5495  RCL 39
+5496  INDEX "BB"
+5497  STO J
+5498  RCL 43
+5499  STOEL
+5500  RCL 30
+5501  X≠0?
+5502  RTN
+5503  1
+5504  STO+ 33
+5505  RCL 39
+5506  10
+5507  MOD
+5508  RCL 41
+5509  10
+5510  MOD
+5511  X=Y?
+5512  IF    (217)
+5513    1
+5514    STO+ 34
+5515  ENDIF    (217)
+5516  RCL 39
+5517  10
+5518  ÷
+5519  IP
+5520  RCL 41
+5521  10
+5522  ÷
+5523  IP
+5524  X=Y?
+5525  IF    (218)
+5526    1
+5527    STO+ 35
+5528  ENDIF    (218)
+5529  RTN
       ; ---- LBL :SQNAME: X = a square: its name appended to R79; LBL :SQR: its rank only, LBL :SQF: its file only (the
       ; letter a-h as the character 96 + file) ----
-5516  LBL :SQNAME:    (86)
-5517  STO 48
-5518  XEQ :SQF:    (88)
-5519  RCL 48
-5520  LBL :SQR:    (87)
-5521  1
-5522  -
-5523  10
-5524  ÷
-5525  IP
-5526  1
-5527  -
-5528  αIP 79
-5529  RTN
-5530  LBL :SQF:    (88)
-5531  1
-5532  -
-5533  10
-5534  MOD
-5535  96
-5536  +
-5537  x→α 79
-5538  RTN
+5530  LBL :SQNAME:    (86)
+5531  STO 48
+5532  XEQ :SQF:    (88)
+5533  RCL 48
+5534  LBL :SQR:    (87)
+5535  1
+5536  -
+5537  10
+5538  ÷
+5539  IP
+5540  1
+5541  -
+5542  αIP 79
+5543  RTN
+5544  LBL :SQF:    (88)
+5545  1
+5546  -
+5547  10
+5548  MOD
+5549  96
+5550  +
+5551  x→α 79
+5552  RTN
       ; ---- LBL :BOARD: the 64 squares (R41; DRAWSQ uses R30-R36), the files (row 10) and the ranks (x 3) as seen from
       ; your side (R27 -1: black at the bottom; R34 = 1 or -1 the step of the letters) ----
-5539  LBL :BOARD:    (89)
-5540  22
-5541  STO 41
+5553  LBL :BOARD:    (89)
+5554  22
+5555  STO 41
       ; the squares 22-99 (R41), each drawn (LBL :DRAWSQ:); the border is skipped
-5542  DO    (40)
-5543    1
-5544    RCL 41
-5545    INDEX "BB"
-5546    STO J
-5547    RCLEL
-5548    8
-5549    X≠Y?
-5550    IF    (219)
+5556  DO    (40)
+5557    1
+5558    RCL 41
+5559    INDEX "BB"
+5560    STO J
+5561    RCLEL
+5562    8
+5563    X≠Y?
+5564    IF    (219)
           ; v0.11.1: at the start (R37 -1, set by LBL :INIT: after CLLCD) an empty light square is left as it is
           ; (blank) unless the cursor is on it: D = |piece| + ((s - 1) MOD 10 + IP((s - 1) / 10)) MOD 2 (0 light) +
           ; (1 - SIGN |s - R28|) (1 the cursor); the square is drawn when D is not 0. Otherwise (R37 >= 0) every square
-5551      RCL 37
-5552      X<0?
-5553      IF    (220)
-5554        DROP
-5555        DROP
-5556        ABS
-5557        RCL 41
-5558        1
-5559        -
-5560        10
-5561        MOD
-5562        RCL 41
-5563        1
-5564        -
-5565        10
-5566        ÷
-5567        IP
-5568        +
-5569        2
-5570        MOD
-5571        +
-5572        RCL 41
-5573        RCL- 28
-5574        ABS
-5575        SIGN
-5576        1
-5577        X<>Y
+5565      RCL 37
+5566      X<0?
+5567      IF    (220)
+5568        DROP
+5569        DROP
+5570        ABS
+5571        RCL 41
+5572        1
+5573        -
+5574        10
+5575        MOD
+5576        RCL 41
+5577        1
 5578        -
-5579        +
-5580      ELSE    (220)
-5581        1
-5582      ENDIF    (220)
-5583      X≠0?
-5584      IF    (221)
-5585        RCL 41
-5586        XEQ :DRAWSQ:    (93)
-5587      ENDIF    (221)
-5588    ENDIF    (219)
-5589    1
-5590    STO+ 41
-5591    99
-5592    RCL 41
-5593    X≤Y?
-5594  WHILE    (40)
-5595  ENDDO    (40)
-5596  1
-5597  GRMOD
-5598  DROP
-5599  10
-5600  GRFNT
-5601  DROP
-5602  RCL 27
-5603  ABS
-5604  RCL- 27
-5605  1
-5606  X<>Y
-5607  -
-5608  STO 34
-5609  3.5
-5610  ×
-5611  100.5
-5612  X<>Y
-5613  -
-5614  STO 30
-5615  21
-5616  STO 33
+5579        10
+5580        ÷
+5581        IP
+5582        +
+5583        2
+5584        MOD
+5585        +
+5586        RCL 41
+5587        RCL- 28
+5588        ABS
+5589        SIGN
+5590        1
+5591        X<>Y
+5592        -
+5593        +
+5594      ELSE    (220)
+5595        1
+5596      ENDIF    (220)
+5597      X≠0?
+5598      IF    (221)
+5599        RCL 41
+5600        XEQ :DRAWSQ:    (93)
+5601      ENDIF    (221)
+5602    ENDIF    (219)
+5603    1
+5604    STO+ 41
+5605    99
+5606    RCL 41
+5607    X≤Y?
+5608  WHILE    (40)
+5609  ENDDO    (40)
+5610  1
+5611  GRMOD
+5612  DROP
+5613  10
+5614  GRFNT
+5615  DROP
+5616  RCL 27
+5617  ABS
+5618  RCL- 27
+5619  1
+5620  X<>Y
+5621  -
+5622  STO 34
+5623  3.5
+5624  ×
+5625  100.5
+5626  X<>Y
+5627  -
+5628  STO 30
+5629  21
+5630  STO 33
       ; the letters a-h under the board (R30 the character, R33 its x; h-a when you play black)
-5617  DO    (41)
-5618    ""
-5619    STO 48
-5620    RCL 30
-5621    x→α 48
-5622    RCL 48
-5623    10
-5624    RCL 33
-5625    ATEXT Z
-5626    24
-5627    STO+ 33
-5628    RCL 34
-5629    STO+ 30
-5630    189
-5631    RCL 33
-5632    X≤Y?
-5633  WHILE    (41)
-5634  ENDDO    (41)
-5635  RCL 34
-5636  3.5
-5637  ×
-5638  4.5
-5639  X<>Y
-5640  -
-5641  STO 30
-5642  28
-5643  STO 33
+5631  DO    (41)
+5632    ""
+5633    STO 48
+5634    RCL 30
+5635    x→α 48
+5636    RCL 48
+5637    10
+5638    RCL 33
+5639    ATEXT Z
+5640    24
+5641    STO+ 33
+5642    RCL 34
+5643    STO+ 30
+5644    189
+5645    RCL 33
+5646    X≤Y?
+5647  WHILE    (41)
+5648  ENDDO    (41)
+5649  RCL 34
+5650  3.5
+5651  ×
+5652  4.5
+5653  X<>Y
+5654  -
+5655  STO 30
+5656  28
+5657  STO 33
       ; the numbers 1-8 left of the board (R30 the number, R33 its row; 8-1 when you play black)
-5644  DO    (42)
-5645    ""
-5646    STO 48
-5647    RCL 30
-5648    αIP 48
-5649    RCL 48
-5650    RCL 33
-5651    3
-5652    ATEXT Z
-5653    24
-5654    STO+ 33
-5655    RCL 34
-5656    STO+ 30
-5657    196
-5658    RCL 33
-5659    X≤Y?
-5660  WHILE    (42)
-5661  ENDDO    (42)
-5662  0
-5663  GRMOD
-5664  DROP
-5665  INDEX "BB"
-5666  RTN
+5658  DO    (42)
+5659    ""
+5660    STO 48
+5661    RCL 30
+5662    αIP 48
+5663    RCL 48
+5664    RCL 33
+5665    3
+5666    ATEXT Z
+5667    24
+5668    STO+ 33
+5669    RCL 34
+5670    STO+ 30
+5671    196
+5672    RCL 33
+5673    X≤Y?
+5674  WHILE    (42)
+5675  ENDDO    (42)
+5676  0
+5677  GRMOD
+5678  DROP
+5679  INDEX "BB"
+5680  RTN
       ; ---- LBL :SETME: X = your new side (1 white, -1 black, 0 the C47 plays both, 2 two players): when the board's side changes
       ; (black at the bottom or not) it is drawn again and the cursor goes to e2 / e7; the panel ----
-5667  LBL :SETME:    (90)
-5668  STO 68
-5669  RCL 27
-5670  ABS
-5671  RCL- 27
-5672  RCL 68
-5673  ABS
-5674  RCL- 68
-5675  RCL 68
-5676  STO 27
-5677  DROP
-5678  X≠Y?
-5679  IF    (222)
-5680    RCL 27
-5681    ABS
-5682    RCL- 27
-5683    25
-5684    ×
-5685    36
-5686    +
-5687    STO 28
-5688    XEQ :BOARD:    (89)
-5689  ENDIF    (222)
-5690  XEQ :PANEL:    (81)
-5691  RTN
-      ; ---- LBL :STATE: the status line of the position: CHECK or whose move it is ----
-5692  LBL :STATE:    (91)
-5693  XEQ :INCHK:    (47)
-5694  X≠0?
-5695  IF    (223)
-5696    "CHECK"
-5697    XEQ :STATUS:    (80)
-5698    RTN
-5699  ENDIF    (223)
-5700  XEQ :TOMOVE:    (78)
-5701  RTN
-      ; ---- LBL :CURS: the square of the cursor R28 drawn again (LBL :DRAWSQ: draws the cursor's frame) ----
-5702  LBL :CURS:    (92)
-5703  RCL 28
-5704  XEQ :DRAWSQ:    (93)
+5681  LBL :SETME:    (90)
+5682  STO 68
+5683  RCL 27
+5684  ABS
+5685  RCL- 27
+5686  RCL 68
+5687  ABS
+5688  RCL- 68
+5689  RCL 68
+5690  STO 27
+5691  DROP
+5692  X≠Y?
+5693  IF    (222)
+5694    RCL 27
+5695    ABS
+5696    RCL- 27
+5697    25
+5698    ×
+5699    36
+5700    +
+5701    STO 28
+5702    XEQ :BOARD:    (89)
+5703  ENDIF    (222)
+5704  XEQ :PANEL:    (81)
 5705  RTN
+      ; ---- LBL :STATE: the status line of the position: CHECK or whose move it is ----
+5706  LBL :STATE:    (91)
+5707  XEQ :INCHK:    (47)
+5708  X≠0?
+5709  IF    (223)
+5710    "CHECK"
+5711    XEQ :STATUS:    (80)
+5712    RTN
+5713  ENDIF    (223)
+5714  XEQ :TOMOVE:    (78)
+5715  RTN
+      ; ---- LBL :CURS: the square of the cursor R28 drawn again (LBL :DRAWSQ: draws the cursor's frame) ----
+5716  LBL :CURS:    (92)
+5717  RCL 28
+5718  XEQ :DRAWSQ:    (93)
+5719  RTN
       ; ---- the macro :SQW: (v0.8.1) a column word of the square being drawn (DRAWSQ: R33 = 24 ... 1, R36 its row):
       ; the drawn build reads it from GL (RCLSEQ: the next column of the row R36); the text build (no GL) computes it:
       ; an empty light square 0, a dark one the dither 5592405 x (1 + R33 MOD 2) (11184810 = 2 x 5592405) x IP(R36 / 20)
@@ -6155,144 +6172,130 @@
       ; (light: piece + 7, dark: piece + 20). The square picked (R29): the light square's row, inverted (NOT): seen on
       ; a dark square too. The cursor (R28): a frame of 2 pixels (OR: the 2 columns at each side whole, 12582915 the
       ; 2 rows at the top and bottom), inside the inversion. R35 1 picked, R32 1 the cursor ----
-5706  LBL :DRAWSQ:    (93)
-5707  WSIZE 24
+5720  LBL :DRAWSQ:    (93)
+5721  WSIZE 24
       ; ---- (was LBL :SQXY:) X = a square: R30 its x (12 + 24 file), R31 its row (20 + 24 rank), R32 1 when it is dark
       ; ((file + rank) even); X = the square ----
-5708  STO 34
-5709  1
-5710  -
-5711  10
-5712  MOD
-5713  1
-5714  -
-5715  STO 35
-5716  RCL 27
-5717  X<0?
-5718  IF    (224)
-5719    7
-5720    RCL- 35
-5721    STO 35
-5722  ENDIF    (224)
-5723  RCL 35
-5724  24
-5725  ×
-5726  12
-5727  +
-5728  STO 30
-5729  RCL 34
-5730  1
-5731  -
-5732  10
-5733  ÷
-5734  IP
-5735  2
-5736  -
-5737  STO 36
-5738  RCL 27
-5739  X<0?
-5740  IF    (225)
-5741    7
-5742    RCL- 36
-5743    STO 36
-5744  ENDIF    (225)
-5745  RCL 36
-5746  24
-5747  ×
-5748  20
-5749  +
-5750  STO 31
-5751  RCL 35
-5752  RCL+ 36
-5753  2
-5754  MOD
-5755  1
-5756  X<>Y
-5757  -
-5758  STO 32
-5759  RCL 34
-5760  1
-5761  X<>Y
-5762  INDEX "BB"
-5763  STO J
-5764  RCLEL
+5722  STO 34
+5723  1
+5724  -
+5725  10
+5726  MOD
+5727  1
+5728  -
+5729  STO 35
+5730  RCL 27
+5731  X<0?
+5732  IF    (224)
+5733    7
+5734    RCL- 35
+5735    STO 35
+5736  ENDIF    (224)
+5737  RCL 35
+5738  24
+5739  ×
+5740  12
+5741  +
+5742  STO 30
+5743  RCL 34
+5744  1
+5745  -
+5746  10
+5747  ÷
+5748  IP
+5749  2
+5750  -
+5751  STO 36
+5752  RCL 27
+5753  X<0?
+5754  IF    (225)
+5755    7
+5756    RCL- 36
+5757    STO 36
+5758  ENDIF    (225)
+5759  RCL 36
+5760  24
+5761  ×
+5762  20
+5763  +
+5764  STO 31
+5765  RCL 35
+5766  RCL+ 36
+5767  2
+5768  MOD
+5769  1
+5770  X<>Y
+5771  -
+5772  STO 32
+5773  RCL 34
+5774  1
+5775  X<>Y
+5776  INDEX "BB"
+5777  STO J
+5778  RCLEL
       ; letters (CHF 1): the empty square's row (piece x (1 - CHF) = 0); the letter after the columns
-5765  RCL "CHF"
-5766  1
-5767  X<>Y
-5768  -
-5769  ×
-5770  7
-5771  +
-5772  STO 36
-5773  0
-5774  STO 35
-5775  RCL 29
-5776  RCL 34
-5777  X=Y?
-5778  IF    (226)
-5779    1
-5780    STO 35
-5781  ELSE    (226)
-5782    RCL 32
-5783    13
-5784    ×
-5785    STO+ 36
-5786  ENDIF    (226)
+5779  RCL "CHF"
+5780  1
+5781  X<>Y
+5782  -
+5783  ×
+5784  7
+5785  +
+5786  STO 36
 5787  0
-5788  STO 32
-5789  RCL 28
+5788  STO 35
+5789  RCL 29
 5790  RCL 34
 5791  X=Y?
-5792  IF    (227)
+5792  IF    (226)
 5793    1
-5794    STO 32
-5795  ENDIF    (227)
-5796  1
-5797  GRMOD
-5798  DROP
+5794    STO 35
+5795  ELSE    (226)
+5796    RCL 32
+5797    13
+5798    ×
+5799    STO+ 36
+5800  ENDIF    (226)
+5801  0
+5802  STO 32
+5803  RCL 28
+5804  RCL 34
+5805  X=Y?
+5806  IF    (227)
+5807    1
+5808    STO 32
+5809  ENDIF    (227)
+5810  1
+5811  GRMOD
+5812  DROP
       ; no cursor and not picked (most squares): each column as it is
-5799  24
-5800  STO 33
-5801  RCL 32
-5802  RCL+ 35
-5803  X=0?
-5804  IF    (228)
+5813  24
+5814  STO 33
+5815  RCL 32
+5816  RCL+ 35
+5817  X=0?
+5818  IF    (228)
         ; a plain square (v0.11.1): only two column words, worked out once: R99 = 5592405 and R48 = 11184810 (the dither,
         ; dark: IP(R36 / 20) = 1) or both 0 (light), the columns 1, 3, ... 23 and 2, 4, ... 24 as :SQW: gives them. Then
         ; the 24 AGRAPHs one after the other: AGRAPH adds 1 to X (the column) and leaves Y (the row); R30 = x + 24 after
-5805    RCL 36
-5806    20
-5807    ÷
-5808    IP
-5809    STO 48
-5810    5592405
-5811    ×
-5812    SINT
-5813    STO 99
-5814    DROP
-5815    RCL 48
-5816    11184810
-5817    ×
-5818    SINT
-5819    STO 48
-5820    DROP
-5821    RCL 31
-5822    RCL 30
-5823    AGRAPH 99
-5824    AGRAPH 48
-5825    AGRAPH 99
-5826    AGRAPH 48
-5827    AGRAPH 99
-5828    AGRAPH 48
-5829    AGRAPH 99
-5830    AGRAPH 48
-5831    AGRAPH 99
-5832    AGRAPH 48
-5833    AGRAPH 99
-5834    AGRAPH 48
-5835    AGRAPH 99
-5836    AGRAPH 48
+5819    RCL 36
+5820    20
+5821    ÷
+5822    IP
+5823    STO 48
+5824    5592405
+5825    ×
+5826    SINT
+5827    STO 99
+5828    DROP
+5829    RCL 48
+5830    11184810
+5831    ×
+5832    SINT
+5833    STO 48
+5834    DROP
+5835    RCL 31
+5836    RCL 30
 5837    AGRAPH 99
 5838    AGRAPH 48
 5839    AGRAPH 99
@@ -6303,1517 +6306,1531 @@
 5844    AGRAPH 48
 5845    AGRAPH 99
 5846    AGRAPH 48
-5847    STO 30
-5848    DROP
-5849    DROP
-5850  ELSE    (228)
+5847    AGRAPH 99
+5848    AGRAPH 48
+5849    AGRAPH 99
+5850    AGRAPH 48
+5851    AGRAPH 99
+5852    AGRAPH 48
+5853    AGRAPH 99
+5854    AGRAPH 48
+5855    AGRAPH 99
+5856    AGRAPH 48
+5857    AGRAPH 99
+5858    AGRAPH 48
+5859    AGRAPH 99
+5860    AGRAPH 48
+5861    STO 30
+5862    DROP
+5863    DROP
+5864  ELSE    (228)
         ; the cursor or the piece picked (v0.12.1): four column words, worked out once, as the loop of the drawn build
         ; gives them. The dither w1 = 5592405 (even columns, R99) and w2 = 11184810 (odd, R48) on a dark square (IP(R36 /
         ; 20) = 1), 0 on a light one; ORed with the cursor's frame F = 12582915 (2 rows at the top and bottom) in the
         ; middle columns, E = 16777215 (whole) in the columns 1 2 23 24, both 0 without the cursor (R32 0); inverted for
         ; the piece picked: XOR 16777215 (R35 1), else XOR 0. R33 R49 the edge words, R99 R48 the middle ones (R36 R32
         ; R35 kept: the glyph after reads them); then the 24 AGRAPHs, column 24 to 1
-5851    RCL 36
-5852    20
-5853    ÷
-5854    IP
-5855    11184810
-5856    ×
-5857    SINT
-5858    STO 48
-5859    DROP
-5860    RCL 36
-5861    20
-5862    ÷
-5863    IP
-5864    5592405
-5865    ×
-5866    SINT
-5867    STO 99
-5868    DROP
-5869    RCL 32
-5870    16777215
-5871    ×
-5872    SINT
-5873    RCL 99
-5874    OR
-5875    RCL 35
-5876    16777215
-5877    ×
-5878    SINT
-5879    XOR
-5880    STO 33
-5881    DROP
-5882    RCL 32
-5883    16777215
-5884    ×
-5885    SINT
-5886    RCL 48
-5887    OR
-5888    RCL 35
-5889    16777215
-5890    ×
-5891    SINT
-5892    XOR
-5893    STO 49
-5894    DROP
-5895    RCL 32
-5896    12582915
-5897    ×
-5898    SINT
-5899    RCL 99
-5900    OR
-5901    RCL 35
-5902    16777215
-5903    ×
-5904    SINT
-5905    XOR
-5906    STO 99
-5907    DROP
-5908    RCL 32
-5909    12582915
-5910    ×
-5911    SINT
-5912    RCL 48
-5913    OR
-5914    RCL 35
-5915    16777215
-5916    ×
-5917    SINT
-5918    XOR
-5919    STO 48
-5920    DROP
-5921    RCL 31
-5922    RCL 30
-5923    AGRAPH 33
-5924    AGRAPH 49
-5925    AGRAPH 99
-5926    AGRAPH 48
-5927    AGRAPH 99
-5928    AGRAPH 48
-5929    AGRAPH 99
-5930    AGRAPH 48
-5931    AGRAPH 99
-5932    AGRAPH 48
-5933    AGRAPH 99
-5934    AGRAPH 48
-5935    AGRAPH 99
-5936    AGRAPH 48
-5937    AGRAPH 99
-5938    AGRAPH 48
+5865    RCL 36
+5866    20
+5867    ÷
+5868    IP
+5869    11184810
+5870    ×
+5871    SINT
+5872    STO 48
+5873    DROP
+5874    RCL 36
+5875    20
+5876    ÷
+5877    IP
+5878    5592405
+5879    ×
+5880    SINT
+5881    STO 99
+5882    DROP
+5883    RCL 32
+5884    16777215
+5885    ×
+5886    SINT
+5887    RCL 99
+5888    OR
+5889    RCL 35
+5890    16777215
+5891    ×
+5892    SINT
+5893    XOR
+5894    STO 33
+5895    DROP
+5896    RCL 32
+5897    16777215
+5898    ×
+5899    SINT
+5900    RCL 48
+5901    OR
+5902    RCL 35
+5903    16777215
+5904    ×
+5905    SINT
+5906    XOR
+5907    STO 49
+5908    DROP
+5909    RCL 32
+5910    12582915
+5911    ×
+5912    SINT
+5913    RCL 99
+5914    OR
+5915    RCL 35
+5916    16777215
+5917    ×
+5918    SINT
+5919    XOR
+5920    STO 99
+5921    DROP
+5922    RCL 32
+5923    12582915
+5924    ×
+5925    SINT
+5926    RCL 48
+5927    OR
+5928    RCL 35
+5929    16777215
+5930    ×
+5931    SINT
+5932    XOR
+5933    STO 48
+5934    DROP
+5935    RCL 31
+5936    RCL 30
+5937    AGRAPH 33
+5938    AGRAPH 49
 5939    AGRAPH 99
 5940    AGRAPH 48
 5941    AGRAPH 99
 5942    AGRAPH 48
 5943    AGRAPH 99
 5944    AGRAPH 48
-5945    AGRAPH 33
-5946    AGRAPH 49
-5947    STO 30
-5948    DROP
-5949    DROP
-5950  ENDIF    (228)
+5945    AGRAPH 99
+5946    AGRAPH 48
+5947    AGRAPH 99
+5948    AGRAPH 48
+5949    AGRAPH 99
+5950    AGRAPH 48
+5951    AGRAPH 99
+5952    AGRAPH 48
+5953    AGRAPH 99
+5954    AGRAPH 48
+5955    AGRAPH 99
+5956    AGRAPH 48
+5957    AGRAPH 99
+5958    AGRAPH 48
+5959    AGRAPH 33
+5960    AGRAPH 49
+5961    STO 30
+5962    DROP
+5963    DROP
+5964  ENDIF    (228)
       ; the piece as a glyph of the numeric font (GRFNT 31, 17 x 22: ♔-♟, firmware 61d97c955 and later) at x + 3,
       ; row + 1: the character 9821 - |piece| - 3 sign (white 9812-9817, black 9818-9823). On a dark square (R36 20,
       ; not picked) a halo: GRMOD 2 clears the black twin (9824 - |piece|) moved 1 pixel in the 4 directions (R33 4-1:
       ; m = 2k - 1, dx = m MOD 3 - 1, dy = IP(m/3) - 1), which also empties a white piece's inside; under the cursor
       ; (R32) the twin in place only: the halo would cut the frame. Then GRMOD 0 draws it; the square picked (black):
       ; GRMOD 3 (white on black). R34 the piece x CHF (0: no glyph), then m; R36 the glyph, R48 the twin, R49 0 dark
-5951  INDEX "BB"
-5952  1
-5953  RCL 34
-5954  INDEX "BB"
-5955  STO J
-5956  RCLEL
-5957  RCL "CHF"
-5958  ×
-5959  STO 34
-5960  X≠0?
-5961  IF    (229)
-5962    RCL 36
-5963    20
-5964    -
-5965    STO 49
-5966    RCL 34
-5967    ABS
-5968    9824
-5969    X<>Y
-5970    -
-5971    ""
-5972    STO 48
-5973    DROP
-5974    x→α 48
-5975    RCL 34
-5976    SIGN
-5977    1
-5978    +
-5979    3
-5980    ×
-5981    -
-5982    ""
-5983    STO 36
-5984    DROP
-5985    x→α 36
-5986    31
-5987    GRFNT
-5988    DROP
-5989    RCL 49
-5990    X=0?
-5991    IF    (230)
-5992      2
-5993      GRMOD
-5994      DROP
-5995      RCL 32
-5996      X≠0?
-5997      IF    (231)
-5998        RCL 48
-5999        RCL 31
-6000        1
-6001        +
-6002        RCL 30
-6003        21
-6004        -
-6005        ATEXT Z
-6006      ELSE    (231)
-6007        4
-6008        STO 33
-6009        DO    (43)
-6010          RCL 33
-6011          2
-6012          ×
-6013          1
-6014          -
-6015          STO 34
-6016          RCL 48
-6017          RCL 34
-6018          3
-6019          ÷
-6020          IP
-6021          1
-6022          -
-6023          RCL+ 31
-6024          1
-6025          +
-6026          RCL 34
-6027          3
-6028          MOD
-6029          1
-6030          -
-6031          RCL+ 30
-6032          21
-6033          -
-6034          ATEXT Z
-6035          DSE 33
-6036        WHILE    (43)
-6037        ENDDO    (43)
-6038      ENDIF    (231)
-6039    ENDIF    (230)
-6040    RCL 35
-6041    3
-6042    ×
-6043    GRMOD
-6044    DROP
-6045    RCL 36
-6046    RCL 31
-6047    1
-6048    +
-6049    RCL 30
-6050    21
-6051    -
-6052    ATEXT Z
-6053  ENDIF    (229)
-6054  0
-6055  GRMOD
-6056  INDEX "BB"
-6057  WSIZE 64
-6058  RTN
+5965  INDEX "BB"
+5966  1
+5967  RCL 34
+5968  INDEX "BB"
+5969  STO J
+5970  RCLEL
+5971  RCL "CHF"
+5972  ×
+5973  STO 34
+5974  X≠0?
+5975  IF    (229)
+5976    RCL 36
+5977    20
+5978    -
+5979    STO 49
+5980    RCL 34
+5981    ABS
+5982    9824
+5983    X<>Y
+5984    -
+5985    ""
+5986    STO 48
+5987    DROP
+5988    x→α 48
+5989    RCL 34
+5990    SIGN
+5991    1
+5992    +
+5993    3
+5994    ×
+5995    -
+5996    ""
+5997    STO 36
+5998    DROP
+5999    x→α 36
+6000    31
+6001    GRFNT
+6002    DROP
+6003    RCL 49
+6004    X=0?
+6005    IF    (230)
+6006      2
+6007      GRMOD
+6008      DROP
+6009      RCL 32
+6010      X≠0?
+6011      IF    (231)
+6012        RCL 48
+6013        RCL 31
+6014        1
+6015        +
+6016        RCL 30
+6017        21
+6018        -
+6019        ATEXT Z
+6020      ELSE    (231)
+6021        4
+6022        STO 33
+6023        DO    (43)
+6024          RCL 33
+6025          2
+6026          ×
+6027          1
+6028          -
+6029          STO 34
+6030          RCL 48
+6031          RCL 34
+6032          3
+6033          ÷
+6034          IP
+6035          1
+6036          -
+6037          RCL+ 31
+6038          1
+6039          +
+6040          RCL 34
+6041          3
+6042          MOD
+6043          1
+6044          -
+6045          RCL+ 30
+6046          21
+6047          -
+6048          ATEXT Z
+6049          DSE 33
+6050        WHILE    (43)
+6051        ENDDO    (43)
+6052      ENDIF    (231)
+6053    ENDIF    (230)
+6054    RCL 35
+6055    3
+6056    ×
+6057    GRMOD
+6058    DROP
+6059    RCL 36
+6060    RCL 31
+6061    1
+6062    +
+6063    RCL 30
+6064    21
+6065    -
+6066    ATEXT Z
+6067  ENDIF    (229)
+6068  0
+6069  GRMOD
+6070  INDEX "BB"
+6071  WSIZE 64
+6072  RTN
       ; ======== the start ========
       ; ---- LBL :INIT: the matrices, the offsets, the pieces, the state; the screen (the board, the letters, the
       ; panel); the cursor on e2 ----
-6059  LBL :INIT:    (94)
-6060  20.79
-6061  R-CLR
+6073  LBL :INIT:    (94)
+6074  20.79
+6075  R-CLR
       ; HF: where the figurines of the move list R77-R79 stand (LBL :HTEXT:, LBL :HSHOW:), none at the start
-6062  0
-6063  STO "HF"
-6064  DROP
+6076  0
+6077  STO "HF"
+6078  DROP
       ; R57 1: a new game from the game (7, ÷): BD and GL kept, their tables not made again (7 s faster, no new matrix)
-6065  RCL 99
-6066  STO 57
-6067  0
-6068  STO 99
+6079  RCL 99
+6080  STO 57
+6081  0
+6082  STO 99
       ; the saved game CHN = (n + 1) x 100000 (Chess960's position n; 0 normal chess) + plies x 100 + level x 10 + your
       ; side + 2 (0 STO+ creates it when missing, as MOON47's TZ): R68 the plies to play again (0: a new game)
-6069  0
-6070  STO+ "CHN"
+6083  0
+6084  STO+ "CHN"
       ; CHF: 1 the pieces as letters (the key ×), 0 drawn; kept between games (deleted at the end when 0)
       ; (the text build, v0.8.1: the letters always: CHF 1; no matrix GL, no key ×)
-6071  1
-6072  STO "CHF"
-6073  DROP
-6074  RCL "CHN"
-6075  100000
-6076  MOD
-6077  100
-6078  ÷
-6079  IP
-6080  STO 68
-6081  UNSIGN
-6082  WSIZE 24
-6083  CLLCD
-6084  21
-6085  GRFNT
-6086  DROP
-6087  "CHESS 47 - SETTING UP ..."
-6088  156
-6089  106
-6090  ATEXT Z
+6085  1
+6086  STO "CHF"
+6087  DROP
+6088  RCL "CHN"
+6089  100000
+6090  MOD
+6091  100
+6092  ÷
+6093  IP
+6094  STO 68
+6095  UNSIGN
+6096  WSIZE 24
+6097  CLLCD
+6098  21
+6099  GRFNT
+6100  DROP
+6101  "CHESS 47 - SETTING UP ..."
+6102  156
+6103  106
+6104  ATEXT Z
       ; the matrices: an old one is freed first (0 STO). A stop (an error, EXIT) leaves them; made again over them
       ; they needed twice the memory: "Not enough memory for such a matrix", and no restart until CLVall
       ; CHD: the check number of CHESS.d47 when its tables (PT KN SB OB) were loaded, else 0 (deleted after LBL :PSTALL:)
-6091  0
-6092  STO "CHD"
-6093  DROP
-6094  RCL 57
-6095  X=0?
-6096  IF    (232)
-6097    0
-6098    STO "BB"
-6099    STO "ML"
-6100    STO "ST"
-6101    STO "PT"
-6102    STO "UN"
-6103    STO "KN"
-6104    STO "SB"
-6105    STO "CR"
-6106    DROP
+6105  0
+6106  STO "CHD"
+6107  DROP
+6108  RCL 57
+6109  X=0?
+6110  IF    (232)
+6111    0
+6112    STO "BB"
+6113    STO "ML"
+6114    STO "ST"
+6115    STO "PT"
+6116    STO "UN"
+6117    STO "KN"
+6118    STO "SB"
+6119    STO "CR"
+6120    DROP
         ; the tables PT KN SB OB and CHD from DATA/CHESS.d47 (made by tools/build_chess47.py, in the release zip): about
         ; 2.8 s less at the start. No file: the error ignored (IGN1ER), and they are made as before
-6107    SF 'IGN1ER'
-6108    "CHESS"
-6109    IMPORTr
-6110    CF 'IGN1ER'
-6111    DROP
+6121    SF 'IGN1ER'
+6122    "CHESS"
+6123    IMPORTr
+6124    CF 'IGN1ER'
+6125    DROP
         ; the matrices of the game, each its own (python/layout.py MATS): an element command copies the whole indexed
         ; matrix (the firmware), so small matrices are fast ones (LOCT47 v0.2: RCLEL 550 us on 1 x 120, 5 000 on 14 x 120)
-6112    @BBR    (1)
-6113    @BBC    (120)
-6114    NEWMAT
-6115    STO "BB"
-6116    DROP
-6117    @MLR    (3)
-6118    @MLC    (120)
-6119    NEWMAT
-6120    STO "ML"
-6121    DROP
-6122    @STR    (1)
-6123    @STC    (20)
-6124    NEWMAT
-6125    STO "ST"
-6126    DROP
-6127    @UNR    (3)
-6128    @UNC    (6)
-6129    NEWMAT
-6130    STO "UN"
-6131    DROP
-6132    @CRR    (1)
-6133    @CRC    (120)
-6134    NEWMAT
-6135    STO "CR"
-6136    DROP
+6126    @BBR    (1)
+6127    @BBC    (120)
+6128    NEWMAT
+6129    STO "BB"
+6130    DROP
+6131    @MLR    (3)
+6132    @MLC    (120)
+6133    NEWMAT
+6134    STO "ML"
+6135    DROP
+6136    @STR    (1)
+6137    @STC    (20)
+6138    NEWMAT
+6139    STO "ST"
+6140    DROP
+6141    @UNR    (3)
+6142    @UNC    (6)
+6143    NEWMAT
+6144    STO "UN"
+6145    DROP
+6146    @CRR    (1)
+6147    @CRC    (120)
+6148    NEWMAT
+6149    STO "CR"
+6150    DROP
         ; no file, or one of another version (its CHD not this one's): PT KN SB new (freed first, as above), CHD 0
-6137    RCL "CHD"
+6151    RCL "CHD"
         ; the check number of build/CHESS.d47 (written by the build)
-6138    4177302639
-6139    X≠Y?
-6140    IF    (233)
-6141      0
-6142      STO "CHD"
-6143      STO "PT"
-6144      STO "KN"
-6145      STO "SB"
-6146      DROP
-6147      @PTR    (7)
-6148      @PTC    (78)
-6149      NEWMAT
-6150      STO "PT"
-6151      DROP
-6152      @KNR    (1)
-6153      @KNC    (120)
-6154      NEWMAT
-6155      STO "KN"
-6156      DROP
-6157      @SBR    (1)
-6158      @SBC    (120)
-6159      NEWMAT
-6160      STO "SB"
-6161      DROP
-6162    ENDIF    (233)
-6163    DROP
-6164    DROP
-6165  ELSE    (232)
+6152    4177302639
+6153    X≠Y?
+6154    IF    (233)
+6155      0
+6156      STO "CHD"
+6157      STO "PT"
+6158      STO "KN"
+6159      STO "SB"
+6160      DROP
+6161      @PTR    (7)
+6162      @PTC    (78)
+6163      NEWMAT
+6164      STO "PT"
+6165      DROP
+6166      @KNR    (1)
+6167      @KNC    (120)
+6168      NEWMAT
+6169      STO "KN"
+6170      DROP
+6171      @SBR    (1)
+6172      @SBC    (120)
+6173      NEWMAT
+6174      STO "SB"
+6175      DROP
+6176    ENDIF    (233)
+6177    DROP
+6178    DROP
+6179  ELSE    (232)
         ; kept: the matrices written while playing made again (zeros): the move lists ML, the state ST, the undo data UN
-6166    0
-6167    STO "ML"
-6168    STO "ST"
-6169    STO "UN"
-6170    DROP
-6171    @MLR    (3)
-6172    @MLC    (120)
-6173    NEWMAT
-6174    STO "ML"
-6175    DROP
-6176    @STR    (1)
-6177    @STC    (20)
-6178    NEWMAT
-6179    STO "ST"
-6180    DROP
-6181    @UNR    (3)
-6182    @UNC    (6)
-6183    NEWMAT
-6184    STO "UN"
-6185    DROP
-6186  ENDIF    (232)
-6187  RCL 68
-6188  X=0?
-6189  IF    (234)
-6190    0
-6191    STO "GH"
-6192    DROP
-6193    1
-6194    300
-6195    NEWMAT
-6196    STO "GH"
-6197    DROP
-6198  ENDIF    (234)
-6199  INDEX "BB"
+6180    0
+6181    STO "ML"
+6182    STO "ST"
+6183    STO "UN"
+6184    DROP
+6185    @MLR    (3)
+6186    @MLC    (120)
+6187    NEWMAT
+6188    STO "ML"
+6189    DROP
+6190    @STR    (1)
+6191    @STC    (20)
+6192    NEWMAT
+6193    STO "ST"
+6194    DROP
+6195    @UNR    (3)
+6196    @UNC    (6)
+6197    NEWMAT
+6198    STO "UN"
+6199    DROP
+6200  ENDIF    (232)
+6201  RCL 68
+6202  X=0?
+6203  IF    (234)
+6204    0
+6205    STO "GH"
+6206    DROP
+6207    1
+6208    300
+6209    NEWMAT
+6210    STO "GH"
+6211    DROP
+6212  ENDIF    (234)
+6213  INDEX "BB"
       ; the knights' masks KN and the book OB: from CHESS.d47 when CHD is not 0
-6200  RCL "CHD"
-6201  X=0?
-6202  IF    (235)
-6203    DROP
+6214  RCL "CHD"
+6215  X=0?
+6216  IF    (235)
+6217    DROP
         ; the knights' masks of python/layout.py into row 21 of BD (written by the build)
-6204    INDEX "KN"
-6205    1
-6206    22
-6207    STO J
-6208    132096
-6209    STOSEQ
-6210    329728
-6211    STOSEQ
-6212    659712
-6213    STOSEQ
-6214    1319424
-6215    STOSEQ
-6216    2638848
-6217    STOSEQ
-6218    5277696
-6219    STOSEQ
-6220    10489856
-6221    STOSEQ
-6222    4202496
+6218    INDEX "KN"
+6219    1
+6220    22
+6221    STO J
+6222    132096
 6223    STOSEQ
-6224    0
+6224    329728
 6225    STOSEQ
-6226    0
+6226    659712
 6227    STOSEQ
-6228    33816580
+6228    1319424
 6229    STOSEQ
-6230    84410376
+6230    2638848
 6231    STOSEQ
-6232    168886289
+6232    5277696
 6233    STOSEQ
-6234    337772578
+6234    10489856
 6235    STOSEQ
-6236    675545156
+6236    4202496
 6237    STOSEQ
-6238    1351090312
+6238    0
 6239    STOSEQ
-6240    2685403152
+6240    0
 6241    STOSEQ
-6242    1075839008
+6242    33816580
 6243    STOSEQ
-6244    0
+6244    84410376
 6245    STOSEQ
-6246    0
+6246    168886289
 6247    STOSEQ
-6248    8657044482
+6248    337772578
 6249    STOSEQ
-6250    21609056261
+6250    675545156
 6251    STOSEQ
-6252    43234889994
+6252    1351090312
 6253    STOSEQ
-6254    86469779988
+6254    2685403152
 6255    STOSEQ
-6256    172939559976
+6256    1075839008
 6257    STOSEQ
-6258    345879119952
+6258    0
 6259    STOSEQ
-6260    687463207072
+6260    0
 6261    STOSEQ
-6262    275414786112
+6262    8657044482
 6263    STOSEQ
-6264    0
+6264    21609056261
 6265    STOSEQ
-6266    0
+6266    43234889994
 6267    STOSEQ
-6268    2216203387392
+6268    86469779988
 6269    STOSEQ
-6270    5531918402816
+6270    172939559976
 6271    STOSEQ
-6272    11068131838464
+6272    345879119952
 6273    STOSEQ
-6274    22136263676928
+6274    687463207072
 6275    STOSEQ
-6276    44272527353856
+6276    275414786112
 6277    STOSEQ
-6278    88545054707712
+6278    0
 6279    STOSEQ
-6280    175990581010432
+6280    0
 6281    STOSEQ
-6282    70506185244672
+6282    2216203387392
 6283    STOSEQ
-6284    0
+6284    5531918402816
 6285    STOSEQ
-6286    0
+6286    11068131838464
 6287    STOSEQ
-6288    567348067172352
+6288    22136263676928
 6289    STOSEQ
-6290    1416171111120896
+6290    44272527353856
 6291    STOSEQ
-6292    2833441750646784
+6292    88545054707712
 6293    STOSEQ
-6294    5666883501293568
+6294    175990581010432
 6295    STOSEQ
-6296    11333767002587136
+6296    70506185244672
 6297    STOSEQ
-6298    22667534005174272
+6298    0
 6299    STOSEQ
-6300    45053588738670592
+6300    0
 6301    STOSEQ
-6302    18049583422636032
+6302    567348067172352
 6303    STOSEQ
-6304    0
+6304    1416171111120896
 6305    STOSEQ
-6306    0
+6306    2833441750646784
 6307    STOSEQ
-6308    145241105196122112
+6308    5666883501293568
 6309    STOSEQ
-6310    362539804446949376
+6310    11333767002587136
 6311    STOSEQ
-6312    725361088165576704
+6312    22667534005174272
 6313    STOSEQ
-6314    1450722176331153408
+6314    45053588738670592
 6315    STOSEQ
-6316    2901444352662306816
+6316    18049583422636032
 6317    STOSEQ
-6318    5802888705324613632
+6318    0
 6319    STOSEQ
-6320    11533718717099671552
+6320    0
 6321    STOSEQ
-6322    4620693356194824192
+6322    145241105196122112
 6323    STOSEQ
-6324    0
+6324    362539804446949376
 6325    STOSEQ
-6326    0
+6326    725361088165576704
 6327    STOSEQ
-6328    288234782788157440
+6328    1450722176331153408
 6329    STOSEQ
-6330    576469569871282176
+6330    2901444352662306816
 6331    STOSEQ
-6332    1224997833292120064
+6332    5802888705324613632
 6333    STOSEQ
-6334    2449995666584240128
+6334    11533718717099671552
 6335    STOSEQ
-6336    4899991333168480256
+6336    4620693356194824192
 6337    STOSEQ
-6338    9799982666336960512
+6338    0
 6339    STOSEQ
-6340    1152939783987658752
+6340    0
 6341    STOSEQ
-6342    2305878468463689728
+6342    288234782788157440
 6343    STOSEQ
-6344    0
+6344    576469569871282176
 6345    STOSEQ
-6346    0
+6346    1224997833292120064
 6347    STOSEQ
-6348    1128098930098176
+6348    2449995666584240128
 6349    STOSEQ
-6350    2257297371824128
+6350    4899991333168480256
 6351    STOSEQ
-6352    4796069720358912
+6352    9799982666336960512
 6353    STOSEQ
-6354    9592139440717824
+6354    1152939783987658752
 6355    STOSEQ
-6356    19184278881435648
+6356    2305878468463689728
 6357    STOSEQ
-6358    38368557762871296
+6358    0
 6359    STOSEQ
-6360    4679521487814656
+6360    0
 6361    STOSEQ
-6362    9077567998918656
+6362    1128098930098176
 6363    STOSEQ
-6364    INDEX "BB"
+6364    2257297371824128
+6365    STOSEQ
+6366    4796069720358912
+6367    STOSEQ
+6368    9592139440717824
+6369    STOSEQ
+6370    19184278881435648
+6371    STOSEQ
+6372    38368557762871296
+6373    STOSEQ
+6374    4679521487814656
+6375    STOSEQ
+6376    9077567998918656
+6377    STOSEQ
+6378    INDEX "BB"
         ; the old book freed first (0 STO), as BD and GL: made again over a matrix left by a stop (an error, EXIT) or by
         ; 7 and ÷, NEWMAT needed the memory of both
-6365    0
-6366    STO "OB"
-6367    DROP
+6379    0
+6380    STO "OB"
+6381    DROP
         ; the opening book of python/book.py: the matrix OB (written by the build)
-6368    14
-6369    2
-6370    NEWMAT
-6371    STO "OB"
-6372    DROP
-6373    INDEX "OB"
-6374    2706393074280478606636056
-6375    STOSEQ
-6376    DROP
-6377    9708626028980776305282072
-6378    STOSEQ
-6379    DROP
-6380    2705493074280478606636056
-6381    STOSEQ
-6382    DROP
-6383    6605535055980773404497064
-6384    STOSEQ
-6385    DROP
-6386    4706698077280478606636056
-6387    STOSEQ
-6388    DROP
-6389    7506535055770566604785075
-6390    STOSEQ
-6391    DROP
-6392    3505585075280478406436056
-6393    STOSEQ
-6394    DROP
-6395    8207223044980774705564055
-6396    STOSEQ
-6397    DROP
-6398    3505593074280478406436056
-6399    STOSEQ
-6400    DROP
-6401    8606623044980774705564055
-6402    STOSEQ
-6403    DROP
-6404    2304485065350558607636056
-6405    STOSEQ
-6406    DROP
-6407    7708556066970862406898077
-6408    STOSEQ
-6409    DROP
-6410    2304485065350558407436056
-6411    STOSEQ
-6412    DROP
-6413    6707856048940674405665056
-6414    STOSEQ
-6415    DROP
-6416    2304495065560658506536056
-6417    STOSEQ
-6418    DROP
-6419    8407428047980773505565062
-6420    STOSEQ
-6421    DROP
-6422    2304486076340548506535055
-6423    STOSEQ
-6424    DROP
-6425    9609836046970862406898077
-6426    STOSEQ
-6427    DROP
-6428    2804784074340548506535055
-6429    STOSEQ
-6430    DROP
-6431    9406732052650542304498077
-6432    STOSEQ
-6433    DROP
-6434    2304488078340549807735055
-6435    STOSEQ
-6436    DROP
-6437    9609828047850753605697088
-6438    STOSEQ
-6439    DROP
-6440    2304486076340549807735055
-6441    STOSEQ
-6442    DROP
-6443    8506527045960983604697053
-6444    STOSEQ
-6445    DROP
-6446    2804798077230448606634054
-6447    STOSEQ
-6448    DROP
-6449    7706554065850653804893074
-6450    STOSEQ
-6451    DROP
-6452    2703898077380488506528047
-6453    STOSEQ
-6454    DROP
-6455    9609835045970862602886076
-6456    STOSEQ
-6457    DROP
-6458  ELSE    (235)
+6382    14
+6383    2
+6384    NEWMAT
+6385    STO "OB"
+6386    DROP
+6387    INDEX "OB"
+6388    2706393074280478606636056
+6389    STOSEQ
+6390    DROP
+6391    9708626028980776305282072
+6392    STOSEQ
+6393    DROP
+6394    2705493074280478606636056
+6395    STOSEQ
+6396    DROP
+6397    6605535055980773404497064
+6398    STOSEQ
+6399    DROP
+6400    4706698077280478606636056
+6401    STOSEQ
+6402    DROP
+6403    7506535055770566604785075
+6404    STOSEQ
+6405    DROP
+6406    3505585075280478406436056
+6407    STOSEQ
+6408    DROP
+6409    8207223044980774705564055
+6410    STOSEQ
+6411    DROP
+6412    3505593074280478406436056
+6413    STOSEQ
+6414    DROP
+6415    8606623044980774705564055
+6416    STOSEQ
+6417    DROP
+6418    2304485065350558607636056
+6419    STOSEQ
+6420    DROP
+6421    7708556066970862406898077
+6422    STOSEQ
+6423    DROP
+6424    2304485065350558407436056
+6425    STOSEQ
+6426    DROP
+6427    6707856048940674405665056
+6428    STOSEQ
+6429    DROP
+6430    2304495065560658506536056
+6431    STOSEQ
+6432    DROP
+6433    8407428047980773505565062
+6434    STOSEQ
+6435    DROP
+6436    2304486076340548506535055
+6437    STOSEQ
+6438    DROP
+6439    9609836046970862406898077
+6440    STOSEQ
+6441    DROP
+6442    2804784074340548506535055
+6443    STOSEQ
+6444    DROP
+6445    9406732052650542304498077
+6446    STOSEQ
+6447    DROP
+6448    2304488078340549807735055
+6449    STOSEQ
+6450    DROP
+6451    9609828047850753605697088
+6452    STOSEQ
+6453    DROP
+6454    2304486076340549807735055
+6455    STOSEQ
+6456    DROP
+6457    8506527045960983604697053
+6458    STOSEQ
 6459    DROP
-6460  ENDIF    (235)
+6460    2804798077230448606634054
+6461    STOSEQ
+6462    DROP
+6463    7706554065850653804893074
+6464    STOSEQ
+6465    DROP
+6466    2703898077380488506528047
+6467    STOSEQ
+6468    DROP
+6469    9609835045970862602886076
+6470    STOSEQ
+6471    DROP
+6472  ELSE    (235)
+6473    DROP
+6474  ENDIF    (235)
       ; the offsets: the knight R80-R87, the diagonals R88-R91, the lines R92-R95
-6461  -21
-6462  STO 80
-6463  -19
-6464  STO 81
-6465  -12
-6466  STO 82
-6467  -8
-6468  STO 83
-6469  8
-6470  STO 84
-6471  12
-6472  STO 85
-6473  19
-6474  STO 86
-6475  21
-6476  STO 87
-6477  -11
-6478  STO 88
-6479  -9
-6480  STO 89
-6481  9
-6482  STO 90
-6483  11
-6484  STO 91
-6485  -10
-6486  STO 92
-6487  -1
-6488  STO 93
-6489  1
-6490  STO 94
-6491  10
-6492  STO 95
+6475  -21
+6476  STO 80
+6477  -19
+6478  STO 81
+6479  -12
+6480  STO 82
+6481  -8
+6482  STO 83
+6483  8
+6484  STO 84
+6485  12
+6486  STO 85
+6487  19
+6488  STO 86
+6489  21
+6490  STO 87
+6491  -11
+6492  STO 88
+6493  -9
+6494  STO 89
+6495  9
+6496  STO 90
+6497  11
+6498  STO 91
+6499  -10
+6500  STO 92
+6501  -1
+6502  STO 93
+6503  1
+6504  STO 94
+6505  10
+6506  STO 95
       ; the board: the border 8 everywhere, then the squares (empty) and the pieces of the two first rows each side
-6493  INDEX "BB"
-6494  120
-6495  STO 33
+6507  INDEX "BB"
+6508  120
+6509  STO 33
       ; the whole row 1 of BD set to 8 (the border)
-6496  DO    (44)
-6497    8
-6498    STOSEQ
-6499    DROP
-6500    DSE 33
-6501  WHILE    (44)
-6502  ENDDO    (44)
-6503  22
-6504  STO 30
+6510  DO    (44)
+6511    8
+6512    STOSEQ
+6513    DROP
+6514    DSE 33
+6515  WHILE    (44)
+6516  ENDDO    (44)
+6517  22
+6518  STO 30
       ; the 64 squares (22-29, 32-39 ... 92-99: three steps at the end of each row) emptied
-6505  INDEX "BB"
-6506  DO    (45)
-6507    1
-6508    RCL 30
-6509    STO J
-6510    0
-6511    STOEL
-6512    DROP
-6513    RCL 30
-6514    1
-6515    -
-6516    10
-6517    MOD
-6518    8
-6519    X≤Y?
-6520    IF    (236)
-6521      3
-6522      STO+ 30
-6523    ELSE    (236)
-6524      1
-6525      STO+ 30
-6526    ENDIF    (236)
-6527    99
-6528    RCL 30
-6529    X≤Y?
-6530  WHILE    (45)
-6531  ENDDO    (45)
-6532  1
-6533  22
-6534  INDEX "BB"
-6535  STO J
-6536  4
-6537  STOSEQ
-6538  2
-6539  STOSEQ
-6540  3
-6541  STOSEQ
-6542  5
-6543  STOSEQ
-6544  6
-6545  STOSEQ
-6546  3
-6547  STOSEQ
-6548  2
-6549  STOSEQ
+6519  INDEX "BB"
+6520  DO    (45)
+6521    1
+6522    RCL 30
+6523    STO J
+6524    0
+6525    STOEL
+6526    DROP
+6527    RCL 30
+6528    1
+6529    -
+6530    10
+6531    MOD
+6532    8
+6533    X≤Y?
+6534    IF    (236)
+6535      3
+6536      STO+ 30
+6537    ELSE    (236)
+6538      1
+6539      STO+ 30
+6540    ENDIF    (236)
+6541    99
+6542    RCL 30
+6543    X≤Y?
+6544  WHILE    (45)
+6545  ENDDO    (45)
+6546  1
+6547  22
+6548  INDEX "BB"
+6549  STO J
 6550  4
 6551  STOSEQ
-6552  1
-6553  92
-6554  INDEX "BB"
-6555  STO J
-6556  -4
+6552  2
+6553  STOSEQ
+6554  3
+6555  STOSEQ
+6556  5
 6557  STOSEQ
-6558  -2
+6558  6
 6559  STOSEQ
-6560  -3
+6560  3
 6561  STOSEQ
-6562  -5
+6562  2
 6563  STOSEQ
-6564  -6
+6564  4
 6565  STOSEQ
-6566  -3
-6567  STOSEQ
-6568  -2
-6569  STOSEQ
+6566  1
+6567  92
+6568  INDEX "BB"
+6569  STO J
 6570  -4
 6571  STOSEQ
-6572  8
-6573  STO 33
-6574  1
-6575  32
-6576  INDEX "BB"
-6577  STO J
+6572  -2
+6573  STOSEQ
+6574  -3
+6575  STOSEQ
+6576  -5
+6577  STOSEQ
+6578  -6
+6579  STOSEQ
+6580  -3
+6581  STOSEQ
+6582  -2
+6583  STOSEQ
+6584  -4
+6585  STOSEQ
+6586  8
+6587  STO 33
+6588  1
+6589  32
+6590  INDEX "BB"
+6591  STO J
       ; the eight white pawns on 32-39
-6578  DO    (46)
-6579    1
-6580    STOSEQ
-6581    DROP
-6582    DSE 33
-6583  WHILE    (46)
-6584  ENDDO    (46)
-6585  8
-6586  STO 33
-6587  1
-6588  82
-6589  INDEX "BB"
-6590  STO J
+6592  DO    (46)
+6593    1
+6594    STOSEQ
+6595    DROP
+6596    DSE 33
+6597  WHILE    (46)
+6598  ENDDO    (46)
+6599  8
+6600  STO 33
+6601  1
+6602  82
+6603  INDEX "BB"
+6604  STO J
       ; the eight black pawns on 82-89
-6591  DO    (47)
-6592    -1
-6593    STOSEQ
-6594    DROP
-6595    DSE 33
-6596  WHILE    (47)
-6597  ENDDO    (47)
+6605  DO    (47)
+6606    -1
+6607    STOSEQ
+6608    DROP
+6609    DSE 33
+6610  WHILE    (47)
+6611  ENDDO    (47)
       ; the state: white to move, no en passant square, all four castling rights, SC 0 (the start is symmetric)
-6598  1
-6599  STO 20
-6600  0
-6601  STO 21
-6602  1111#2
-6603  STO 22
-6604  0
-6605  STO 23
-6606  26
-6607  STO 24
-6608  96
-6609  STO 25
-6610  2
-6611  STO 26
 6612  1
-6613  STO 27
-6614  36
-6615  STO 28
-6616  0
-6617  STO 29
-6618  1
-6619  STO 96
-6620  0
-6621  STO 97
+6613  STO 20
+6614  0
+6615  STO 21
+6616  1111#2
+6617  STO 22
+6618  0
+6619  STO 23
+6620  26
+6621  STO 24
+6622  96
+6623  STO 25
+6624  2
+6625  STO 26
+6626  1
+6627  STO 27
+6628  36
+6629  STO 28
+6630  0
+6631  STO 29
+6632  1
+6633  STO 96
+6634  0
+6635  STO 97
       ; the level and your side of the saved game (CHN 0: level 2, white)
-6622  RCL "CHN"
-6623  X≠0?
-6624  IF    (237)
-6625    10
-6626    MOD
-6627    2
-6628    -
-6629    STO 27
-6630    RCL "CHN"
-6631    10
-6632    ÷
-6633    IP
-6634    10
-6635    MOD
-6636    STO 26
-6637  ENDIF    (237)
+6636  RCL "CHN"
+6637  X≠0?
+6638  IF    (237)
+6639    10
+6640    MOD
+6641    2
+6642    -
+6643    STO 27
+6644    RCL "CHN"
+6645    10
+6646    ÷
+6647    IP
+6648    10
+6649    MOD
+6650    STO 26
+6651  ENDIF    (237)
       ; Chess960: BD (ST, 7) = n + 1 (0: normal chess), the back ranks of the position n (LBL :BACK9:); the kings, the
       ; castling rooks and the castling rights' masks (LBL :CSQ:)
-6638  INDEX "BB"
-6639  @ST    (1)
-6640  7
-6641  INDEX "ST"
-6642  STO J
-6643  RCL "CHN"
-6644  100000
-6645  ÷
-6646  IP
+6652  INDEX "BB"
+6653  @ST    (1)
+6654  7
+6655  INDEX "ST"
+6656  STO J
+6657  RCL "CHN"
+6658  100000
+6659  ÷
+6660  IP
       ; the position 1701 (Kirk, CHN's 1702) is normal chess here: 1702 MOD gives 0 (the others are below 961)
-6647  1702
-6648  MOD
-6649  STOEL
-6650  X≠0?
-6651  XEQ :BACK9:    (95)
+6661  1702
+6662  MOD
+6663  STOEL
+6664  X≠0?
+6665  XEQ :BACK9:    (95)
       ; ---- (was LBL :CSQ:) from white's back rank: the king's square (BD (ST, 4), R24; black's + 70, R25), the rook on its right
       ; (ST, 5: short castling) and on its left (ST, 6: long); the masks of the castling rights (row CR: 15, the white
       ; king 1100#2, its rooks 1110#2 1101#2, black's 0011#2 1011#2 0111#2) for LBL :CRSQ: ----
-6652  0
-6653  STO 34
-6654  22
-6655  STO 33
+6666  0
+6667  STO 34
+6668  22
+6669  STO 33
       ; white's back rank 22-29: the king's square, the rook on its left (before it) and on its right (after it)
-6656  DO    (48)
-6657    1
-6658    RCL 33
-6659    INDEX "BB"
-6660    STO J
-6661    RCLEL
-6662    STO 35
-6663    6
-6664    X=Y?
-6665    IF    (238)
-6666      @ST    (1)
-6667      4
-6668      INDEX "ST"
-6669      STO J
-6670      RCL 33
-6671      STOEL
-6672      1
-6673      STO 34
-6674    ENDIF    (238)
-6675    RCL 35
-6676    4
-6677    X=Y?
-6678    IF    (239)
-6679      RCL 34
-6680      X=0?
-6681      IF    (240)
-6682        6
-6683      ELSE    (240)
-6684        5
-6685      ENDIF    (240)
-6686      @ST    (1)
-6687      X<>Y
-6688      INDEX "ST"
-6689      STO J
-6690      RCL 33
-6691      STOEL
-6692    ENDIF    (239)
-6693    1
-6694    STO+ 33
-6695    29
-6696    RCL 33
-6697    X≤Y?
-6698  WHILE    (48)
-6699  ENDDO    (48)
-6700  @CR    (1)
-6701  22
-6702  INDEX "CR"
-6703  STO J
-6704  78
-6705  STO 33
+6670  DO    (48)
+6671    1
+6672    RCL 33
+6673    INDEX "BB"
+6674    STO J
+6675    RCLEL
+6676    STO 35
+6677    6
+6678    X=Y?
+6679    IF    (238)
+6680      @ST    (1)
+6681      4
+6682      INDEX "ST"
+6683      STO J
+6684      RCL 33
+6685      STOEL
+6686      1
+6687      STO 34
+6688    ENDIF    (238)
+6689    RCL 35
+6690    4
+6691    X=Y?
+6692    IF    (239)
+6693      RCL 34
+6694      X=0?
+6695      IF    (240)
+6696        6
+6697      ELSE    (240)
+6698        5
+6699      ENDIF    (240)
+6700      @ST    (1)
+6701      X<>Y
+6702      INDEX "ST"
+6703      STO J
+6704      RCL 33
+6705      STOEL
+6706    ENDIF    (239)
+6707    1
+6708    STO+ 33
+6709    29
+6710    RCL 33
+6711    X≤Y?
+6712  WHILE    (48)
+6713  ENDDO    (48)
+6714  @CR    (1)
+6715  22
+6716  INDEX "CR"
+6717  STO J
+6718  78
+6719  STO 33
       ; the masks of the castling rights: 15 into row CR for the squares 22-99
-6706  DO    (49)
-6707    15
-6708    STOSEQ
-6709    DROP
-6710    DSE 33
-6711  WHILE    (49)
-6712  ENDDO    (49)
-6713  @ST    (1)
-6714  4
-6715  INDEX "ST"
-6716  STO J
-6717  RCLEL
-6718  STO 36
-6719  STO 24
-6720  70
-6721  +
-6722  STO 25
-6723  @ST    (1)
-6724  5
-6725  INDEX "ST"
-6726  STO J
-6727  RCLEL
-6728  STO 37
-6729  @ST    (1)
-6730  6
-6731  INDEX "ST"
-6732  STO J
-6733  RCLEL
-6734  STO 38
-6735  @CR    (1)
-6736  RCL 36
-6737  INDEX "CR"
-6738  STO J
-6739  12
-6740  STOEL
-6741  @CR    (1)
-6742  RCL 37
-6743  INDEX "CR"
-6744  STO J
-6745  14
-6746  STOEL
-6747  @CR    (1)
-6748  RCL 38
-6749  INDEX "CR"
-6750  STO J
-6751  13
-6752  STOEL
-6753  @CR    (1)
-6754  RCL 36
-6755  70
-6756  +
+6720  DO    (49)
+6721    15
+6722    STOSEQ
+6723    DROP
+6724    DSE 33
+6725  WHILE    (49)
+6726  ENDDO    (49)
+6727  @ST    (1)
+6728  4
+6729  INDEX "ST"
+6730  STO J
+6731  RCLEL
+6732  STO 36
+6733  STO 24
+6734  70
+6735  +
+6736  STO 25
+6737  @ST    (1)
+6738  5
+6739  INDEX "ST"
+6740  STO J
+6741  RCLEL
+6742  STO 37
+6743  @ST    (1)
+6744  6
+6745  INDEX "ST"
+6746  STO J
+6747  RCLEL
+6748  STO 38
+6749  @CR    (1)
+6750  RCL 36
+6751  INDEX "CR"
+6752  STO J
+6753  12
+6754  STOEL
+6755  @CR    (1)
+6756  RCL 37
 6757  INDEX "CR"
 6758  STO J
-6759  3
+6759  14
 6760  STOEL
 6761  @CR    (1)
-6762  RCL 37
-6763  70
-6764  +
-6765  INDEX "CR"
-6766  STO J
-6767  11
-6768  STOEL
-6769  @CR    (1)
-6770  RCL 38
-6771  70
-6772  +
-6773  INDEX "CR"
-6774  STO J
-6775  7
-6776  STOEL
+6762  RCL 38
+6763  INDEX "CR"
+6764  STO J
+6765  13
+6766  STOEL
+6767  @CR    (1)
+6768  RCL 36
+6769  70
+6770  +
+6771  INDEX "CR"
+6772  STO J
+6773  3
+6774  STOEL
+6775  @CR    (1)
+6776  RCL 37
+6777  70
+6778  +
+6779  INDEX "CR"
+6780  STO J
+6781  11
+6782  STOEL
+6783  @CR    (1)
+6784  RCL 38
+6785  70
+6786  +
+6787  INDEX "CR"
+6788  STO J
+6789  7
+6790  STOEL
       ; level 3's time budget, tenths of a second (from the level: the macro :BUDG:)
       ; (macro :BUDG:)
-6777  @ST    (1)
-6778  18
-6779  INDEX "ST"
-6780  STO J
-6781  3
-6782  RCL 26
-6783  3
-6784  -
-6785  Y^X
-6786  600
-6787  ×
-6788  STOEL
-6789  INDEX "BB"
+6791  @ST    (1)
+6792  18
+6793  INDEX "ST"
+6794  STO J
+6795  3
+6796  RCL 26
+6797  3
+6798  -
+6799  Y^X
+6800  600
+6801  ×
+6802  STOEL
+6803  INDEX "BB"
       ; R72-R79: no moves yet (0, not a text)
-6790  RCL 57
-6791  X=0?
-6792  IF    (241)
-6793    RCL "CHD"
-6794    X=0?
-6795    XEQ :PSTALL:    (97)
-6796    DROP
-6797  ENDIF    (241)
-6798  DELITM "CHD"
+6804  RCL 57
+6805  X=0?
+6806  IF    (241)
+6807    RCL "CHD"
+6808    X=0?
+6809    XEQ :PSTALL:    (97)
+6810    DROP
+6811  ENDIF    (241)
+6812  DELITM "CHD"
       ; Kirk (CHN's position 1701, LBL :ASK960:): the C47's side c (R45: black, white when you play black, R27 -1) keeps its
       ; king and pawns: its back rank (R42: 57 - 35 c on) emptied, SC less their values (LBL :VAL:), the king put back
       ; (61 - 35 c, 6 c) with its value, its castling rights gone (R22 7.5 + 4.5 c: 0011#2 for black, 1100#2 for white)
-6799  RCL "CHN"
-6800  100000
-6801  ÷
-6802  IP
-6803  1702
-6804  X=Y?
-6805  IF    (242)
-6806    RCL 27
-6807    ENTER
-6808    ABS
-6809    ÷
-6810    CHS
-6811    STO 45
-6812    -35
-6813    ×
-6814    57
-6815    +
-6816    STO 42
-6817    DO    (50)
-6818      INDEX "BB"
-6819      1
-6820      RCL 42
-6821      STO J
-6822      RCLEL
-6823      XEQ :VAL:    (12)
-6824      STO- 23
-6825      INDEX "BB"
-6826      1
-6827      RCL 42
-6828      STO J
-6829      0
-6830      STOEL
-6831      1
-6832      STO+ 42
-6833      RCL 42
-6834      RCL 45
-6835      -35
-6836      ×
-6837      65
-6838      +
-6839      X>Y?
-6840    WHILE    (50)
-6841    ENDDO    (50)
-6842    RCL 45
-6843    -35
-6844    ×
-6845    61
-6846    +
-6847    STO 42
-6848    INDEX "BB"
-6849    1
-6850    X<>Y
-6851    STO J
-6852    RCL 45
-6853    6
-6854    ×
-6855    STOEL
-6856    XEQ :VAL:    (12)
-6857    STO+ 23
-6858    RCL 45
-6859    4.5
-6860    ×
-6861    7.5
-6862    +
-6863    STO 22
-6864    INDEX "BB"
-6865  ENDIF    (242)
+6813  RCL "CHN"
+6814  100000
+6815  ÷
+6816  IP
+6817  1702
+6818  X=Y?
+6819  IF    (242)
+6820    RCL 27
+6821    ENTER
+6822    ABS
+6823    ÷
+6824    CHS
+6825    STO 45
+6826    -35
+6827    ×
+6828    57
+6829    +
+6830    STO 42
+6831    DO    (50)
+6832      INDEX "BB"
+6833      1
+6834      RCL 42
+6835      STO J
+6836      RCLEL
+6837      XEQ :VAL:    (12)
+6838      STO- 23
+6839      INDEX "BB"
+6840      1
+6841      RCL 42
+6842      STO J
+6843      0
+6844      STOEL
+6845      1
+6846      STO+ 42
+6847      RCL 42
+6848      RCL 45
+6849      -35
+6850      ×
+6851      65
+6852      +
+6853      X>Y?
+6854    WHILE    (50)
+6855    ENDDO    (50)
+6856    RCL 45
+6857    -35
+6858    ×
+6859    61
+6860    +
+6861    STO 42
+6862    INDEX "BB"
+6863    1
+6864    X<>Y
+6865    STO J
+6866    RCL 45
+6867    6
+6868    ×
+6869    STOEL
+6870    XEQ :VAL:    (12)
+6871    STO+ 23
+6872    RCL 45
+6873    4.5
+6874    ×
+6875    7.5
+6876    +
+6877    STO 22
+6878    INDEX "BB"
+6879  ENDIF    (242)
       ; the game record: the start's key at GH (1, 300) (key x 100000, no move); the clock (tenths of a second: TICKS).
       ; A record of v0.6.0 (two rows: the moves in row 1, the keys in row 2) is read the same way (the move MOD 100000)
       ; and written again as one row while the game is played again
-6866  XEQ :HASH:    (64)
-6867  INDEX "GH"
-6868  1
-6869  300
-6870  STO J
-6871  RCL Z
-6872  100000
-6873  ×
-6874  STOEL
-6875  INDEX "BB"
-6876  TICKS
-6877  STO "TK"
+6880  XEQ :HASH:    (64)
+6881  INDEX "GH"
+6882  1
+6883  300
+6884  STO J
+6885  RCL Z
+6886  100000
+6887  ×
+6888  STOEL
+6889  INDEX "BB"
+6890  TICKS
+6891  STO "TK"
       ; the clocks: a new game at the control TC's time (LBL :TCRST:; TC 0 STO+: created as 0, 5+10, when missing); a
       ; saved game keeps TW TB TOF (a game of v0.9.0 or before has no TOF: 0, the clock on)
-6878  0
-6879  STO+ "TC"
-6880  STO+ "TOF"
-6881  DROP
-6882  RCL 68
-6883  X=0?
-6884  XEQ :TCRST:    (72)
+6892  0
+6893  STO+ "TC"
+6894  STO+ "TOF"
+6895  DROP
+6896  RCL 68
+6897  X=0?
+6898  XEQ :TCRST:    (72)
       ; the knight words, then the saved game's moves played again (R69 the ply): MAKE, the record, the move list
-6885  WSIZE 64
-6886  XEQ :NINIT:    (17)
-6887  RCL 68
-6888  X≠0?
-6889  IF    (243)
-6890    1
-6891    STO 69
+6899  WSIZE 64
+6900  XEQ :NINIT:    (17)
+6901  RCL 68
+6902  X≠0?
+6903  IF    (243)
+6904    1
+6905    STO 69
         ; the saved game's moves played again (R69 the ply, 1 to R68): MAKE, the record, the move list (+ or # in check)
-6892    DO    (51)
-6893      INDEX "GH"
-6894      1
-6895      RCL 69
-6896      STO J
-6897      RCLEL
-6898      100000
-6899      MOD
-6900      INDEX "BB"
-6901      STO 40
-6902      3
-6903      STO 46
-6904      XEQ :MAKE:    (13)
-6905      XEQ :GHADD:    (63)
-6906      XEQ :HTEXT:    (83)
-6907      XEQ :INCHK:    (47)
-6908      X≠0?
-6909      IF    (244)
-6910        RCL 69
-6911        STO 62
-6912        XEQ :ANYMV:    (46)
-6913        STO 63
-6914        RCL 62
-6915        STO 69
-6916        XEQ :SUFFIX:    (59)
-6917      ENDIF    (244)
-6918      1
-6919      STO+ 69
-6920      RCL 68
-6921      RCL 69
-6922      X≤Y?
-6923    WHILE    (51)
-6924    ENDDO    (51)
-6925  ENDIF    (243)
+6906    DO    (51)
+6907      INDEX "GH"
+6908      1
+6909      RCL 69
+6910      STO J
+6911      RCLEL
+6912      100000
+6913      MOD
+6914      INDEX "BB"
+6915      STO 40
+6916      3
+6917      STO 46
+6918      XEQ :MAKE:    (13)
+6919      XEQ :GHADD:    (63)
+6920      XEQ :HTEXT:    (83)
+6921      XEQ :INCHK:    (47)
+6922      X≠0?
+6923      IF    (244)
+6924        RCL 69
+6925        STO 62
+6926        XEQ :ANYMV:    (46)
+6927        STO 63
+6928        RCL 62
+6929        STO 69
+6930        XEQ :SUFFIX:    (59)
+6931      ENDIF    (244)
+6932      1
+6933      STO+ 69
+6934      RCL 68
+6935      RCL 69
+6936      X≤Y?
+6937    WHILE    (51)
+6938    ENDDO    (51)
+6939  ENDIF    (243)
       ; the screen: the board, the panel, the moves, the state
-6926  CLLCD
+6940  CLLCD
       ; R37 -1: LBL :BOARD: leaves the empty light squares blank (the screen was just cleared); 0 again after, so a
       ; later BOARD (+: the board turned) draws every square
-6927  -1
-6928  STO 37
-6929  DROP
-6930  XEQ :BOARD:    (89)
-6931  0
-6932  STO 37
-6933  DROP
-6934  XEQ :PANEL:    (81)
-6935  XEQ :HSHOW:    (82)
-6936  XEQ :STATE:    (91)
+6941  -1
+6942  STO 37
+6943  DROP
+6944  XEQ :BOARD:    (89)
+6945  0
+6946  STO 37
+6947  DROP
+6948  XEQ :PANEL:    (81)
+6949  XEQ :HSHOW:    (82)
+6950  XEQ :STATE:    (91)
       ; the clock from now (the setting up is nobody's time)
-6937  TICKS
-6938  STO "TK"
-6939  XEQ :CLOCK:    (65)
-6940  DROP
-6941  INDEX "BB"
-6942  WSIZE 64
-6943  RTN
+6951  TICKS
+6952  STO "TK"
+6953  XEQ :CLOCK:    (65)
+6954  DROP
+6955  INDEX "BB"
+6956  WSIZE 64
+6957  RTN
       ; ---- LBL :BACK9: X = n + 1: white's back rank of the Chess960 position n (Scharnagl's numbering, as
       ; python/chess960.py start(); 518 is normal chess): n MOD 4 the light-squared bishop (b d f h), then MOD 4 the
       ; dark one (a c e g), MOD 6 the queen on the free squares, the 10 pairs of free squares for the knights (R34 the
       ; first, the second R34 + 1 + what is left), then R K R; black's the same (LBL :NTH: the free squares) ----
-6944  LBL :BACK9:    (95)
-6945  1
-6946  -
-6947  STO 30
-6948  8
-6949  STO 33
-6950  1
-6951  22
-6952  INDEX "BB"
-6953  STO J
+6958  LBL :BACK9:    (95)
+6959  1
+6960  -
+6961  STO 30
+6962  8
+6963  STO 33
+6964  1
+6965  22
+6966  INDEX "BB"
+6967  STO J
       ; white's back rank 22-29 emptied
-6954  DO    (52)
-6955    0
-6956    STOSEQ
-6957    DROP
-6958    DSE 33
-6959  WHILE    (52)
-6960  ENDDO    (52)
-6961  RCL 30
-6962  4
-6963  MOD
-6964  2
-6965  ×
-6966  23
-6967  +
-6968  1
-6969  X<>Y
-6970  INDEX "BB"
-6971  STO J
-6972  3
-6973  STOEL
-6974  RCL 30
-6975  4
-6976  ÷
-6977  IP
-6978  STO 30
-6979  4
-6980  MOD
-6981  2
-6982  ×
-6983  22
-6984  +
-6985  1
-6986  X<>Y
-6987  INDEX "BB"
-6988  STO J
-6989  3
-6990  STOEL
-6991  RCL 30
-6992  4
-6993  ÷
-6994  IP
-6995  STO 30
-6996  6
-6997  MOD
-6998  XEQ :NTH:    (96)
+6968  DO    (52)
+6969    0
+6970    STOSEQ
+6971    DROP
+6972    DSE 33
+6973  WHILE    (52)
+6974  ENDDO    (52)
+6975  RCL 30
+6976  4
+6977  MOD
+6978  2
+6979  ×
+6980  23
+6981  +
+6982  1
+6983  X<>Y
+6984  INDEX "BB"
+6985  STO J
+6986  3
+6987  STOEL
+6988  RCL 30
+6989  4
+6990  ÷
+6991  IP
+6992  STO 30
+6993  4
+6994  MOD
+6995  2
+6996  ×
+6997  22
+6998  +
 6999  1
 7000  X<>Y
 7001  INDEX "BB"
 7002  STO J
-7003  5
+7003  3
 7004  STOEL
 7005  RCL 30
-7006  6
+7006  4
 7007  ÷
 7008  IP
 7009  STO 30
-7010  0
-7011  STO 34
+7010  6
+7011  MOD
+7012  XEQ :NTH:    (96)
+7013  1
+7014  X<>Y
+7015  INDEX "BB"
+7016  STO J
+7017  5
+7018  STOEL
+7019  RCL 30
+7020  6
+7021  ÷
+7022  IP
+7023  STO 30
+7024  0
+7025  STO 34
       ; the pair of free squares of the knights: R34 the first (0-3), R30 what is left over
-7012  DO    (53)
-7013    4
-7014    RCL- 34
-7015    STO 35
-7016    RCL 30
-7017    X≥Y?
-7018    IF    (245)
-7019      RCL 35
-7020      STO- 30
-7021      1
-7022      STO+ 34
-7023      1
-7024    ELSE    (245)
-7025      0
-7026    ENDIF    (245)
-7027    X≠0?
-7028  WHILE    (53)
-7029  ENDDO    (53)
-7030  RCL 34
-7031  1
-7032  +
-7033  RCL+ 30
-7034  XEQ :NTH:    (96)
-7035  1
-7036  X<>Y
-7037  INDEX "BB"
-7038  STO J
-7039  2
-7040  STOEL
-7041  RCL 34
-7042  XEQ :NTH:    (96)
-7043  1
-7044  X<>Y
-7045  INDEX "BB"
-7046  STO J
-7047  2
-7048  STOEL
-7049  0
-7050  XEQ :NTH:    (96)
-7051  1
-7052  X<>Y
-7053  INDEX "BB"
-7054  STO J
-7055  4
-7056  STOEL
-7057  0
-7058  XEQ :NTH:    (96)
-7059  1
-7060  X<>Y
-7061  INDEX "BB"
-7062  STO J
-7063  6
-7064  STOEL
-7065  0
-7066  XEQ :NTH:    (96)
-7067  1
-7068  X<>Y
-7069  INDEX "BB"
-7070  STO J
-7071  4
-7072  STOEL
-7073  22
-7074  STO 33
-      ; black's back rank: each piece of white's (22-29), the other colour, 70 squares up
+7026  DO    (53)
+7027    4
+7028    RCL- 34
+7029    STO 35
+7030    RCL 30
+7031    X≥Y?
+7032    IF    (245)
+7033      RCL 35
+7034      STO- 30
+7035      1
+7036      STO+ 34
+7037      1
+7038    ELSE    (245)
+7039      0
+7040    ENDIF    (245)
+7041    X≠0?
+7042  WHILE    (53)
+7043  ENDDO    (53)
+7044  RCL 34
+7045  1
+7046  +
+7047  RCL+ 30
+7048  XEQ :NTH:    (96)
+7049  1
+7050  X<>Y
+7051  INDEX "BB"
+7052  STO J
+7053  2
+7054  STOEL
+7055  RCL 34
+7056  XEQ :NTH:    (96)
+7057  1
+7058  X<>Y
+7059  INDEX "BB"
+7060  STO J
+7061  2
+7062  STOEL
+7063  0
+7064  XEQ :NTH:    (96)
+7065  1
+7066  X<>Y
+7067  INDEX "BB"
+7068  STO J
+7069  4
+7070  STOEL
+7071  0
+7072  XEQ :NTH:    (96)
+7073  1
+7074  X<>Y
 7075  INDEX "BB"
-7076  DO    (54)
-7077    1
-7078    RCL 33
-7079    STO J
-7080    RCLEL
-7081    CHS
-7082    STO 34
-7083    1
-7084    RCL 33
-7085    70
-7086    +
-7087    STO J
-7088    RCL 34
-7089    STOEL
-7090    1
-7091    STO+ 33
-7092    29
-7093    RCL 33
-7094    X≤Y?
-7095  WHILE    (54)
-7096  ENDDO    (54)
-7097  RTN
-      ; ---- LBL :NTH: X = k: X = the k-th free square (from 0) of white's back rank (R31 counts down, R32 the square) ----
-7098  LBL :NTH:    (96)
-7099  STO 31
-7100  21
-7101  STO 32
-      ; the squares from a1 on: each free one counts R31 down; the k-th free one ends the loop
-7102  INDEX "BB"
-7103  DO    (55)
+7076  STO J
+7077  6
+7078  STOEL
+7079  0
+7080  XEQ :NTH:    (96)
+7081  1
+7082  X<>Y
+7083  INDEX "BB"
+7084  STO J
+7085  4
+7086  STOEL
+7087  22
+7088  STO 33
+      ; black's back rank: each piece of white's (22-29), the other colour, 70 squares up
+7089  INDEX "BB"
+7090  DO    (54)
+7091    1
+7092    RCL 33
+7093    STO J
+7094    RCLEL
+7095    CHS
+7096    STO 34
+7097    1
+7098    RCL 33
+7099    70
+7100    +
+7101    STO J
+7102    RCL 34
+7103    STOEL
 7104    1
-7105    STO+ 32
-7106    1
-7107    RCL 32
-7108    STO J
-7109    RCLEL
-7110    X=0?
-7111    IF    (246)
-7112      -1
-7113      STO+ 31
-7114    ENDIF    (246)
-7115    RCL 31
-7116    0
-7117    X≤Y?
-7118  WHILE    (55)
-7119  ENDDO    (55)
-7120  RCL 32
-7121  RTN
+7105    STO+ 33
+7106    29
+7107    RCL 33
+7108    X≤Y?
+7109  WHILE    (54)
+7110  ENDDO    (54)
+7111  RTN
+      ; ---- LBL :NTH: X = k: X = the k-th free square (from 0) of white's back rank (R31 counts down, R32 the square) ----
+7112  LBL :NTH:    (96)
+7113  STO 31
+7114  21
+7115  STO 32
+      ; the squares from a1 on: each free one counts R31 down; the k-th free one ends the loop
+7116  INDEX "BB"
+7117  DO    (55)
+7118    1
+7119    STO+ 32
+7120    1
+7121    RCL 32
+7122    STO J
+7123    RCLEL
+7124    X=0?
+7125    IF    (246)
+7126      -1
+7127      STO+ 31
+7128    ENDIF    (246)
+7129    RCL 31
+7130    0
+7131    X≤Y?
+7132  WHILE    (55)
+7133  ENDDO    (55)
+7134  RCL 32
+7135  RTN
       ; ---- LBL :PSTALL: the table PT (rows 5-17 of BD). For each square s (white's view): f the file 0-7, r the rank 0-7, cen
       ; 6 - (|2f - 7| + |2r - 7|) / 2; for each kind t the value V(t) + pst (as python/chess47ref.py): P 6 (r - 1) + 8
       ; on d e of the ranks 2-4, N 5 cen - 15, B 3 cen - 6, R 10 on the 7th rank, Q 2 cen - 6, K -4 cen + 10 on the 1st;
       ; V 100 300 320 500 900 20000. White's only: the row t + PT at s (black's: white's turned round, the macros :PTW:
       ; :PTX:) ----
-7122  LBL :PSTALL:    (97)
-7123  22
-7124  STO 42
+7136  LBL :PSTALL:    (97)
+7137  22
+7138  STO 42
       ; the squares 22-99 (R42): the six pieces' values there (LBL :PSQ:)
-7125  DO    (56)
-7126    RCL 42
-7127    1
-7128    -
-7129    10
-7130    MOD
-7131    4.5
-7132    -
-7133    ABS
-7134    3.5
-7135    X≥Y?
-7136    IF    (247)
+7139  DO    (56)
+7140    RCL 42
+7141    1
+7142    -
+7143    10
+7144    MOD
+7145    4.5
+7146    -
+7147    ABS
+7148    3.5
+7149    X≥Y?
+7150    IF    (247)
           ; ---- (was LBL :PSQ:) the six values of the square R42 (R47 f, R48 r, R49 cen; R43 a value) ----
-7137      RCL 42
-7138      1
-7139      -
-7140      10
-7141      MOD
-7142      1
-7143      -
-7144      STO 47
-7145      RCL 42
-7146      1
-7147      -
-7148      10
-7149      ÷
-7150      IP
-7151      2
-7152      -
-7153      STO 48
-7154      RCL 47
-7155      2
-7156      ×
-7157      7
-7158      -
-7159      ABS
-7160      RCL 48
-7161      2
-7162      ×
-7163      7
-7164      -
-7165      ABS
-7166      +
-7167      2
-7168      ÷
-7169      6
-7170      X<>Y
-7171      -
-7172      STO 49
-7173      RCL 48
-7174      1
-7175      -
-7176      6
-7177      ×
-7178      100
-7179      +
-7180      STO 43
-7181      RCL 47
-7182      3.5
-7183      -
-7184      ABS
-7185      0.5
-7186      X=Y?
-7187      IF    (248)
-7188        RCL 48
-7189        3
-7190        -
-7191        ABS
-7192        1
-7193        X≥Y?
-7194        IF    (249)
-7195          8
-7196          STO+ 43
-7197        ENDIF    (249)
-7198      ENDIF    (248)
-7199      1
-7200      XEQ :PSTO:    (98)
-7201      RCL 49
-7202      5
-7203      ×
-7204      285
-7205      +
-7206      STO 43
-7207      2
-7208      XEQ :PSTO:    (98)
-7209      RCL 49
-7210      3
-7211      ×
-7212      314
-7213      +
-7214      STO 43
-7215      3
-7216      XEQ :PSTO:    (98)
-7217      500
-7218      STO 43
-7219      RCL 48
-7220      6
-7221      X=Y?
-7222      IF    (250)
-7223        10
-7224        STO+ 43
-7225      ENDIF    (250)
-7226      4
-7227      XEQ :PSTO:    (98)
-7228      RCL 49
-7229      2
-7230      ×
-7231      894
-7232      +
-7233      STO 43
-7234      5
-7235      XEQ :PSTO:    (98)
-7236      RCL 49
-7237      -4
-7238      ×
-7239      20000
-7240      +
-7241      STO 43
-7242      RCL 48
-7243      X=0?
-7244      IF    (251)
-7245        10
-7246        STO+ 43
-7247      ENDIF    (251)
-7248      6
+7151      RCL 42
+7152      1
+7153      -
+7154      10
+7155      MOD
+7156      1
+7157      -
+7158      STO 47
+7159      RCL 42
+7160      1
+7161      -
+7162      10
+7163      ÷
+7164      IP
+7165      2
+7166      -
+7167      STO 48
+7168      RCL 47
+7169      2
+7170      ×
+7171      7
+7172      -
+7173      ABS
+7174      RCL 48
+7175      2
+7176      ×
+7177      7
+7178      -
+7179      ABS
+7180      +
+7181      2
+7182      ÷
+7183      6
+7184      X<>Y
+7185      -
+7186      STO 49
+7187      RCL 48
+7188      1
+7189      -
+7190      6
+7191      ×
+7192      100
+7193      +
+7194      STO 43
+7195      RCL 47
+7196      3.5
+7197      -
+7198      ABS
+7199      0.5
+7200      X=Y?
+7201      IF    (248)
+7202        RCL 48
+7203        3
+7204        -
+7205        ABS
+7206        1
+7207        X≥Y?
+7208        IF    (249)
+7209          8
+7210          STO+ 43
+7211        ENDIF    (249)
+7212      ENDIF    (248)
+7213      1
+7214      XEQ :PSTO:    (98)
+7215      RCL 49
+7216      5
+7217      ×
+7218      285
+7219      +
+7220      STO 43
+7221      2
+7222      XEQ :PSTO:    (98)
+7223      RCL 49
+7224      3
+7225      ×
+7226      314
+7227      +
+7228      STO 43
+7229      3
+7230      XEQ :PSTO:    (98)
+7231      500
+7232      STO 43
+7233      RCL 48
+7234      6
+7235      X=Y?
+7236      IF    (250)
+7237        10
+7238        STO+ 43
+7239      ENDIF    (250)
+7240      4
+7241      XEQ :PSTO:    (98)
+7242      RCL 49
+7243      2
+7244      ×
+7245      894
+7246      +
+7247      STO 43
+7248      5
 7249      XEQ :PSTO:    (98)
-7250    ENDIF    (247)
-7251    1
-7252    STO+ 42
-7253    99
-7254    RCL 42
-7255    X≤Y?
-7256  WHILE    (56)
-7257  ENDDO    (56)
-7258  INDEX "BB"
-7259  RTN
-      ; ---- LBL :PSTO: X = the kind t: R43 into BD (t + PT, R42) ----
-7260  LBL :PSTO:    (98)
-7261  @PT    (1)
-7262  +
-7263  RCL 42
-7264  @PC    (21)
-7265  -
-7266  INDEX "PT"
-7267  STO J
-7268  X<>Y
-7269  STO I
-7270  X<>Y
-7271  RCL 43
-7272  STOEL
+7250      RCL 49
+7251      -4
+7252      ×
+7253      20000
+7254      +
+7255      STO 43
+7256      RCL 48
+7257      X=0?
+7258      IF    (251)
+7259        10
+7260        STO+ 43
+7261      ENDIF    (251)
+7262      6
+7263      XEQ :PSTO:    (98)
+7264    ENDIF    (247)
+7265    1
+7266    STO+ 42
+7267    99
+7268    RCL 42
+7269    X≤Y?
+7270  WHILE    (56)
+7271  ENDDO    (56)
+7272  INDEX "BB"
 7273  RTN
-7274  END
+      ; ---- LBL :PSTO: X = the kind t: R43 into BD (t + PT, R42) ----
+7274  LBL :PSTO:    (98)
+7275  @PT    (1)
+7276  +
+7277  RCL 42
+7278  @PC    (21)
+7279  -
+7280  INDEX "PT"
+7281  STO J
+7282  X<>Y
+7283  STO I
+7284  X<>Y
+7285  RCL 43
+7286  STOEL
+7287  RTN
+7288  END

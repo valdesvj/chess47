@@ -477,3 +477,11 @@ would cost about 10 %. Packing pays where reads are rare (GH, OB), not in PT. Wh
   moves, a person's or the C47's, LIFE's signs of life too), 1 after (the C47's simulator: 0, 7, 7, 7 for R96 1, 2, 3,
   40). No SIGN (v0.10.1's long-integer 0) and no IF (250 of 255). TK still moves at each call, so the time starts at
   White's second move. In the simulator: 20 idle waits at the start leave 3000 / 3000 (v0.10.1: 2996).
+- v0.12.2 (Dec 31): ▲ ▼ move the cursor up and down (Victor), on the C47 (keys 51 61) and the R47 (61 71: its ▲ ▼
+  one row lower; the digits and the operators have the same codes on both, firmware assign.c kbd_std_C47 /
+  kbd_std_R47*). The arrow block of the key loop asks VERS, αPOS of "R47" in it (0 R47, -1 C47): ▲ = 61 + 10 x that,
+  as Almanac 47 v2.6.0 does; no register is free (R20-R99 used, a subroutine cannot read the caller's locals), so
+  VERS runs at each key that reaches the arrows. Free42: 51 (zKM gives the DM42's ▲ ▼ as 51 61). No IF (draw 255,
+  text 251), +14 steps. c47sim: VERS copied from Almanac 47's (self.model); chess47sim.run(model=). test_chess47: ▲ ▲ ▼
+  4 on both models, the other model's code does nothing. VERS in a program needs a firmware from 20 Dec 2026 on;
+  VERS and αPOS still to be run on a C47 / R47 by Victor.
